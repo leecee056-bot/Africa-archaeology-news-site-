@@ -36,12 +36,27 @@
   </section>
   {% endif %}
 
-  {% if items %}
+  {% if section_key == 'media' and (video_items or podcast_items) %}
+    {% if video_items %}
+      <h2 class="subsection-heading">Watch</h2>
+      <ul class="item-list section-full-list media-video-list list-mode">
+        {% for item in video_items %}
+          <li>{% include "partials/item_card.html" %}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+    {% if podcast_items %}
+      <h2 class="subsection-heading">Listen</h2>
+      <ul class="item-list section-full-list list-mode">
+        {% for item in podcast_items %}
+          <li>{% include "partials/item_card.html" %}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% elif items %}
     <ul class="item-list section-full-list list-mode">
       {% for item in items %}
-        <li>
-          {% include "partials/item_card.html" %}
-        </li>
+        <li>{% include "partials/item_card.html" %}</li>
       {% endfor %}
     </ul>
   {% else %}

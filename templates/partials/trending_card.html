@@ -1,0 +1,27 @@
+{% set strip_thumb = item.thumbnail | usable_thumbnail %}
+<article class="trending-card" data-section="{{ item.section }}">
+  <a class="trending-link" href="{{ item.url }}" rel="noopener noreferrer" target="_blank">
+    {% if strip_thumb %}
+      <span class="trending-thumb">
+        <img
+          src="{{ strip_thumb }}"
+          alt=""
+          loading="lazy"
+          decoding="async"
+          referrerpolicy="no-referrer"
+          onerror="this.closest('.trending-thumb')?.remove()"
+        >
+      </span>
+    {% else %}
+      <span class="trending-thumb trending-thumb-empty" aria-hidden="true"></span>
+    {% endif %}
+    <span class="trending-body">
+      <span class="trending-meta">
+        <span class="kind-label kind-{{ item.kind | kind_class }}">{{ item.kind | kind_label }}</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span class="source-name">{{ item.source | display_source }}</span>
+      </span>
+      <span class="trending-title">{{ item.title | display_title }}</span>
+    </span>
+  </a>
+</article>

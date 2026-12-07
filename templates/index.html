@@ -41,6 +41,7 @@
         alt=""
         decoding="async"
         referrerpolicy="no-referrer"
+        onerror="this.removeAttribute('src'); this.classList.add('hero-image-failed'); this.alt='';"
       >
     {% else %}
       <div class="hero-placeholder" aria-hidden="true">
@@ -50,6 +51,36 @@
     {% endif %}
   </div>
 </section>
+
+{% if trending_strip %}
+<section id="trending" class="trending-strip-section" aria-labelledby="trending-heading" data-rail>
+  <div class="section-head trending-head">
+    <h2 id="trending-heading">Latest / Trending</h2>
+    <p class="section-deck">A continent-wide mix across news, research, field notes and video — scroll sideways for more.</p>
+  </div>
+  <div class="rail trending-rail">
+    <div class="rail-controls">
+      <button type="button" data-rail-prev aria-label="Scroll trending left">‹</button>
+      <button type="button" data-rail-next aria-label="Scroll trending right">›</button>
+    </div>
+    <div
+      class="trending-strip rail-scroller"
+      tabindex="0"
+      role="region"
+      aria-label="Latest and trending stories"
+      data-rail-scroller
+    >
+      <ul class="trending-track">
+        {% for item in trending_strip %}
+          <li class="trending-item">
+            {% include "partials/trending_card.html" %}
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</section>
+{% endif %}
 
 {% if coverage_callout %}
 <aside class="coverage-callout" aria-label="Continent coverage">
@@ -132,17 +163,17 @@
         <a class="see-all" href="{{ block.slug }}.html">See all {{ block.label }} →</a>
       </div>
 
-      {% if block.slug == 'media' and block.split_media %}
-        {% if block.watch_entries %}
-          <h3 class="media-subhead">Watch</h3>
-          <ul class="item-list">
-            {% for item in block.watch_entries %}
+      {% if block.slug == 'media' and (block.split_media or block.video_entries) %}
+        {% if block.watch_entries or block.video_entries %}
+          <h3 class="media-subhead subsection-heading">Watch</h3>
+          <ul class="item-list media-video-list">
+            {% for item in block.watch_entries or block.video_entries %}
               <li>{% include "partials/item_card.html" %}</li>
             {% endfor %}
           </ul>
         {% endif %}
         {% if block.listen_entries %}
-          <h3 class="media-subhead">Listen</h3>
+          <h3 class="media-subhead subsection-heading">Listen</h3>
           <ul class="item-list">
             {% for item in block.listen_entries %}
               <li>{% include "partials/item_card.html" %}</li>

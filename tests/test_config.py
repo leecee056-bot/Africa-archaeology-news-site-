@@ -35,6 +35,45 @@ def test_load_sources_scholars_curated():
     media = [entry for entry in source_list if entry.get("section") == "media"]
     assert media, "Phase 6 expects media sources in sources.yaml"
     assert all(entry.get("kind") in {"video", "podcast"} for entry in media)
+    videos = [entry for entry in media if entry.get("kind") == "video"]
+    podcasts = [entry for entry in media if entry.get("kind") == "podcast"]
+    assert len(videos) >= len(podcasts), "Media should emphasise video over podcasts"
+    assert len(podcasts) <= 2, "Keep podcasts to a small curated set"
+    google_news = [
+        entry
+        for entry in source_list
+        if entry.get("type") == "rss" and "news.google.com" in str(entry.get("url") or "")
+    ]
+    assert len(google_news) >= 12, "Expect continent-wide Google News queries"
+    names = " ".join(entry.get("name", "") for entry in google_news)
+    for country in (
+        "Nigeria",
+        "Ghana",
+        "Kenya",
+        "Tanzania",
+        "Uganda",
+        "South Africa",
+        "Zimbabwe",
+        "Senegal",
+        "Ethiopia",
+        "Sudan",
+        "DRC",
+        "Morocco",
+        "Egypt",
+    ):
+        assert country in names, f"Missing Google News query for {country}"
+    assert any("BBC" in entry.get("name", "") for entry in google_news)
+    assert any(
+        "human origins" in entry.get("name", "").lower()
+        or "fossil" in entry.get("name", "").lower()
+        for entry in google_news
+    )
+    assert any(
+        entry.get("name") == "BBC Science" for entry in source_list
+    ), "BBC Science feed expected"
+    assert any(
+        "British Museum blog" in str(entry.get("name") or "") for entry in source_list
+    )
 
     scholar_list = scholars.get("scholars") or []
     assert isinstance(scholar_list, list)

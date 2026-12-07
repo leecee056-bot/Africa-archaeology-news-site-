@@ -1,4 +1,4 @@
-"""Tests for Phase 3 HTML rendering."""
+"""Tests for HTML rendering (source balance + UI pack)."""
 
 from __future__ import annotations
 
@@ -7,10 +7,19 @@ from pathlib import Path
 
 from src.models import Item
 from src.render import (
+    card_snippet,
     collect_source_names,
+    coverage_callout,
+    display_source,
+    display_title,
     group_by_section,
+    is_egypt_heavy,
     kind_label,
     pick_featured,
+    pick_latest_grid,
+    pick_trending_strip,
+    place_tag,
+    prioritize_media_items,
     render_site,
     usable_thumbnail,
 )
@@ -53,6 +62,107 @@ def test_usable_thumbnail_skips_google_news_logo() -> None:
         )
         is None
     )
+    assert usable_thumbnail("https://www.sciencedaily.com/images/scidaily-logo-rss.png") is None
+    assert usable_thumbnail("https://storage.buzzsprout.com/abc?.jpg") is None
+    assert usable_thumbnail("https://example.org/site.ico") is None
+
+
+def test_pick_trending_strip_diversifies_sections() -> None:
+    items = [
+        _item(id="n1", section="news", title="News 1", published=datetime(2026, 6, 6, tzinfo=timezone.utc)),
+        _item(id="n2", section="news", title="News 2", published=datetime(2026, 6, 5, tzinfo=timezone.utc)),
+        _item(
+            id="r1",
+            section="research",
+            title="Research 1",
+            kind="paper",
+            published=datetime(2026, 6, 4, tzinfo=timezone.utc),
+        ),
+        _item(
+            id="m1",
+            section="media",
+            title="Video 1",
+            kind="video",
+            published=datetime(2026, 6, 3, tzinfo=timezone.utc),
+        ),
+    ]
+    strip = pick_trending_strip(items, limit=3)
+    assert [item.section for item in strip] == ["news", "research", "media"]
+
+
+def test_home_picks_soft_cap_egypt_heavy() -> None:
+    egypt = [
+        _item(
+            id=f"e{i}",
+            title=f"Egyptian tomb find {i}",
+            source="Google News Egypt archaeology",
+            published=datetime(2026, 7, i + 1, tzinfo=timezone.utc),
+        )
+        for i in range(8)
+    ]
+    wider = [
+        _item(
+            id="k1",
+            title="Kenya excavation opens Iron Age layers",
+            source="Google News Kenya archaeology",
+            published=datetime(2026, 7, 20, tzinfo=timezone.utc),
+        ),
+        _item(
+            id="s1",
+            title="Sterkfontein fossil study",
+            source="Google News South Africa archaeology",
+            published=datetime(2026, 7, 19, tzinfo=timezone.utc),
+        ),
+        _item(
+            id="n1",
+            title="Nok culture pottery in Nigeria",
+            source="Google News Nigeria archaeology",
+            published=datetime(2026, 7, 18, tzinfo=timezone.utc),
+        ),
+    ]
+    grid = pick_latest_grid(egypt + wider, limit=6)
+    assert sum(1 for item in grid if not is_egypt_heavy(item)) == 3
+    assert sum(1 for item in grid if is_egypt_heavy(item)) <= 2
+    assert any(item.id == "k1" for item in grid)
+
+    more_wide = wider + [
+        _item(
+            id=f"w{i}",
+            title=f"Senegal heritage survey {i}",
+            source="Google News Senegal archaeology",
+            published=datetime(2026, 7, 17 - i, tzinfo=timezone.utc),
+        )
+        for i in range(6)
+    ]
+    grid2 = pick_latest_grid(egypt + more_wide, limit=6)
+    assert sum(1 for item in grid2 if is_egypt_heavy(item)) <= 2
+    assert sum(1 for item in grid2 if not is_egypt_heavy(item)) >= 4
+
+    featured = pick_featured(egypt + wider)
+    assert featured is not None
+    assert not is_egypt_heavy(featured)
+
+
+def test_prioritize_media_items_puts_videos_first() -> None:
+    podcast = _item(id="p1", section="media", kind="podcast", title="Pod", thumbnail=None)
+    video_plain = _item(
+        id="v1",
+        section="media",
+        kind="video",
+        title="Vid plain",
+        thumbnail=None,
+        published=datetime(2026, 6, 2, tzinfo=timezone.utc),
+    )
+    video_thumb = _item(
+        id="v2",
+        section="media",
+        kind="video",
+        title="Vid thumb",
+        thumbnail="https://i.ytimg.com/vi/abc/hqdefault.jpg",
+        published=datetime(2026, 6, 1, tzinfo=timezone.utc),
+    )
+    ordered = prioritize_media_items([podcast, video_plain, video_thumb])
+    assert [item.id for item in ordered] == ["v2", "v1", "p1"]
 
 
 def test_pick_featured_prefers_thumbnail() -> None:
@@ -96,6 +206,38 @@ def test_collect_source_names_merges_sources_and_scholars() -> None:
     assert names == ["Azania", "Azania (scholar)", "HeritageDaily", "Justin Pargeter (scholar)"]
 
 
+def test_display_helpers() -> None:
+    assert display_source("Google News Egypt archaeology") == "Google News · Egypt"
+    assert display_title("THIS IS ALL CAPS TITLE") == "This is all caps title"
+    assert display_title("Mixed Case Title") == "Mixed Case Title"
+    assert card_snippet("Same title", "Same title") is None
+    assert card_snippet("A longer unique snippet about Kerma layers in Sudan digs.") is not None
+    assert place_tag("Kerma layers in Sudan", "") == "Sudan"
+
+    egypt_heavy = [
+        _item(id=f"e{i}", title=f"Egypt tomb find {i}", snippet="Egyptian archaeology")
+        for i in range(8)
+    ] + [
+        _item(
+            id="k1",
+            title="Kenya fossil bed",
+            snippet="Kenyan rift research",
+            section="research",
+            kind="paper",
+        ),
+        _item(
+            id="m1",
+            title="Mali manuscript",
+            snippet="Timbuktu archive",
+            section="archive",
+            kind="book",
+        ),
+    ]
+    callout = coverage_callout(egypt_heavy)
+    assert callout is not None
+    assert "Kenya" in callout["also"] or "Mali" in callout["also"]
+
+
 def test_render_site_writes_index_and_section(tmp_path: Path) -> None:
     items = [
         _item(),
@@ -126,15 +268,17 @@ def test_render_site_writes_index_and_section(tmp_path: Path) -> None:
     assert "Kerma layers revealed" in index
     assert "Latest Discoveries" in index
     assert "See all discoveries" in index
+    assert "Latest / Trending" in index
+    assert "trending-strip" in index
     assert "See all Latest News" in index
     assert "removal@example.com" in index
     assert "Last updated" in index
     assert "Link-out aggregator" in index
     assert "HeritageDaily" in index
     assert "Justin Pargeter (scholar)" in index
-    assert 'data-site-search' in index
-    assert 'data-section-filter' in index
-    assert 'data-theme-select' in index
+    assert "data-site-search" in index
+    assert "data-section-filter" in index
+    assert "data-theme-select" in index
     assert 'id="hero-heading"' in index
     assert "brand-hero" not in index
     assert 'class="hero-image"' in index
@@ -167,34 +311,6 @@ def test_render_empty_site(tmp_path: Path) -> None:
     assert not (out / "news.html").exists()
     assert (out / "feed.xml").is_file()
     assert "<channel>" in (out / "feed.xml").read_text(encoding="utf-8")
-
-
-def test_display_helpers() -> None:
-    from src.render import (
-        card_snippet,
-        coverage_callout,
-        display_source,
-        display_title,
-        place_tag,
-    )
-
-    assert display_source("Google News Egypt archaeology") == "Google News · Egypt"
-    assert display_title("THIS IS ALL CAPS TITLE") == "This is all caps title"
-    assert display_title("Mixed Case Title") == "Mixed Case Title"
-    assert card_snippet("Same title", "Same title") is None
-    assert card_snippet("A longer unique snippet about Kerma layers in Sudan digs.") is not None
-    assert place_tag("Kerma layers in Sudan", "") == "Sudan"
-
-    egypt_heavy = [
-        _item(id=f"e{i}", title=f"Egypt tomb find {i}", snippet="Egyptian archaeology")
-        for i in range(8)
-    ] + [
-        _item(id="k1", title="Kenya fossil bed", snippet="Kenyan rift research", section="research", kind="paper"),
-        _item(id="m1", title="Mali manuscript", snippet="Timbuktu archive", section="archive", kind="book"),
-    ]
-    callout = coverage_callout(egypt_heavy)
-    assert callout is not None
-    assert "Kenya" in callout["also"] or "Mali" in callout["also"]
 
 
 def test_load_items_empty_file(tmp_path: Path) -> None:

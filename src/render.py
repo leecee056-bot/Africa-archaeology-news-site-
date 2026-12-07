@@ -1,4 +1,4 @@
-"""Jinja2 HTML rendering for Archaeology News Africa (UI pack)."""
+"""Jinja2 HTML rendering for Archaeology News Africa (UI pack + source balance)."""
 
 from __future__ import annotations
 
@@ -59,6 +59,10 @@ SECTION_META: dict[str, dict[str, str]] = {
 
 HOME_PREVIEW_COUNT = 9
 HOME_LATEST_COUNT = 6
+LATEST_GRID_COUNT = 6
+TRENDING_STRIP_COUNT = 12
+# Soft cap so Egypt remains present but not the default home face.
+EGYPT_HOME_SHARE = 0.34
 SECTION_ORDER = ("news", "research", "field", "media", "archive")
 
 SOURCE_ALIASES: dict[str, str] = {
@@ -73,7 +77,6 @@ SOURCE_ALIASES: dict[str, str] = {
     "Ancient Egypt Research Associates": "AERA",
 }
 
-# Ordered place detectors: first match wins (more specific before generic).
 PLACE_PATTERNS: list[tuple[str, tuple[str, ...]]] = [
     ("South Africa", ("south africa", "cape town", "blombos", "mapungubwe", "sterkfontein")),
     ("South Sudan", ("south sudan",)),
@@ -122,6 +125,44 @@ EGYPT_SHARE_THRESHOLD = 0.45
 COVERAGE_ALSO_LIMIT = 5
 SNIPPET_GRID = 120
 SNIPPET_SECTION = 280
+
+_THUMB_BLOCK_HOSTS = (
+    "lh3.googleusercontent.com",
+    "encrypted-tbn0.gstatic.com",
+    "encrypted-tbn1.gstatic.com",
+    "encrypted-tbn2.gstatic.com",
+    "encrypted-tbn3.gstatic.com",
+)
+_THUMB_BLOCK_MARKERS = (
+    "=w256",
+    "=s64",
+    "=s96",
+    "=s128",
+    "=s256",
+    "favicon",
+    "scidaily-logo",
+    "logo-rss",
+    "?.jpg",
+    "/logo",
+    "gn_logo",
+    "google_news",
+)
+
+_EGYPT_TERMS = (
+    "egypt",
+    "egyptian",
+    "egyptology",
+    "cairo",
+    "luxor",
+    "giza",
+    "thebes",
+    "saqqara",
+    "abusir",
+    "amarna",
+    "valley of the kings",
+    "pharaoh",
+    "tutankhamun",
+)
 
 
 def _utc_now() -> datetime:
@@ -177,12 +218,10 @@ def display_source(name: str | None) -> str:
         return ""
     if raw in SOURCE_ALIASES:
         return SOURCE_ALIASES[raw]
-    # Collapse repeated Google News country suffixes.
     if raw.startswith("Google News "):
         rest = raw[len("Google News ") :].replace(" archaeology", "").strip()
         if rest:
             return f"Google News · {rest.title()}"
-    # Scholar handles: keep short handle if present.
     handle = re.search(r"\(@([^)]+)\)", raw)
     if handle:
         return f"@{handle.group(1)}"
@@ -211,7 +250,9 @@ def truncate_text(text: str, limit: int) -> str:
     return (cut or value[: limit - 1]).rstrip() + "…"
 
 
-def card_snippet(snippet: str | None, title: str | None = None, limit: int = SNIPPET_GRID) -> str | None:
+def card_snippet(
+    snippet: str | None, title: str | None = None, limit: int = SNIPPET_GRID
+) -> str | None:
     """Return a truncated snippet, or None when it duplicates the title."""
     text = re.sub(r"\s+", " ", (snippet or "").strip())
     if not text:
@@ -243,8 +284,16 @@ def snippet_lang(text: str | None) -> str | None:
     if re.search(r"[\u0600-\u06FF]", value):
         return "ar"
     lower = value.casefold()
-    fr_hits = sum(1 for w in (" le ", " la ", " les ", " des ", " une ", " archéologie", " fouille") if w in f" {lower} ")
-    pt_hits = sum(1 for w in (" de ", " do ", " da ", " uma ", " arqueologia", " escavação") if w in f" {lower} ")
+    fr_hits = sum(
+        1
+        for w in (" le ", " la ", " les ", " des ", " une ", " archéologie", " fouille")
+        if w in f" {lower} "
+    )
+    pt_hits = sum(
+        1
+        for w in (" de ", " do ", " da ", " uma ", " arqueologia", " escavação")
+        if w in f" {lower} "
+    )
     if fr_hits >= 2:
         return "fr"
     if pt_hits >= 2:
@@ -259,35 +308,45 @@ def group_by_section(items: list[Item]) -> dict[str, list[Item]]:
         key = (item.section or "news").lower()
         grouped[key].append(item)
     for key, rows in grouped.items():
-        rows.sort(key=lambda item: item.published or datetime.min.replace(tzinfo=timezone.utc), reverse=True)
+        rows.sort(
+            key=lambda item: item.published or datetime.min.replace(tzinfo=timezone.utc),
+            reverse=True,
+        )
         grouped[key] = rows
     return dict(grouped)
 
 
 def usable_thumbnail(url: str | None) -> str | None:
-    """Return a hotlink thumbnail URL only when it looks displayable.
-
-    Google News often supplies tiny outlet logos via googleusercontent ``=w256``
-    marks. Those are skipped so the hero and cards can fall back gracefully.
-    """
+    """Return a hotlink thumbnail URL only when it looks displayable."""
     if not url:
         return None
     value = str(url).strip()
     if not value:
         return None
     lower = value.lower()
-    if "lh3.googleusercontent.com" in lower and (
-        "=w256" in lower or "=s64" in lower or "=s128" in lower or "=s256" in lower
-    ):
+    if not (lower.startswith("http://") or lower.startswith("https://")):
         return None
-    # Skip obvious logo / mark paths.
-    if any(token in lower for token in ("/logo", "favicon", "google_news", "gn_logo")):
+    if any(host in lower for host in _THUMB_BLOCK_HOSTS):
+        return None
+    if any(marker in lower for marker in _THUMB_BLOCK_MARKERS):
+        return None
+    if lower.endswith(".ico"):
         return None
     return value
 
 
+def is_egypt_heavy(item: Item) -> bool:
+    """Heuristic: title/source/snippet lean Egypt-only."""
+    text = f"{item.title} {item.source} {item.snippet}".casefold()
+    return any(term in text for term in _EGYPT_TERMS)
+
+
+def _egypt_cap(limit: int) -> int:
+    return max(1, int(limit * EGYPT_HOME_SHARE))
+
+
 def pick_featured(items: list[Item]) -> Item | None:
-    """Prefer recent usable thumbs; lecture/video before repeated podcast art."""
+    """Prefer recent usable thumbs; favour non-Egypt lecture/video when possible."""
     if not items:
         return None
     sorted_items = sorted(
@@ -296,24 +355,166 @@ def pick_featured(items: list[Item]) -> Item | None:
         reverse=True,
     )
     usable = [item for item in sorted_items if usable_thumbnail(item.thumbnail)]
+    pools = [usable, sorted_items]
 
     def _is_video(item: Item) -> bool:
         return (item.kind or "").lower() == "video" or (
-            (item.section or "").lower() == "media" and (item.kind or "").lower() != "podcast"
+            (item.section or "").lower() == "media"
+            and (item.kind or "").lower() != "podcast"
         )
 
-    videos = [item for item in usable if _is_video(item)]
-    if videos:
-        return videos[0]
-    non_podcast = [item for item in usable if (item.kind or "").lower() != "podcast"]
-    if non_podcast:
-        return non_podcast[0]
-    if usable:
-        return usable[0]
-    for item in sorted_items:
-        if item.thumbnail:
-            return item
+    for pool in pools:
+        non_egypt_video = [
+            item for item in pool if not is_egypt_heavy(item) and _is_video(item)
+        ]
+        if non_egypt_video:
+            return non_egypt_video[0]
+        non_egypt = [
+            item
+            for item in pool
+            if not is_egypt_heavy(item) and (item.kind or "").lower() != "podcast"
+        ]
+        if non_egypt:
+            return non_egypt[0]
+        non_egypt_any = [item for item in pool if not is_egypt_heavy(item)]
+        if non_egypt_any:
+            return non_egypt_any[0]
+        videos = [item for item in pool if _is_video(item)]
+        if videos:
+            return videos[0]
+        if pool:
+            return pool[0]
     return sorted_items[0]
+
+
+def pick_trending_strip(
+    items: list[Item],
+    *,
+    exclude_ids: set[str] | None = None,
+    limit: int = TRENDING_STRIP_COUNT,
+) -> list[Item]:
+    """Build a diverse Latest/Trending strip across sections (round-robin)."""
+    if not items or limit <= 0:
+        return []
+    excluded = exclude_ids or set()
+    by_section: dict[str, list[Item]] = defaultdict(list)
+    for item in sorted(
+        items,
+        key=lambda row: row.published or datetime.min.replace(tzinfo=timezone.utc),
+        reverse=True,
+    ):
+        if item.id in excluded:
+            continue
+        section = (item.section or "news").lower()
+        by_section[section].append(item)
+
+    order = [key for key in SECTION_ORDER if by_section.get(key)]
+    for key in by_section:
+        if key not in order:
+            order.append(key)
+
+    picked: list[Item] = []
+    seen: set[str] = set()
+    egypt_count = 0
+    egypt_limit = _egypt_cap(limit)
+    queues: dict[str, list[Item]] = {}
+    for key, rows in by_section.items():
+        non_egypt = [item for item in rows if not is_egypt_heavy(item)]
+        egypt = [item for item in rows if is_egypt_heavy(item)]
+        queues[key] = non_egypt + egypt
+    while len(picked) < limit and any(queues.values()):
+        progressed = False
+        for key in order:
+            rows = queues.get(key) or []
+            deferred: list[Item] = []
+            chosen: Item | None = None
+            while rows:
+                candidate = rows.pop(0)
+                if candidate.id in seen:
+                    continue
+                if is_egypt_heavy(candidate) and egypt_count >= egypt_limit:
+                    deferred.append(candidate)
+                    continue
+                chosen = candidate
+                break
+            if deferred:
+                rows.extend(deferred)
+            if chosen is None:
+                continue
+            seen.add(chosen.id)
+            picked.append(chosen)
+            if is_egypt_heavy(chosen):
+                egypt_count += 1
+            progressed = True
+            if len(picked) >= limit:
+                break
+        if not progressed:
+            break
+    return picked
+
+
+def pick_latest_grid(
+    items: list[Item],
+    *,
+    exclude_ids: set[str] | None = None,
+    limit: int = LATEST_GRID_COUNT,
+) -> list[Item]:
+    """Newest home-grid items, preferring non-Egypt stories when available."""
+    if not items or limit <= 0:
+        return []
+    excluded = exclude_ids or set()
+    sorted_items = [
+        item
+        for item in sorted(
+            items,
+            key=lambda row: row.published or datetime.min.replace(tzinfo=timezone.utc),
+            reverse=True,
+        )
+        if item.id not in excluded
+    ]
+    non_egypt = [item for item in sorted_items if not is_egypt_heavy(item)]
+    egypt = [item for item in sorted_items if is_egypt_heavy(item)]
+    egypt_limit = _egypt_cap(limit)
+
+    picked: list[Item] = []
+    seen: set[str] = set()
+
+    def _take(rows: list[Item], max_take: int | None = None) -> None:
+        taken = 0
+        for item in rows:
+            if len(picked) >= limit:
+                return
+            if max_take is not None and taken >= max_take:
+                return
+            if item.id in seen:
+                continue
+            seen.add(item.id)
+            picked.append(item)
+            taken += 1
+
+    _take(non_egypt)
+    _take(egypt, max_take=egypt_limit)
+    if len(picked) < limit and not non_egypt:
+        _take(egypt)
+    return picked
+
+
+def prioritize_media_items(items: list[Item]) -> list[Item]:
+    """Videos with thumbnails first, then other videos, then podcasts/audio."""
+
+    def sort_key(item: Item) -> tuple[int, float]:
+        kind = (item.kind or "").lower()
+        has_thumb = 0 if usable_thumbnail(item.thumbnail) else 1
+        if kind == "video":
+            tier = 0 + has_thumb
+        elif kind == "podcast":
+            tier = 4
+        else:
+            tier = 2 + has_thumb
+        published = item.published or datetime.min.replace(tzinfo=timezone.utc)
+        return (tier, -published.timestamp())
+
+    return sorted(items, key=sort_key)
 
 
 def coverage_callout(items: Sequence[Item]) -> dict[str, Any] | None:
@@ -325,6 +526,8 @@ def coverage_callout(items: Sequence[Item]) -> dict[str, Any] | None:
     for item in items:
         tag = place_tag(item.title, item.snippet)
         if not tag:
+            if is_egypt_heavy(item):
+                egypt += 1
             continue
         if tag == "Egypt":
             egypt += 1
@@ -392,7 +595,6 @@ def _split_media_entries(rows: Sequence[Item]) -> dict[str, list[Item]]:
         for item in rows
         if (item.kind or "").lower() not in {"video", "podcast"}
     ]
-    # Prefer videos in Watch; fold unclassified media into Watch when no videos.
     if not watch and other:
         watch = list(other)
         other = []
@@ -421,10 +623,7 @@ def render_site(
     source_names: Sequence[str] | None = None,
     contact: str | None = None,
 ) -> Path:
-    """Render static HTML pages and feed.xml from items into output_dir.
-
-    Writes index.html, one page per populated section, feed.xml, and copies static/.
-    """
+    """Render static HTML pages and feed.xml from items into output_dir."""
     out = Path(output_dir) if output_dir is not None else DEFAULT_OUTPUT_DIR
     out.mkdir(parents=True, exist_ok=True)
 
@@ -435,12 +634,16 @@ def render_site(
 
     grouped = group_by_section(items)
     featured = pick_featured(items)
+    exclude_featured = {featured.id} if featured is not None else set()
 
     home_sections: list[dict[str, Any]] = []
     nav_sections: list[dict[str, Any]] = []
     for key in SECTION_ORDER:
         meta = SECTION_META[key]
         rows = grouped.get(key) or []
+        if key == "media":
+            rows = prioritize_media_items(rows)
+            grouped[key] = rows
         nav_sections.append({**meta, "count": len(rows), "has_items": bool(rows)})
         if not rows:
             continue
@@ -452,6 +655,13 @@ def render_site(
             "entries": preview[:HOME_PREVIEW_COUNT],
             "total": len(rows),
             "layout": "grid",
+            "video_entries": (
+                [item for item in preview if (item.kind or "").lower() == "video"][
+                    :HOME_PREVIEW_COUNT
+                ]
+                if key == "media"
+                else []
+            ),
         }
         if key == "media":
             split = _split_media_entries(preview)
@@ -460,23 +670,28 @@ def render_site(
             block["split_media"] = bool(split["watch"] and split["listen"])
         home_sections.append(block)
 
-    latest = sorted(
-        items,
-        key=lambda item: item.published or datetime.min.replace(tzinfo=timezone.utc),
-        reverse=True,
+    trending_strip = pick_trending_strip(
+        items, exclude_ids=exclude_featured, limit=TRENDING_STRIP_COUNT
     )
-    latest_grid = [item for item in latest if featured is None or item.id != featured.id][
-        :HOME_LATEST_COUNT
-    ]
+    latest_grid = pick_latest_grid(
+        items, exclude_ids=exclude_featured, limit=HOME_LATEST_COUNT
+    )
 
-    callout = coverage_callout(latest[:40])
+    callout = coverage_callout(
+        sorted(
+            items,
+            key=lambda item: item.published or datetime.min.replace(tzinfo=timezone.utc),
+            reverse=True,
+        )[:40]
+    )
     fresh = is_fresh_update(stamped)
 
     contact_value = (contact or contact_email()).strip() or contact_email()
     default_contact = contact_email().strip().casefold()
     contact_is_placeholder = (
         "placeholder" in contact_value.casefold()
-        or contact_value.casefold() in {default_contact, "contact@example.com", "you@example.com"}
+        or contact_value.casefold()
+        in {default_contact, "contact@example.com", "you@example.com"}
     )
 
     common = {
@@ -494,7 +709,6 @@ def render_site(
         "snippet_limit_grid": SNIPPET_GRID,
         "snippet_limit_section": SNIPPET_SECTION,
         "search_suggestions": ["Egypt", "Kenya", "Mali", "Sudan", "rock art"],
-        # Populated by later packs when those pages are generated.
         "regions_href": None,
         "sources_href": None,
         "region_nav": [],
@@ -510,6 +724,7 @@ def render_site(
         featured=featured,
         on_this_day=on_this_day,
         site_of_the_week=site_of_the_week,
+        trending_strip=trending_strip,
         latest_grid=latest_grid,
         home_sections=home_sections,
         item_count=len(items),
@@ -524,12 +739,24 @@ def render_site(
         if not rows:
             continue
         meta = SECTION_META[key]
+        video_rows = (
+            [item for item in rows if (item.kind or "").lower() == "video"]
+            if key == "media"
+            else []
+        )
+        podcast_rows = (
+            [item for item in rows if (item.kind or "").lower() == "podcast"]
+            if key == "media"
+            else []
+        )
         html = section_template.render(
             **common,
             page_title=f"{meta['label']} — {common['site_name']}",
             section_key=key,
             section=meta,
             items=rows,
+            video_items=video_rows,
+            podcast_items=podcast_rows,
             card_context="section",
             on_this_day=on_this_day,
             site_of_the_week=site_of_the_week,

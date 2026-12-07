@@ -1,13 +1,12 @@
 # RSS and API sources grouped by section (BRIEF.md section 6).
-# Phase 6 adds Watch & Listen media feeds (YouTube + podcasts).
-# Field / scholar accounts live in scholars.yaml (not here).
+# Continent-wide coverage: East / West / South / Central / North (Egypt as one region).
+# Media prioritises verified YouTube channel feeds; podcasts are a small curated set.
 #
 # filter modes: none | archaeology_only | africa_and_archaeology
 # API sources use `query` (and optional type-specific knobs) instead of `url`.
 
 sources:
-  # --- News: RSS (Phase 2) ---
-  # General archaeology outlets — need Africa + archaeology filter.
+  # --- News: general archaeology / science outlets ---
   - name: Archaeology Magazine
     url: https://www.archaeology.org/rss
     type: rss
@@ -29,6 +28,13 @@ sources:
     filter: africa_and_archaeology
     kind: article
 
+  - name: ScienceDaily Anthropology
+    url: https://www.sciencedaily.com/rss/fossils_ruins/anthropology.xml
+    type: rss
+    section: news
+    filter: africa_and_archaeology
+    kind: article
+
   - name: Ancient Origins
     url: https://www.ancient-origins.net/rss.xml
     type: rss
@@ -36,7 +42,14 @@ sources:
     filter: africa_and_archaeology
     kind: article
 
-  # Africa-focused outlet — archaeology keywords only.
+  - name: Live Science
+    url: https://www.livescience.com/feeds/all
+    type: rss
+    section: news
+    filter: africa_and_archaeology
+    kind: article
+
+  # --- News: African / regional outlets ---
   - name: BBC Africa
     url: https://feeds.bbci.co.uk/news/world/africa/rss.xml
     type: rss
@@ -44,21 +57,64 @@ sources:
     filter: archaeology_only
     kind: article
 
-  # Google News query feeds (already scoped by query; keep all entries).
-  - name: Google News Egypt archaeology
-    url: https://news.google.com/rss/search?q=Egypt+archaeology&hl=en-US&gl=US&ceid=US:en
+  - name: BBC Science
+    url: https://feeds.bbci.co.uk/news/science_and_environment/rss.xml
     type: rss
     section: news
-    filter: none
+    filter: africa_and_archaeology
     kind: article
 
-  - name: Google News Ethiopia archaeology
-    url: https://news.google.com/rss/search?q=Ethiopia+archaeology&hl=en-US&gl=US&ceid=US:en
+  - name: The Conversation Africa
+    url: https://theconversation.com/africa/articles.atom
     type: rss
     section: news
-    filter: none
+    filter: archaeology_only
     kind: article
 
+  - name: Africanews
+    url: https://www.africanews.com/feed/rss
+    type: rss
+    section: news
+    filter: archaeology_only
+    kind: article
+
+  - name: Premium Times Nigeria
+    url: https://www.premiumtimesng.com/feed
+    type: rss
+    section: news
+    filter: archaeology_only
+    kind: article
+
+  - name: Punch Nigeria
+    url: https://punchng.com/feed/
+    type: rss
+    section: news
+    filter: archaeology_only
+    kind: article
+
+  - name: The Citizen South Africa
+    url: https://www.citizen.co.za/feed/
+    type: rss
+    section: news
+    filter: archaeology_only
+    kind: article
+
+  # --- News: museum / institute blogs (free RSS) ---
+  - name: British Museum blog
+    url: https://www.britishmuseum.org/articles/blog/feed
+    type: rss
+    section: news
+    filter: africa_and_archaeology
+    kind: article
+
+  - name: Penn Museum blog
+    url: https://www.penn.museum/blog/feed/
+    type: rss
+    section: news
+    filter: africa_and_archaeology
+    kind: article
+
+  # --- News: Google News — pan-African + BBC/Smithsonian ---
   - name: Google News African archaeology
     url: https://news.google.com/rss/search?q=%22African+archaeology%22+OR+%22archaeology+in+Africa%22&hl=en-US&gl=US&ceid=US:en
     type: rss
@@ -66,13 +122,152 @@ sources:
     filter: none
     kind: article
 
-  # --- News: APIs (Phase 5) ---
+  - name: Google News BBC archaeology Africa
+    url: https://news.google.com/rss/search?q=site:bbc.com+(archaeology+OR+heritage+OR+excavation+OR+fossil)+Africa&hl=en-US&gl=US&ceid=US:en
+    type: rss
+    section: news
+    filter: none
+    kind: article
+
+  - name: Google News Smithsonian Africa archaeology
+    url: https://news.google.com/rss/search?q=site:smithsonianmag.com+(Africa+OR+Egypt+OR+Nubia+OR+hominin+OR+%22South+Africa%22)+(archaeology+OR+fossil+OR+heritage+OR+excavation)&hl=en-US&gl=US&ceid=US:en
+    type: rss
+    section: news
+    filter: none
+    kind: article
+
+  # --- News: Google News — country archaeology + heritage + excavation + fossil ---
+  - name: Google News Nigeria archaeology
+    url: https://news.google.com/rss/search?q=Nigeria+(archaeology+OR+heritage+OR+excavation+OR+fossil)&hl=en-US&gl=US&ceid=US:en
+    type: rss
+    section: news
+    filter: none
+    kind: article
+
+  - name: Google News Ghana archaeology
+    url: https://news.google.com/rss/search?q=Ghana+(archaeology+OR+heritage+OR+excavation+OR+fossil)&hl=en-US&gl=US&ceid=US:en
+    type: rss
+    section: news
+    filter: none
+    kind: article
+
+  - name: Google News Kenya archaeology
+    url: https://news.google.com/rss/search?q=Kenya+(archaeology+OR+heritage+OR+excavation+OR+fossil)&hl=en-US&gl=US&ceid=US:en
+    type: rss
+    section: news
+    filter: none
+    kind: article
+
+  - name: Google News Tanzania archaeology
+    url: https://news.google.com/rss/search?q=Tanzania+(archaeology+OR+heritage+OR+excavation+OR+fossil)&hl=en-US&gl=US&ceid=US:en
+    type: rss
+    section: news
+    filter: none
+    kind: article
+
+  - name: Google News Uganda archaeology
+    url: https://news.google.com/rss/search?q=Uganda+(archaeology+OR+heritage+OR+excavation+OR+fossil)&hl=en-US&gl=US&ceid=US:en
+    type: rss
+    section: news
+    filter: none
+    kind: article
+
+  - name: Google News South Africa archaeology
+    url: https://news.google.com/rss/search?q=%22South+Africa%22+(archaeology+OR+heritage+OR+excavation+OR+fossil)&hl=en-US&gl=US&ceid=US:en
+    type: rss
+    section: news
+    filter: none
+    kind: article
+
+  - name: Google News Zimbabwe archaeology
+    url: https://news.google.com/rss/search?q=Zimbabwe+(archaeology+OR+heritage+OR+excavation+OR+fossil)&hl=en-US&gl=US&ceid=US:en
+    type: rss
+    section: news
+    filter: none
+    kind: article
+
+  - name: Google News Senegal archaeology
+    url: https://news.google.com/rss/search?q=Senegal+(archaeology+OR+heritage+OR+excavation+OR+fossil)&hl=en-US&gl=US&ceid=US:en
+    type: rss
+    section: news
+    filter: none
+    kind: article
+
+  - name: Google News Ethiopia archaeology
+    url: https://news.google.com/rss/search?q=Ethiopia+(archaeology+OR+heritage+OR+excavation+OR+fossil)&hl=en-US&gl=US&ceid=US:en
+    type: rss
+    section: news
+    filter: none
+    kind: article
+
+  - name: Google News Sudan archaeology
+    url: https://news.google.com/rss/search?q=Sudan+(archaeology+OR+heritage+OR+excavation+OR+fossil)&hl=en-US&gl=US&ceid=US:en
+    type: rss
+    section: news
+    filter: none
+    kind: article
+
+  - name: Google News DRC archaeology
+    url: https://news.google.com/rss/search?q=%22Democratic+Republic+of+the+Congo%22+OR+DRC+(archaeology+OR+heritage+OR+excavation+OR+fossil)&hl=en-US&gl=US&ceid=US:en
+    type: rss
+    section: news
+    filter: none
+    kind: article
+
+  - name: Google News Morocco archaeology
+    url: https://news.google.com/rss/search?q=Morocco+(archaeology+OR+heritage+OR+excavation+OR+fossil)&hl=en-US&gl=US&ceid=US:en
+    type: rss
+    section: news
+    filter: none
+    kind: article
+
+  - name: Google News Egypt archaeology
+    url: https://news.google.com/rss/search?q=Egypt+(archaeology+OR+heritage+OR+excavation)&hl=en-US&gl=US&ceid=US:en
+    type: rss
+    section: news
+    filter: none
+    kind: article
+
+  # --- News: Google News — fossils / human origins / geoarchaeology ---
+  - name: Google News human origins Africa
+    url: https://news.google.com/rss/search?q=(palaeoanthropology+OR+paleoanthropology+OR+%22human+origins%22+OR+hominin+OR+Australopithecus)+Africa&hl=en-US&gl=US&ceid=US:en
+    type: rss
+    section: news
+    filter: none
+    kind: article
+
+  - name: Google News fossils Africa
+    url: https://news.google.com/rss/search?q=(fossil+OR+fossils)+(hominin+OR+palaeoanthropology+OR+archaeology)+(Africa+OR+Kenya+OR+Ethiopia+OR+%22South+Africa%22+OR+Tanzania)&hl=en-US&gl=US&ceid=US:en
+    type: rss
+    section: news
+    filter: none
+    kind: article
+
+  - name: Google News geoarchaeology Africa
+    url: https://news.google.com/rss/search?q=(geoarchaeology+OR+%22geological+archaeology%22+OR+stratigraphy+excavation)+(Africa+OR+Kenya+OR+%22South+Africa%22+OR+Egypt+OR+Sudan)&hl=en-US&gl=US&ceid=US:en
+    type: rss
+    section: news
+    filter: none
+    kind: article
+
+  - name: Google News rock art Africa
+    url: https://news.google.com/rss/search?q=%22rock+art%22+OR+petroglyph+(Africa+OR+Sahara+OR+Namibia+OR+Algeria+OR+South+Africa)&hl=en-US&gl=US&ceid=US:en
+    type: rss
+    section: news
+    filter: none
+    kind: article
+
+  # --- News: APIs ---
   - name: GDELT African archaeology
     type: gdelt
     query: >-
-      (Africa OR African OR Egypt OR Nubia OR Sudan OR Ethiopia OR Kenya OR
-      Zimbabwe OR Mali) (archaeology OR archaeological OR excavation OR tomb OR
-      "rock art" OR heritage)
+      (Africa OR African OR Kenya OR Tanzania OR Uganda OR Nigeria OR Ghana OR
+      Senegal OR Mali OR "South Africa" OR Zimbabwe OR Ethiopia OR Sudan OR
+      Nubia OR Congo OR DRC OR Morocco OR Egypt OR Sahara OR Sahel OR Olduvai OR
+      Blombos OR Sterkfontein OR "Great Zimbabwe" OR Aksum OR Laetoli)
+      (archaeology OR archaeological OR excavation OR tomb OR fossil OR
+      hominin OR palaeoanthropology OR paleoanthropology OR "rock art" OR
+      geoarchaeology OR heritage OR "human origins" OR stratigraphy)
     section: news
     filter: africa_and_archaeology
     kind: article
@@ -82,17 +277,20 @@ sources:
   - name: The Guardian archaeology
     type: guardian
     query: >-
-      Africa archaeology OR Egyptian archaeology OR Nubia OR Great Zimbabwe
+      Africa archaeology OR "Great Zimbabwe" OR Nubia OR Olduvai OR
+      Blombos OR "human origins" OR palaeoanthropology OR Egyptian archaeology
+      OR Kenya archaeology OR "South Africa" archaeology
     section: news
     filter: africa_and_archaeology
     kind: article
 
-  # --- Research: APIs (Phase 5) ---
+  # --- Research: APIs ---
   - name: OpenAlex African archaeology
     type: openalex
     query: >-
-      "African archaeology" OR Egyptology OR Nubia OR "Great Zimbabwe" OR
-      "rock art" Africa
+      "African archaeology" OR palaeoanthropology OR "human origins" Africa OR
+      geoarchaeology Africa OR Nubia OR "Great Zimbabwe" OR "rock art" Africa OR
+      Olduvai OR Blombos OR Sterkfontein OR Aksum OR "Homo naledi"
     section: research
     filter: africa_and_archaeology
     kind: paper
@@ -101,7 +299,9 @@ sources:
   - name: Crossref African archaeology
     type: crossref
     query: >-
-      "African archaeology" OR Egyptology OR Nubia OR "Great Zimbabwe"
+      "African archaeology" OR palaeoanthropology OR geoarchaeology Africa OR
+      Nubia OR "Great Zimbabwe" OR "rock art" Africa OR Olduvai OR Blombos OR
+      "Homo naledi"
     section: research
     filter: africa_and_archaeology
     kind: paper
@@ -110,19 +310,22 @@ sources:
   - name: Zenodo African archaeology
     type: zenodo
     query: >-
-      "African archaeology" OR Egyptology OR Nubia OR "rock art" Africa
+      "African archaeology" OR palaeoanthropology OR geoarchaeology OR Nubia OR
+      "rock art" Africa OR Olduvai OR Blombos OR Sterkfontein OR "Homo naledi"
     section: research
     filter: africa_and_archaeology
     kind: paper
     size: 25
 
-  # --- Archive: APIs (Phase 5) ---
+  # --- Archive: APIs ---
   - name: Internet Archive African archaeology
     type: internet_archive
     query: >-
       (title:("African archaeology" OR "archaeology of Africa" OR
-      "Egyptian archaeology" OR Egyptology OR Nubia OR "Great Zimbabwe") OR
-      subject:("African archaeology" OR Egyptology OR Nubia)) AND
+      "Egyptian archaeology" OR Egyptology OR Nubia OR "Great Zimbabwe" OR
+      Olduvai OR "human origins" OR palaeoanthropology) OR
+      subject:("African archaeology" OR Egyptology OR Nubia OR
+      palaeoanthropology OR geoarchaeology)) AND
       mediatype:(texts) AND -collection:(opensource_media) AND
       -mediatype:(movies) AND -subject:(comic OR fiction OR manga)
     section: archive
@@ -130,16 +333,16 @@ sources:
     kind: book
     rows: 25
 
-  # --- Media: YouTube channel Atom feeds (Phase 6) ---
-  - name: ISAC lectures
-    url: https://www.youtube.com/feeds/videos.xml?channel_id=UCitjN1GDlEVcLz-fAy5VIpg
+  # --- Media: YouTube channel Atom feeds (verified) ---
+  - name: British Museum
+    url: https://www.youtube.com/feeds/videos.xml?channel_id=UCvpQ-l09fCVxJd3urZbxzHg
     type: rss
     section: media
-    filter: archaeology_only
+    filter: africa_and_archaeology
     kind: video
 
-  - name: Cambridge Archaeology
-    url: https://www.youtube.com/feeds/videos.xml?channel_id=UCvvIHvQuXoNXcK5bxA-Es9A
+  - name: Leakey Foundation
+    url: https://www.youtube.com/feeds/videos.xml?channel_id=UCxuQCVnoKzcLqaqkASuBnfQ
     type: rss
     section: media
     filter: archaeology_only
@@ -152,16 +355,37 @@ sources:
     filter: archaeology_only
     kind: video
 
-  # --- Media: podcast RSS (Phase 6) ---
-  - name: ONLAAH Podcast
-    url: https://anchor.fm/s/1052cf64/podcast/rss
+  - name: ISAC lectures
+    url: https://www.youtube.com/feeds/videos.xml?channel_id=UCitjN1GDlEVcLz-fAy5VIpg
     type: rss
     section: media
-    filter: none
-    kind: podcast
+    filter: africa_and_archaeology
+    kind: video
 
-  - name: Voices of Ancient Egypt
-    url: https://rss.buzzsprout.com/2530370.rss
+  - name: Cambridge Archaeology
+    url: https://www.youtube.com/feeds/videos.xml?channel_id=UCvvIHvQuXoNXcK5bxA-Es9A
+    type: rss
+    section: media
+    filter: africa_and_archaeology
+    kind: video
+
+  - name: World History Encyclopedia
+    url: https://www.youtube.com/feeds/videos.xml?channel_id=UCXjB5CYw3yCS8soFozLhPFQ
+    type: rss
+    section: media
+    filter: africa_and_archaeology
+    kind: video
+
+  - name: Dig It With Raven
+    url: https://www.youtube.com/feeds/videos.xml?channel_id=UC6P0a1_YLM0i2LoLmP9jCRw
+    type: rss
+    section: media
+    filter: africa_and_archaeology
+    kind: video
+
+  # --- Media: small curated podcast set (video-first media section) ---
+  - name: ONLAAH Podcast
+    url: https://anchor.fm/s/1052cf64/podcast/rss
     type: rss
     section: media
     filter: none

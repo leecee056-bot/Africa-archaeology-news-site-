@@ -18,6 +18,7 @@
         loading="lazy"
         decoding="async"
         referrerpolicy="no-referrer"
+        onerror="this.closest('.item-thumb')?.remove()"
       >
       {% if is_av %}
         <span class="play-overlay" aria-hidden="true"></span>
