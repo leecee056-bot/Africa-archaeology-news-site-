@@ -1,5 +1,6 @@
 # RSS and API sources grouped by section (BRIEF.md section 6).
-# Phase 5 adds research/archive/news API entries alongside Phase 2 RSS.
+# Phase 6 adds Watch & Listen media feeds (YouTube + podcasts).
+# Field / scholar accounts live in scholars.yaml (not here).
 #
 # filter modes: none | archaeology_only | africa_and_archaeology
 # API sources use `query` (and optional type-specific knobs) instead of `url`.
@@ -128,3 +129,40 @@ sources:
     filter: none
     kind: book
     rows: 25
+
+  # --- Media: YouTube channel Atom feeds (Phase 6) ---
+  - name: ISAC lectures
+    url: https://www.youtube.com/feeds/videos.xml?channel_id=UCitjN1GDlEVcLz-fAy5VIpg
+    type: rss
+    section: media
+    filter: archaeology_only
+    kind: video
+
+  - name: Cambridge Archaeology
+    url: https://www.youtube.com/feeds/videos.xml?channel_id=UCvvIHvQuXoNXcK5bxA-Es9A
+    type: rss
+    section: media
+    filter: archaeology_only
+    kind: video
+
+  - name: AfricaMuseum
+    url: https://www.youtube.com/feeds/videos.xml?channel_id=UCSMs6fGxPlEQeME98FgUMIQ
+    type: rss
+    section: media
+    filter: archaeology_only
+    kind: video
+
+  # --- Media: podcast RSS (Phase 6) ---
+  - name: ONLAAH Podcast
+    url: https://anchor.fm/s/1052cf64/podcast/rss
+    type: rss
+    section: media
+    filter: none
+    kind: podcast
+
+  - name: Voices of Ancient Egypt
+    url: https://rss.buzzsprout.com/2530370.rss
+    type: rss
+    section: media
+    filter: none
+    kind: podcast

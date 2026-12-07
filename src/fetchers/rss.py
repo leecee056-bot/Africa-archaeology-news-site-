@@ -36,14 +36,54 @@ def _strip_html(value: str) -> str:
     return strip_html(value)
 
 
+def _listen_page_from_enclosure(href: str) -> str | None:
+    """Derive a human episode page from a podcast enclosure when possible."""
+    url = (href or "").strip()
+    if not url:
+        return None
+    lower = url.lower()
+    # Buzzsprout episode mp3s map 1:1 onto HTML episode pages.
+    if "buzzsprout.com/" in lower and lower.endswith(".mp3"):
+        return url[: -len(".mp3")]
+    return None
+
+
 def _entry_link(entry: dict[str, Any]) -> str:
     link = (entry.get("link") or "").strip()
     if link:
         return link
+
+    html_fallback = ""
+    enclosure_fallback = ""
     for item in entry.get("links") or []:
+        if not isinstance(item, dict):
+            continue
         href = (item.get("href") or "").strip()
-        if href:
+        if not href:
+            continue
+        rel = (item.get("rel") or "").lower()
+        mime = (item.get("type") or "").lower()
+        if rel == "enclosure" or mime.startswith("audio/") or mime.startswith("video/"):
+            if not enclosure_fallback:
+                enclosure_fallback = href
+            continue
+        if mime.startswith("text/html") or rel in {"alternate", "self", ""}:
             return href
+        if not html_fallback:
+            html_fallback = href
+    if html_fallback:
+        return html_fallback
+
+    for enclosure in entry.get("enclosures") or []:
+        if not isinstance(enclosure, dict):
+            continue
+        href = (enclosure.get("href") or enclosure.get("url") or "").strip()
+        if href and not enclosure_fallback:
+            enclosure_fallback = href
+
+    derived = _listen_page_from_enclosure(enclosure_fallback)
+    if derived:
+        return derived
     return ""
 
 
@@ -60,7 +100,19 @@ def _entry_snippet(entry: dict[str, Any]) -> str:
     return ""
 
 
-def _entry_thumbnail(entry: dict[str, Any]) -> str | None:
+def _entry_title(entry: dict[str, Any], snippet: str) -> str:
+    title = _strip_html(str(entry.get("title") or "")).strip()
+    if title:
+        return title
+    # Mastodon profile RSS often omits <title>; use the start of the post body.
+    if snippet:
+        return truncate_snippet(snippet, max_chars=120).rstrip("…") or "(untitled)"
+    return "(untitled)"
+
+
+def _entry_thumbnail(
+    entry: dict[str, Any], *, feed_image: str | None = None
+) -> str | None:
     media_thumb = entry.get("media_thumbnail")
     if isinstance(media_thumb, list) and media_thumb:
         url = media_thumb[0].get("url")
@@ -77,6 +129,14 @@ def _entry_thumbnail(entry: dict[str, Any]) -> str | None:
             if url and (not medium or "image" in medium or medium.startswith("image/")):
                 return url
 
+    image = entry.get("image")
+    if isinstance(image, dict):
+        href = (image.get("href") or image.get("url") or "").strip()
+        if href:
+            return href
+    elif isinstance(image, str) and image.strip():
+        return image.strip()
+
     for enclosure in entry.get("enclosures") or []:
         if not isinstance(enclosure, dict):
             continue
@@ -84,6 +144,27 @@ def _entry_thumbnail(entry: dict[str, Any]) -> str | None:
         mime = (enclosure.get("type") or "").lower()
         if href and mime.startswith("image/"):
             return href
+
+    if feed_image:
+        return feed_image
+    return None
+
+
+def _feed_image(feed: Any) -> str | None:
+    image = getattr(feed, "feed", {}) or {}
+    if isinstance(image, dict):
+        img = image.get("image")
+        if isinstance(img, dict):
+            href = (img.get("href") or img.get("url") or "").strip()
+            if href:
+                return href
+        itunes = image.get("itunes_image")
+        if isinstance(itunes, dict):
+            href = (itunes.get("href") or "").strip()
+            if href:
+                return href
+        if isinstance(itunes, str) and itunes.strip():
+            return itunes.strip()
     return None
 
 
@@ -196,13 +277,15 @@ def fetch_rss(
         )
         return []
 
+    feed_image = _feed_image(feed)
     items: list[Item] = []
     for entry in feed.entries:
         try:
             link = _entry_link(entry)
             if not link:
                 continue
-            title = _strip_html(str(entry.get("title") or "")).strip() or "(untitled)"
+            snippet = _entry_snippet(entry)
+            title = _entry_title(entry, snippet)
             canonical = canonicalize_url(link) or link
             items.append(
                 Item(
@@ -212,9 +295,9 @@ def fetch_rss(
                     source=source,
                     section=section,
                     published=_parse_entry_published(entry, fetch_time),
-                    snippet=_entry_snippet(entry),
+                    snippet=snippet,
                     kind=kind,
-                    thumbnail=_entry_thumbnail(entry),
+                    thumbnail=_entry_thumbnail(entry, feed_image=feed_image),
                 )
             )
         except Exception as exc:  # noqa: BLE001 — skip bad entries only

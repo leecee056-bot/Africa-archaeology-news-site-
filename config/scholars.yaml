@@ -1,11 +1,57 @@
 # Working scholars for the Field section (BRIEF.md section 6.3).
-# Phase 1: empty placeholder so config loading works.
+# Public accounts only. No X/Twitter.
 #
-# Example entry:
-# - name: Example Scholar
-#   bluesky: example.bsky.social
-#   mastodon: null
-#   blog_rss: null
-#   filter: archaeology_only
+# filter modes (per scholar):
+#   none              — keep everything (focused accounts)
+#   archaeology_only  — require an archaeology keyword (mixed posters)
+#   africa_and_archaeology — require both lists
+#
+# Platforms:
+#   bluesky: handle (e.g. name.bsky.social)
+#   mastodon: profile URL or user@instance (fetched via profile .rss)
+#   blog_rss: RSS/Atom URL for blogs or Substacks
 
-scholars: []
+scholars:
+  - name: Justin Pargeter
+    bluesky: justinpargeter.bsky.social
+    filter: none
+
+  - name: Rocco Rotunno
+    bluesky: roccoro.bsky.social
+    filter: none
+
+  - name: Henriette Rødland
+    bluesky: henriette-rodland.bsky.social
+    filter: archaeology_only
+
+  - name: Marianna Fusco
+    bluesky: mariannafusco.bsky.social
+    filter: archaeology_only
+
+  - name: Precious Chiwara-Maenzanise
+    bluesky: drpeechiwara.bsky.social
+    filter: archaeology_only
+
+  - name: Kgalagadi Human Origins Project
+    bluesky: khoproject.bsky.social
+    filter: none
+
+  - name: Eleanor Scerri
+    mastodon: https://archaeo.social/@EleanorScerri
+    filter: none
+
+  - name: Dirk Seidensticker
+    mastodon: dirkseidensticker@archaeo.social
+    filter: archaeology_only
+
+  - name: Asia Alsgaard
+    mastodon: https://archaeo.social/@alsgaard
+    filter: archaeology_only
+
+  - name: Ancient Egypt Research Associates
+    blog_rss: https://www.aeraweb.org/feed/
+    filter: none
+
+  - name: Sudan Archaeological Research Society
+    blog_rss: https://www.sudarchrs.org.uk/feed/
+    filter: none
