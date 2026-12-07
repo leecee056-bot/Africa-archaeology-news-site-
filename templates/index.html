@@ -2,7 +2,7 @@
 
 {% block content %}
 {% set featured_thumb = featured.thumbnail | usable_thumbnail if featured else none %}
-<section class="hero{% if featured_thumb %} hero-has-image{% endif %}" aria-labelledby="hero-heading">
+<section class="hero{% if featured_thumb %} hero-has-image{% endif %}{% if hero_bleed %} hero-bleed{% endif %}" aria-labelledby="hero-heading">
   <div class="hero-copy">
     <p class="eyebrow">Featured discovery</p>
     {% if featured %}
@@ -52,6 +52,60 @@
   </div>
 </section>
 
+{% if headlines_band %}
+<section class="headlines-band" aria-labelledby="headlines-heading">
+  <h2 id="headlines-heading" class="visually-hidden">Headlines</h2>
+  <ol>
+    {% for item in headlines_band %}
+      <li>
+        <span class="kind-label kind-{{ item.kind | kind_class }}">{{ item.kind | kind_label }}</span>
+        <a href="{{ item.url }}" rel="noopener noreferrer" target="_blank">{{ item.title | display_title }}</a>
+      </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endif %}
+
+{% if secondary_pack and secondary_pack|length >= 1 %}
+<section class="secondary-pack" aria-label="Secondary discoveries">
+  {% set lead = secondary_pack[0] %}
+  <article class="secondary-lead">
+    {% set item = lead %}
+    {% include "partials/item_card.html" %}
+  </article>
+  {% if secondary_pack|length > 1 %}
+    <div class="secondary-pack-side">
+      {% for item in secondary_pack[1:3] %}
+        {% include "partials/item_card.html" %}
+      {% endfor %}
+    </div>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if just_in %}
+<section id="just-in" class="rail-section" aria-labelledby="just-in-heading" data-rail>
+  <div class="section-head">
+    <h2 id="just-in-heading">Just in</h2>
+    <p class="section-deck">Newest headlines across the hub.</p>
+  </div>
+  <div class="rail">
+    <div class="rail-controls">
+      <button type="button" data-rail-prev aria-label="Scroll Just in left">‹</button>
+      <button type="button" data-rail-next aria-label="Scroll Just in right">›</button>
+    </div>
+    <div class="rail-scroller" tabindex="0" data-rail-scroller role="list">
+      {% for item in just_in %}
+        <article class="rail-card rail-card-text" role="listitem">
+          <p class="rail-meta">{{ item.kind | kind_label }}</p>
+          <a href="{{ item.url }}" rel="noopener noreferrer" target="_blank">{{ item.title | display_title }}</a>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
 {% if trending_strip %}
 <section id="trending" class="trending-strip-section" aria-labelledby="trending-heading" data-rail>
   <div class="section-head trending-head">
@@ -79,6 +133,76 @@
       </ul>
     </div>
   </div>
+</section>
+{% endif %}
+
+{% if watch_rail %}
+<section id="watch-rail" class="rail-section" aria-labelledby="watch-rail-heading" data-rail>
+  <div class="section-head">
+    <h2 id="watch-rail-heading">Watch</h2>
+    <p class="section-deck">Lectures and excavation films.</p>
+  </div>
+  <div class="rail">
+    <div class="rail-controls">
+      <button type="button" data-rail-prev aria-label="Scroll Watch left">‹</button>
+      <button type="button" data-rail-next aria-label="Scroll Watch right">›</button>
+    </div>
+    <div class="rail-scroller" tabindex="0" data-rail-scroller role="list">
+      {% for item in watch_rail %}
+        <article class="rail-card rail-card-watch has-play" role="listitem">
+          {% set card_thumb = item.thumbnail | usable_thumbnail %}
+          <a class="rail-thumb" href="{{ item.url }}" rel="noopener noreferrer" target="_blank" tabindex="-1" aria-hidden="true">
+            {% if card_thumb %}
+              <img src="{{ card_thumb }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+            {% else %}
+              <span class="item-thumb-fallback"></span>
+            {% endif %}
+            <span class="play-overlay" aria-hidden="true"></span>
+          </a>
+          <p class="rail-meta">{{ item.kind | kind_label }}</p>
+          <a href="{{ item.url }}" rel="noopener noreferrer" target="_blank">{{ item.title | display_title }}</a>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if field_rail %}
+<section id="field-rail" class="rail-section" aria-labelledby="field-rail-heading" data-rail>
+  <div class="section-head">
+    <h2 id="field-rail-heading">From the Field</h2>
+    <p class="section-deck">Scholar posts and notes.</p>
+  </div>
+  <div class="rail">
+    <div class="rail-controls">
+      <button type="button" data-rail-prev aria-label="Scroll Field left">‹</button>
+      <button type="button" data-rail-next aria-label="Scroll Field right">›</button>
+    </div>
+    <div class="rail-scroller" tabindex="0" data-rail-scroller role="list">
+      {% for item in field_rail %}
+        <article class="rail-card rail-card-field" role="listitem">
+          <p class="rail-meta">
+            <span class="avatar-initial" aria-hidden="true">{{ item.source | scholar_initial }}</span>
+            {{ item.source | scholar_handle }}
+          </p>
+          <a href="{{ item.url }}" rel="noopener noreferrer" target="_blank">{{ item.title | display_title }}</a>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if region_chips %}
+<section class="region-chip-strip" aria-labelledby="across-africa-heading">
+  <h2 id="across-africa-heading">Across Africa today</h2>
+  <ul class="region-chips">
+    {% for chip in region_chips %}
+      <li><a href="{{ chip.href }}">{{ chip.label }}</a></li>
+    {% endfor %}
+    <li><a href="regions.html">All regions</a></li>
+  </ul>
 </section>
 {% endif %}
 
@@ -124,6 +248,20 @@
 </section>
 {% endif %}
 
+{% if archive_pack %}
+<section class="archive-pack" aria-labelledby="archive-pack-heading">
+  <div class="section-head">
+    <h2 id="archive-pack-heading">From the Archive</h2>
+    <p class="section-deck">Pinned while the news desk is quiet.</p>
+  </div>
+  <ul class="discovery-grid">
+    {% for item in archive_pack %}
+      <li>{% include "partials/item_card.html" %}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
 <section id="latest" class="latest-discoveries" aria-labelledby="latest-heading">
   <div class="section-head">
     <h2 id="latest-heading">Latest Discoveries</h2>
@@ -149,6 +287,21 @@
   {% endif %}
 </section>
 
+<section class="discovery-brief-band" aria-labelledby="mid-brief-heading">
+  <div class="discovery-brief-band-inner">
+    <p class="eyebrow">The Discovery Brief</p>
+    <h2 id="mid-brief-heading">Stay close to the dig</h2>
+    <p>Automatic updates from public feeds — no AI summaries. Subscribe by RSS while newsletter signup is in the works.</p>
+    {% if feed_href %}
+      <a class="btn btn-primary btn-rss" href="{{ feed_href }}">Subscribe via RSS</a>
+    {% endif %}
+  </div>
+</section>
+
+<svg class="strata-divider" viewBox="0 0 1200 24" preserveAspectRatio="none" aria-hidden="true">
+  <path class="strata-path" d="M0 12 Q150 2 300 12 T600 12 T900 12 T1200 12" fill="none" stroke="currentColor" stroke-width="2"/>
+</svg>
+
 <section id="sections" class="home-sections" aria-label="Sections">
   <div class="intro-block">
     <h2 class="visually-hidden">About this hub</h2>
@@ -156,7 +309,7 @@
   </div>
 
   {% for block in home_sections %}
-    <section class="section-block" aria-labelledby="section-{{ block.slug }}-heading">
+    <section class="section-block{% if block.layout == 'list' %} is-compact-list{% endif %}{% if block.emphasize %} is-emphasized{% endif %}" aria-labelledby="section-{{ block.slug }}-heading">
       <div class="section-head">
         <h2 id="section-{{ block.slug }}-heading">{{ block.label }}</h2>
         <p class="section-deck">{{ block.blurb }}</p>
@@ -166,7 +319,7 @@
       {% if block.slug == 'media' and (block.split_media or block.video_entries) %}
         {% if block.watch_entries or block.video_entries %}
           <h3 class="media-subhead subsection-heading">Watch</h3>
-          <ul class="item-list media-video-list">
+          <ul class="item-list media-video-list{% if block.layout == 'list' %} list-mode{% endif %}">
             {% for item in block.watch_entries or block.video_entries %}
               <li>{% include "partials/item_card.html" %}</li>
             {% endfor %}
@@ -174,14 +327,14 @@
         {% endif %}
         {% if block.listen_entries %}
           <h3 class="media-subhead subsection-heading">Listen</h3>
-          <ul class="item-list">
+          <ul class="item-list{% if block.layout == 'list' %} list-mode{% endif %}">
             {% for item in block.listen_entries %}
               <li>{% include "partials/item_card.html" %}</li>
             {% endfor %}
           </ul>
         {% endif %}
       {% elif block.entries %}
-        <ul class="item-list">
+        <ul class="item-list{% if block.layout == 'list' %} list-mode{% endif %}">
           {% for item in block.entries %}
             <li>{% include "partials/item_card.html" %}</li>
           {% endfor %}

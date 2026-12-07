@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section-page sources-page" aria-labelledby="sources-page-heading">
+  <header class="section-page-head">
+    <p class="eyebrow">Trust</p>
+    <h1 id="sources-page-heading">Sources</h1>
+    <p class="section-deck">Outbound outlets and feeds that power Archaeology News Africa. We link out — we do not republish full articles.</p>
+    <p><a class="back-home" href="index.html">← Back to home</a></p>
+  </header>
+
+  {% for group in source_groups %}
+    <section class="sources-group" aria-labelledby="sources-{{ loop.index }}-heading">
+      <h2 id="sources-{{ loop.index }}-heading" class="subsection-heading">{{ group.label }}</h2>
+      {% if group.names %}
+        <ul class="sources-directory">
+          {% for name in group.names %}
+            <li>{{ name }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </section>
+  {% endfor %}
+
+  {% if all_source_names %}
+    <section class="sources-group" aria-labelledby="sources-configured-heading">
+      <h2 id="sources-configured-heading" class="subsection-heading">Configured directory</h2>
+      <ul class="sources-directory">
+        {% for name in all_source_names %}
+          <li>{{ name | display_source }}</li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+</section>
+{% endblock %}

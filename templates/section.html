@@ -7,6 +7,21 @@
     <h1 id="section-page-heading">{{ section.label }}</h1>
     <p class="section-deck">{{ section.blurb }}</p>
     <p class="section-count">{{ items | length }} item{% if items | length != 1 %}s{% endif %}</p>
+    {% if density_toggle %}
+      <div class="density-toggle" data-density-toggle>
+        <span class="density-label">Density</span>
+        <button type="button" class="chip" data-density="comfortable" aria-pressed="true">Comfortable</button>
+        <button type="button" class="chip" data-density="compact" aria-pressed="false">Compact</button>
+      </div>
+    {% endif %}
+    {% if media_filters %}
+      <div class="media-filter-chips" data-media-filters>
+        <button type="button" class="chip is-active" data-media-filter="">All</button>
+        <button type="button" class="chip" data-media-filter="lecture">Lectures</button>
+        <button type="button" class="chip" data-media-filter="film">Excavation films</button>
+        <button type="button" class="chip" data-media-filter="podcast">Podcasts</button>
+      </div>
+    {% endif %}
     <p><a class="back-home" href="index.html">← Back to home</a></p>
   </header>
 

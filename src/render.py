@@ -125,6 +125,59 @@ EGYPT_SHARE_THRESHOLD = 0.45
 COVERAGE_ALSO_LIMIT = 5
 SNIPPET_GRID = 120
 SNIPPET_SECTION = 280
+QUIET_NEWS_THRESHOLD = 4
+SECONDARY_PACK_COUNT = 3
+WATCH_RAIL_COUNT = 6
+FIELD_RAIL_COUNT = 8
+JUST_IN_COUNT = 12
+ARCHIVE_PACK_COUNT = 3
+HEADLINES_BAND_COUNT = 8
+
+# Country slug → display name for static country pages / region chips.
+COUNTRY_PAGES: dict[str, str] = {
+    "egypt": "Egypt",
+    "sudan": "Sudan",
+    "ethiopia": "Ethiopia",
+    "kenya": "Kenya",
+    "tanzania": "Tanzania",
+    "zimbabwe": "Zimbabwe",
+    "mali": "Mali",
+    "nigeria": "Nigeria",
+    "ghana": "Ghana",
+    "morocco": "Morocco",
+    "algeria": "Algeria",
+    "tunisia": "Tunisia",
+    "libya": "Libya",
+    "senegal": "Senegal",
+    "namibia": "Namibia",
+    "botswana": "Botswana",
+    "uganda": "Uganda",
+    "south-africa": "South Africa",
+    "south-sudan": "South Sudan",
+}
+
+REGION_GROUPS: dict[str, tuple[str, ...]] = {
+    "north": ("egypt", "libya", "tunisia", "algeria", "morocco", "sudan"),
+    "east": ("ethiopia", "kenya", "tanzania", "uganda", "south-sudan"),
+    "west": ("mali", "nigeria", "ghana", "senegal"),
+    "central": (),  # filled by Congo/Cameroon place tags when present
+    "southern": ("south-africa", "zimbabwe", "namibia", "botswana"),
+}
+
+MATCH_KEYWORDS = (
+    "archaeology",
+    "excavation",
+    "fossil",
+    "heritage",
+    "tomb",
+    "pottery",
+    "rock art",
+    "hominin",
+    "pyramid",
+    "nubia",
+    "aksum",
+    "kerma",
+)
 
 _THUMB_BLOCK_HOSTS = (
     "lh3.googleusercontent.com",
@@ -185,6 +238,9 @@ def _jinja_env() -> Environment:
     env.filters["place_tag"] = place_tag
     env.filters["snippet_lang"] = snippet_lang
     env.filters["kind_class"] = kind_class
+    env.filters["match_reasons"] = match_reasons
+    env.filters["scholar_handle"] = scholar_handle
+    env.filters["scholar_initial"] = lambda source: (scholar_handle(source).lstrip("@")[:1] or "?").upper()
     return env
 
 
@@ -612,6 +668,117 @@ def _split_media_entries(rows: Sequence[Item]) -> dict[str, list[Item]]:
     return {"watch": watch, "listen": listen}
 
 
+def country_slug_for_place(place: str | None) -> str | None:
+    if not place:
+        return None
+    slug = place.casefold().replace(" ", "-")
+    return slug if slug in COUNTRY_PAGES else None
+
+
+def match_reasons(item: Item) -> list[str]:
+    """Build-time keyword hints for 'Why am I seeing this?'."""
+    hay = f"{item.title} {item.snippet} {item.source}".casefold()
+    hits = [kw for kw in MATCH_KEYWORDS if kw in hay]
+    place = place_tag(item.title, item.snippet)
+    if place:
+        hits.append(place)
+    return hits[:6]
+
+
+def region_chip_strip(items: Sequence[Item], *, limit: int = 7) -> list[dict[str, str]]:
+    """Top places seen in recent items for Across Africa today chips."""
+    counts: Counter[str] = Counter()
+    for item in items:
+        place = place_tag(item.title, item.snippet)
+        slug = country_slug_for_place(place)
+        if place and slug:
+            counts[place] += 1
+    chips: list[dict[str, str]] = []
+    for place, _count in counts.most_common(limit):
+        slug = country_slug_for_place(place)
+        if not slug:
+            continue
+        chips.append({"label": place, "href": f"{slug}.html", "slug": slug})
+    return chips
+
+
+def pick_secondary_pack(
+    items: Sequence[Item],
+    *,
+    exclude_ids: set[str],
+    limit: int = SECONDARY_PACK_COUNT,
+) -> list[Item]:
+    """1+2 pack under hero: prefer pictured non-featured stories."""
+    candidates = [
+        item
+        for item in sorted(
+            items,
+            key=lambda row: (
+                0 if usable_thumbnail(row.thumbnail) else 1,
+                -(row.published or datetime.min.replace(tzinfo=timezone.utc)).timestamp(),
+            ),
+        )
+        if item.id not in exclude_ids
+    ]
+    return candidates[:limit]
+
+
+def pick_watch_rail(items: Sequence[Item], *, limit: int = WATCH_RAIL_COUNT) -> list[Item]:
+    media = [
+        item
+        for item in items
+        if (item.kind or "").lower() == "video"
+        or ((item.section or "").lower() == "media" and (item.kind or "").lower() != "podcast")
+    ]
+    return prioritize_media_items(media)[:limit]
+
+
+def pick_field_rail(items: Sequence[Item], *, limit: int = FIELD_RAIL_COUNT) -> list[Item]:
+    field = [item for item in items if (item.section or "").lower() == "field"]
+    field.sort(
+        key=lambda item: item.published or datetime.min.replace(tzinfo=timezone.utc),
+        reverse=True,
+    )
+    return field[:limit]
+
+
+def pick_just_in(items: Sequence[Item], *, exclude_ids: set[str], limit: int = JUST_IN_COUNT) -> list[Item]:
+    """Title + kind only strip (newest first, soft Egypt cap via pick_latest_grid logic)."""
+    return pick_latest_grid(list(items), exclude_ids=exclude_ids, limit=limit)
+
+
+def pick_archive_pack(items: Sequence[Item], *, limit: int = ARCHIVE_PACK_COUNT) -> list[Item]:
+    archive = [item for item in items if (item.section or "").lower() == "archive"]
+    archive.sort(
+        key=lambda item: item.published or datetime.min.replace(tzinfo=timezone.utc),
+        reverse=True,
+    )
+    return archive[:limit]
+
+
+def group_items_by_country(items: Sequence[Item]) -> dict[str, list[Item]]:
+    grouped: dict[str, list[Item]] = defaultdict(list)
+    for item in items:
+        slug = country_slug_for_place(place_tag(item.title, item.snippet))
+        if slug:
+            grouped[slug].append(item)
+    for rows in grouped.values():
+        rows.sort(
+            key=lambda item: item.published or datetime.min.replace(tzinfo=timezone.utc),
+            reverse=True,
+        )
+    return dict(grouped)
+
+
+def scholar_handle(source: str | None) -> str:
+    raw = (source or "").strip()
+    match = re.search(r"@([^)\s]+)", raw)
+    if match:
+        return f"@{match.group(1)}"
+    alias = display_source(raw)
+    return alias[:1].upper() if alias else "?"
+
+
 def _copy_static(output_dir: Path) -> None:
     dest = output_dir / "static"
     if dest.exists():
@@ -659,11 +826,12 @@ def render_site(
         preview = list(rows)
         if featured is not None and key == featured.section:
             preview = [item for item in preview if item.id != featured.id]
+        layout = "list" if (len(home_sections) % 2 == 1) else "grid"
         block: dict[str, Any] = {
             **meta,
             "entries": preview[:HOME_PREVIEW_COUNT],
             "total": len(rows),
-            "layout": "grid",
+            "layout": layout,
             "video_entries": (
                 [item for item in preview if (item.kind or "").lower() == "video"][
                     :HOME_PREVIEW_COUNT
@@ -685,6 +853,27 @@ def render_site(
     latest_grid = pick_latest_grid(
         items, exclude_ids=exclude_featured, limit=HOME_LATEST_COUNT
     )
+    secondary_exclude = set(exclude_featured) | {item.id for item in latest_grid[:1]}
+    secondary_pack = pick_secondary_pack(items, exclude_ids=secondary_exclude)
+    just_in = pick_just_in(items, exclude_ids=exclude_featured, limit=JUST_IN_COUNT)
+    watch_rail = pick_watch_rail(items)
+    field_rail = pick_field_rail(items)
+    headlines_band = pick_latest_grid(
+        items, exclude_ids=exclude_featured, limit=HEADLINES_BAND_COUNT
+    )
+
+    news_count = len(grouped.get("news") or [])
+    quiet_news = news_count < QUIET_NEWS_THRESHOLD
+    archive_pack = pick_archive_pack(items) if quiet_news else []
+    # When breaking news is thin, lean home modules toward research + media.
+    if quiet_news:
+        for block in home_sections:
+            if block["slug"] in {"research", "media"}:
+                block["layout"] = "grid"
+                block["emphasize"] = True
+
+    region_chips = region_chip_strip(items)
+    by_country = group_items_by_country(items)
 
     callout = coverage_callout(
         sorted(
@@ -703,6 +892,17 @@ def render_site(
         in {default_contact, "contact@example.com", "you@example.com"}
     )
 
+    region_nav = [
+        {"id": rid, "label": label, "slug": f"regions.html#{rid}"}
+        for rid, label in (
+            ("north", "North"),
+            ("east", "East"),
+            ("west", "West"),
+            ("central", "Central"),
+            ("southern", "Southern"),
+        )
+    ]
+
     common = {
         "site_name": "Archaeology News Africa",
         "site_tagline": "Africa's archaeology news, research and discoveries — updated automatically.",
@@ -718,9 +918,10 @@ def render_site(
         "snippet_limit_grid": SNIPPET_GRID,
         "snippet_limit_section": SNIPPET_SECTION,
         "search_suggestions": ["Egypt", "Kenya", "Mali", "Sudan", "rock art"],
-        "regions_href": None,
-        "sources_href": None,
-        "region_nav": [],
+        "regions_href": "regions.html",
+        "sources_href": "sources.html",
+        "region_nav": region_nav,
+        "show_why": True,
     }
 
     index_html = env.get_template("index.html").render(
@@ -734,11 +935,20 @@ def render_site(
         on_this_day=on_this_day,
         site_of_the_week=site_of_the_week,
         trending_strip=trending_strip,
+        just_in=just_in,
+        secondary_pack=secondary_pack,
+        watch_rail=watch_rail,
+        field_rail=field_rail,
+        headlines_band=headlines_band,
+        region_chips=region_chips,
+        archive_pack=archive_pack,
+        quiet_news=quiet_news,
         latest_grid=latest_grid,
         home_sections=home_sections,
         item_count=len(items),
         coverage_callout=callout,
         card_context="grid",
+        hero_bleed=bool(featured and usable_thumbnail(featured.thumbnail)),
     )
     (out / "index.html").write_text(index_html, encoding="utf-8")
 
@@ -769,8 +979,81 @@ def render_site(
             card_context="section",
             on_this_day=on_this_day,
             site_of_the_week=site_of_the_week,
+            media_filters=key == "media",
+            density_toggle=True,
         )
         (out / f"{meta['slug']}.html").write_text(html, encoding="utf-8")
+
+    # Regions index
+    regions_html = env.get_template("regions.html").render(
+        **common,
+        page_title=f"Regions — {common['site_name']}",
+        region_groups=[
+            {
+                "id": rid,
+                "label": label,
+                "countries": [
+                    {
+                        "slug": slug,
+                        "name": COUNTRY_PAGES[slug],
+                        "count": len(by_country.get(slug) or []),
+                    }
+                    for slug in REGION_GROUPS.get(rid, ())
+                    if slug in COUNTRY_PAGES
+                ],
+            }
+            for rid, label in (
+                ("north", "North"),
+                ("east", "East"),
+                ("west", "West"),
+                ("central", "Central"),
+                ("southern", "Southern"),
+            )
+        ],
+        active_countries=[
+            {"slug": slug, "name": COUNTRY_PAGES[slug], "count": len(rows)}
+            for slug, rows in sorted(by_country.items(), key=lambda kv: (-len(kv[1]), kv[0]))
+            if slug in COUNTRY_PAGES
+        ],
+    )
+    (out / "regions.html").write_text(regions_html, encoding="utf-8")
+
+    country_template = env.get_template("country.html")
+    for slug, name in COUNTRY_PAGES.items():
+        rows = by_country.get(slug) or []
+        if not rows:
+            continue
+        html = country_template.render(
+            **common,
+            page_title=f"{name} — {common['site_name']}",
+            country_name=name,
+            country_slug=slug,
+            items=rows,
+            card_context="section",
+        )
+        (out / f"{slug}.html").write_text(html, encoding="utf-8")
+
+    sources_html = env.get_template("sources.html").render(
+        **common,
+        page_title=f"Sources — {common['site_name']}",
+        source_groups=[
+            {
+                "label": meta["label"],
+                "names": sorted(
+                    {
+                        display_source(item.source)
+                        for item in (grouped.get(key) or [])
+                        if item.source
+                    },
+                    key=str.casefold,
+                ),
+            }
+            for key, meta in ((k, SECTION_META[k]) for k in SECTION_ORDER)
+            if grouped.get(key)
+        ],
+        all_source_names=list(source_names or []),
+    )
+    (out / "sources.html").write_text(sources_html, encoding="utf-8")
 
     write_feed(
         items,
