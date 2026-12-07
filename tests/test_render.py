@@ -246,6 +246,64 @@ def test_pick_carousel_mixes_topics() -> None:
     assert "metallurgy" in topics or any(item.id == "vid1" for item in slides)
 
 
+def test_pick_latest_grid_soft_caps_single_country_and_mixes_regions() -> None:
+    kenya = [
+        _item(
+            id=f"k{i}",
+            title=f"Kenya excavation opens Iron Age layers {i}",
+            snippet="Field update from the Rift Valley",
+            source="Google News Kenya archaeology",
+            published=datetime(2026, 9, i + 1, tzinfo=timezone.utc),
+        )
+        for i in range(8)
+    ]
+    mixed = [
+        _item(
+            id="m1",
+            title="Mali Djenné excavation yields medieval pottery",
+            snippet="Islamic archaeology on the Niger inland delta",
+            source="Google News Mali archaeology",
+            published=datetime(2026, 9, 20, tzinfo=timezone.utc),
+        ),
+        _item(
+            id="s1",
+            title="Sterkfontein fossil study in South Africa",
+            snippet="Palaeoanthropology at the Cradle of Humankind",
+            source="Google News South Africa archaeology",
+            published=datetime(2026, 9, 19, tzinfo=timezone.utc),
+        ),
+        _item(
+            id="t1",
+            title="Tunisia Carthage dig uncovers Punic artefacts",
+            snippet="Excavation near the ancient harbour",
+            source="Google News Tunisia archaeology",
+            published=datetime(2026, 9, 18, tzinfo=timezone.utc),
+        ),
+        _item(
+            id="c1",
+            title="Cameroon ironworking archaeology survey",
+            snippet="Bloomery furnaces recorded in the forest zone",
+            source="Google News Cameroon archaeology",
+            published=datetime(2026, 9, 17, tzinfo=timezone.utc),
+        ),
+    ]
+    grid = pick_latest_grid(kenya + mixed, limit=6)
+    kenya_count = sum(1 for item in grid if "Kenya" in item.title)
+    assert kenya_count <= 2
+    places = {place_tag(item.title, item.snippet) for item in grid}
+    assert len([p for p in places if p]) >= 3
+
+
+def test_place_tag_prefers_title_over_snippet() -> None:
+    assert (
+        place_tag(
+            "Kenya excavation opens Iron Age layers",
+            "Comparisons with Kerma-period Sudanese pottery",
+        )
+        == "Kenya"
+    )
+
+
 def test_home_picks_soft_cap_egypt_heavy() -> None:
     egypt = [
         _item(
@@ -284,7 +342,8 @@ def test_home_picks_soft_cap_egypt_heavy() -> None:
     more_wide = wider + [
         _item(
             id=f"w{i}",
-            title=f"Senegal heritage survey {i}",
+            title=f"Senegal excavation survey {i}",
+            snippet="Archaeological survey along the Senegal River",
             source="Google News Senegal archaeology",
             published=datetime(2026, 7, 17 - i, tzinfo=timezone.utc),
         )

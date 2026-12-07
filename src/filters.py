@@ -142,6 +142,65 @@ def build_source_filter_modes(
     return modes
 
 
+def build_source_exclusion_overlays(
+    sources_doc: dict | None = None,
+    scholars_doc: dict | None = None,
+) -> dict[str, list[str]]:
+    """Map source/scholar names to optional per-source exclusion overlays."""
+    overlays: dict[str, list[str]] = {}
+    for bucket, key in (
+        ((sources_doc or {}).get("sources") or [], "name"),
+        ((scholars_doc or {}).get("scholars") or [], "name"),
+    ):
+        for entry in bucket:
+            if not isinstance(entry, dict):
+                continue
+            name = str(entry.get(key) or "").strip()
+            raw = entry.get("exclusions") or []
+            if not name or not isinstance(raw, list):
+                continue
+            terms = [str(term).strip() for term in raw if str(term).strip()]
+            if terms:
+                overlays[name] = terms
+    return overlays
+
+
+def build_source_weights(
+    sources_doc: dict | None = None,
+    scholars_doc: dict | None = None,
+) -> dict[str, int]:
+    """Map source/scholar names to optional priority weights (higher wins ties)."""
+    weights: dict[str, int] = {}
+    for bucket in (
+        (sources_doc or {}).get("sources") or [],
+        (scholars_doc or {}).get("scholars") or [],
+    ):
+        for entry in bucket:
+            if not isinstance(entry, dict):
+                continue
+            name = str(entry.get("name") or "").strip()
+            if not name:
+                continue
+            raw = entry.get("weight", entry.get("priority", 0))
+            try:
+                weights[name] = int(raw)
+            except (TypeError, ValueError):
+                weights[name] = 0
+    return weights
+
+
+def merged_exclusions(
+    global_exclusions: list[str],
+    source_name: str | None = None,
+    overlays: dict[str, list[str]] | None = None,
+) -> list[str]:
+    """Combine global exclusions with an optional per-source overlay."""
+    combined = list(global_exclusions or [])
+    if source_name and overlays:
+        combined.extend(overlays.get(source_name.strip(), []) or [])
+    return combined
+
+
 def filter_stored_items(
     items: list[Item],
     africa_terms: list[str],
@@ -149,6 +208,7 @@ def filter_stored_items(
     exclusions: list[str],
     source_modes: dict[str, str] | None = None,
     *,
+    exclusion_overlays: dict[str, list[str]] | None = None,
     default_mode: str = "africa_and_archaeology",
 ) -> tuple[list[Item], int]:
     """Re-apply keyword filters to persisted items.
@@ -158,16 +218,19 @@ def filter_stored_items(
     ``(kept_items, removed_count)``. Resilient: a single bad row is skipped.
     """
     modes = source_modes or {}
+    overlays = exclusion_overlays or {}
     fallback = default_mode if default_mode in VALID_MODES else "africa_and_archaeology"
     kept: list[Item] = []
     removed = 0
     for item in items:
         try:
-            mode = modes.get((item.source or "").strip(), fallback)
+            source_name = (item.source or "").strip()
+            mode = modes.get(source_name, fallback)
             if mode not in VALID_MODES:
                 mode = fallback
+            effective = merged_exclusions(exclusions, source_name, overlays)
             if matches_keywords(
-                item, africa_terms, archaeology_terms, exclusions, mode
+                item, africa_terms, archaeology_terms, effective, mode
             ):
                 kept.append(item)
             else:

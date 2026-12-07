@@ -23,7 +23,13 @@ from src.fetchers.openalex import fetch_openalex
 from src.fetchers.rss import fetch_rss
 from src.fetchers.scholars import fetch_scholar_entry
 from src.fetchers.zenodo import fetch_zenodo
-from src.filters import build_source_filter_modes, matches_keywords
+from src.filters import (
+    build_source_exclusion_overlays,
+    build_source_filter_modes,
+    build_source_weights,
+    matches_keywords,
+    merged_exclusions,
+)
 from src.models import Item
 from src.render import DEFAULT_OUTPUT_DIR, collect_source_names, render_site
 from src.store import update_store
@@ -183,12 +189,15 @@ def _process_entry(
     africa: list[str],
     archaeology: list[str],
     exclusions: list[str],
+    *,
+    exclusion_overlays: dict[str, list[str]] | None = None,
 ) -> SourceStats:
     row = SourceStats(name=name)
     row.fetched = len(fetched_items)
     kept_items: list[Item] = []
+    effective = merged_exclusions(exclusions, name, exclusion_overlays)
     for item in fetched_items:
-        if matches_keywords(item, africa, archaeology, exclusions, filter_mode):
+        if matches_keywords(item, africa, archaeology, effective, filter_mode):
             kept_items.append(item)
         else:
             row.removed += 1
@@ -207,12 +216,23 @@ def run_pipeline(configs: dict, sections: list[str]) -> tuple[list[SourceStats],
     africa = list(keywords.get("africa") or [])
     archaeology = list(keywords.get("archaeology") or [])
     exclusions = list(keywords.get("exclusions") or [])
+    exclusion_overlays = build_source_exclusion_overlays(sources_doc, scholars_doc)
+    source_weights = build_source_weights(sources_doc, scholars_doc)
 
     source_entries = [
         entry
         for entry in (sources_doc.get("sources") or [])
         if isinstance(entry, dict) and entry.get("section") in sections
     ]
+    # Prefer higher-weight outlets earlier so even weightless dedupe paths
+    # and logging see primary science / museum feeds first.
+    source_entries = sorted(
+        source_entries,
+        key=lambda entry: (
+            -int(source_weights.get(str(entry.get("name") or "").strip(), 0) or 0),
+            str(entry.get("name") or ""),
+        ),
+    )
 
     stats: list[SourceStats] = []
     collected: list[Item] = []
@@ -240,7 +260,13 @@ def run_pipeline(configs: dict, sections: list[str]) -> tuple[list[SourceStats],
             continue
 
         row = _process_entry(
-            name, filter_mode, fetched_items, africa, archaeology, exclusions
+            name,
+            filter_mode,
+            fetched_items,
+            africa,
+            archaeology,
+            exclusions,
+            exclusion_overlays=exclusion_overlays,
         )
         stats.append(row)
         collected.extend(row.items or [])
@@ -267,12 +293,18 @@ def run_pipeline(configs: dict, sections: list[str]) -> tuple[list[SourceStats],
                 continue
 
             row = _process_entry(
-                name, filter_mode, fetched_items, africa, archaeology, exclusions
+                name,
+                filter_mode,
+                fetched_items,
+                africa,
+                archaeology,
+                exclusions,
+                exclusion_overlays=exclusion_overlays,
             )
             stats.append(row)
             collected.extend(row.items or [])
 
-    deduped = dedupe_items(collected)
+    deduped = dedupe_items(collected, source_weights=source_weights)
     return stats, deduped
 
 
@@ -412,6 +444,10 @@ def main(argv: list[str] | None = None) -> int:
         configs.get("sources") or {},
         configs.get("scholars") or {},
     )
+    exclusion_overlays = build_source_exclusion_overlays(
+        configs.get("sources") or {},
+        configs.get("scholars") or {},
+    )
     stored = update_store(
         args.items_path,
         deduped,
@@ -419,6 +455,7 @@ def main(argv: list[str] | None = None) -> int:
         archaeology_terms=archaeology,
         exclusions=exclusions,
         source_modes=source_modes,
+        exclusion_overlays=exclusion_overlays,
     )
     store_note = (
         f"merged {len(deduped)} fetched into {args.items_path} "

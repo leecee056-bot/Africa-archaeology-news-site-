@@ -56,3 +56,21 @@ def test_dedupe_keeps_distinct_items():
         _item("Beta", "https://example.com/b"),
     ]
     assert len(dedupe_items(items)) == 2
+
+
+def test_dedupe_prefers_higher_source_weight():
+    low = _item("Kenya dig finds tools", "https://news.example/a", source="Aggregator")
+    high = _item(
+        "Kenya dig finds tools!",
+        "https://mirror.example/a",
+        source="ScienceDaily Paleontology",
+    )
+    result = dedupe_items(
+        [low, high],
+        source_weights={
+            "Aggregator": 2,
+            "ScienceDaily Paleontology": 11,
+        },
+    )
+    assert len(result) == 1
+    assert result[0].source == "ScienceDaily Paleontology"

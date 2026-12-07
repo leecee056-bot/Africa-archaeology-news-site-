@@ -162,6 +162,10 @@ africa:
   - Mali Empire
   - Ghana Empire
   - Kanem-Bornu
+  - Hausa
+  - Hausa city-states
+  - Kano
+  - Katsina
   - Kumbi Saleh
   - Koumbi Saleh
   - Begho
@@ -200,6 +204,15 @@ africa:
   - Great Enclosure
   - Sundiata
   - Kirina
+  - Togo
+  - Togolese
+  - Sierra Leone
+  - Liberia
+  - Liberian
+  - Mauritania
+  - Mauritanian
+  - Gabon
+  - Gabonese
   # Deep-time / paleontology sites (Africa-relevant)
   - Tendaguru
   - Bahariya
@@ -327,9 +340,13 @@ archaeology:
   - Paranthropus
   - Acheulean
   - Acheulian
+  - Oldowan
   - Middle Stone Age
   - Later Stone Age
   - Early Stone Age
+  - Dinaledi
+  - Herto
+  - Omo Kibish
   - taphonomy
   - micromorphology
   - paleoecology
@@ -476,6 +493,21 @@ exclusions:
   - real estate
   - property development
   - oil and gas
+  # "fossil" is a positive dig/paleo keyword — block fuel/policy false positives.
+  - fossil fuel
+  - fossil fuels
+  - fossil-fuel
+  - fossil fuel subsidies
+  - Atlantis
+  - ancient aliens
+  - Ancient Aliens
+  - Nephilim
+  - Anunnaki
+  - smart technology to Giza
+  - bring smart technology
+  - Vodafone Egypt
+  - closed to visitors after watching
+  - Netflix documentary
   - football
   - soccer
   - rugby

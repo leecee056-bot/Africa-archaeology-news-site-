@@ -90,12 +90,19 @@ def edition_section_order(when: datetime | None = None) -> tuple[str, ...]:
 def pick_carousel(items: Sequence[Item], *, limit: int = HERO_CAROUSEL_LIMIT) -> list[Item]:
     """Diverse featured slides from the whole pipeline (news + video, all regions).
 
-    Prefer high-quality usable thumbnails. Soft-cap Egypt (~1/3) and soft-cap a
-    single period/topic (~40%), at most one item per source, and round-robin
-    sections so Home Team History (or any single channel) never monopolises the
-    hero. CSS shows slide 1 without JS; light JS advances every few minutes.
+    Prefer high-quality usable thumbnails. Soft-cap Egypt and any single country
+    (~1/3), soft-cap a period/topic (~40%), prefer distinct macro-regions, at most
+    one item per source, and round-robin sections so Home Team History (or any
+    single channel) never monopolises the hero. CSS shows slide 1 without JS;
+    light JS advances every few minutes.
     """
-    from src.render import EGYPT_HOME_SHARE, TOPIC_HOME_SHARE, topic_tag_for_item
+    from src.render import (
+        COUNTRY_HOME_SHARE,
+        EGYPT_HOME_SHARE,
+        TOPIC_HOME_SHARE,
+        region_tag_for_item,
+        topic_tag_for_item,
+    )
 
     (
         _COUNTRY_PAGES,
@@ -148,16 +155,27 @@ def pick_carousel(items: Sequence[Item], *, limit: int = HERO_CAROUSEL_LIMIT) ->
 
     egypt_limit = max(1, int(limit * EGYPT_HOME_SHARE))
     topic_limit = max(1, int(limit * TOPIC_HOME_SHARE))
+    country_limit = max(1, int(limit * COUNTRY_HOME_SHARE))
     picked: list[Item] = []
     seen: set[str] = set()
     seen_sources: set[str] = set()
     seen_places: set[str] = set()
+    seen_regions: set[str] = set()
     topic_counts: dict[str, int] = defaultdict(int)
+    country_counts: dict[str, int] = defaultdict(int)
     egypt_count = 0
     queues = {key: list(rows) for key, rows in by_section.items()}
 
     def _source_key(item: Item) -> str:
         return (item.source or "").strip().casefold()
+
+    def _country_key(item: Item) -> str:
+        place = (place_tag(item.title, item.snippet) or "").casefold()
+        if place:
+            return place
+        if is_egypt_heavy(item):
+            return "egypt"
+        return ""
 
     def _has_alt_place(queues_map: dict[str, list[Item]]) -> bool:
         for pool in queues_map.values():
@@ -166,6 +184,16 @@ def pick_carousel(items: Sequence[Item], *, limit: int = HERO_CAROUSEL_LIMIT) ->
                 if place and place not in seen_places:
                     return True
                 if not place and _source_key(item) not in seen_sources:
+                    return True
+        return False
+
+    def _has_alt_region(queues_map: dict[str, list[Item]]) -> bool:
+        for pool in queues_map.values():
+            for item in pool:
+                if item.id in seen:
+                    continue
+                region = region_tag_for_item(item)
+                if region and region not in seen_regions:
                     return True
         return False
 
@@ -196,6 +224,15 @@ def pick_carousel(items: Sequence[Item], *, limit: int = HERO_CAROUSEL_LIMIT) ->
                     deferred.append(candidate)
                     continue
                 if is_egypt_heavy(candidate) and egypt_count >= egypt_limit:
+                    deferred.append(candidate)
+                    continue
+                country = _country_key(candidate)
+                if (
+                    country
+                    and country_counts[country] >= country_limit
+                    and len(picked) < limit - 1
+                    and _has_alt_place(queues)
+                ):
                     deferred.append(candidate)
                     continue
                 topic = topic_tag_for_item(candidate)
@@ -229,6 +266,15 @@ def pick_carousel(items: Sequence[Item], *, limit: int = HERO_CAROUSEL_LIMIT) ->
                 ):
                     deferred.append(candidate)
                     continue
+                region = region_tag_for_item(candidate)
+                if (
+                    region
+                    and region in seen_regions
+                    and len(picked) < limit - 1
+                    and _has_alt_region(queues)
+                ):
+                    deferred.append(candidate)
+                    continue
                 chosen = candidate
                 break
             if deferred:
@@ -243,6 +289,12 @@ def pick_carousel(items: Sequence[Item], *, limit: int = HERO_CAROUSEL_LIMIT) ->
             place = place_tag(chosen.title, chosen.snippet)
             if place:
                 seen_places.add(place.casefold())
+            country = _country_key(chosen)
+            if country:
+                country_counts[country] += 1
+            region = region_tag_for_item(chosen)
+            if region:
+                seen_regions.add(region)
             topic_counts[topic_tag_for_item(chosen)] += 1
             if is_egypt_heavy(chosen):
                 egypt_count += 1

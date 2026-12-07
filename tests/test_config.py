@@ -24,12 +24,17 @@ def test_load_keywords():
         "Igbo-Ukwu",
         "Mali Empire",
         "Songhai",
+        "Kanem-Bornu",
+        "Hausa city-states",
         "West African",
         "Abomey",
         "Gobero",
         "Tendaguru",
         "Kem Kem",
         "Bahariya",
+        "Togo",
+        "Mauritania",
+        "Gabon",
     ):
         assert term in africa, f"Missing coverage keyword: {term}"
     archaeology = set(keywords["archaeology"])
@@ -41,6 +46,7 @@ def test_load_keywords():
         "iron smelting",
         "stone tools",
         "Acheulean",
+        "Oldowan",
         "paleontology",
         "dinosaur",
         "Jurassic",
@@ -49,13 +55,25 @@ def test_load_keywords():
         "oral history",
         "community archaeology",
         "museum repatriation",
+        "Dinaledi",
     ):
         assert term in archaeology, f"Missing period/topic keyword: {term}"
     assert "heritage" not in archaeology, "Bare heritage must not be an archaeology keyword"
     assert "living heritage" not in archaeology
     assert "cultural heritage" not in archaeology
     exclusions = set(keywords["exclusions"])
-    for term in ("living heritage", "game studios", "jamhuri", "metasurface", "heritage targets"):
+    for term in (
+        "living heritage",
+        "game studios",
+        "jamhuri",
+        "metasurface",
+        "heritage targets",
+        "fossil fuel",
+        "fossil fuels",
+        "Atlantis",
+        "ancient aliens",
+        "Netflix documentary",
+    ):
         assert term in exclusions, f"Missing junk exclusion: {term}"
 
 
@@ -100,11 +118,21 @@ def test_load_sources_scholars_curated():
         "Burkina Faso",
         "Ivory Coast",
         "Benin",
+        "Togo",
+        "Guinea",
+        "Sierra Leone",
+        "Liberia",
+        "Mauritania",
         "West Africa",
         "Ethiopia",
         "Sudan",
         "DRC",
         "Morocco",
+        "Tunisia",
+        "Algeria",
+        "Libya",
+        "Cameroon",
+        "Central Africa",
         "Egypt",
     ):
         assert country in names, f"Missing Google News query for {country}"
@@ -121,14 +149,47 @@ def test_load_sources_scholars_curated():
         "stone tools Africa",
         "paleontology Africa",
         "anthropology Africa",
+        "Mesozoic dinosaurs Africa",
+        "Sahel empires archaeology",
+        "Nok metallurgy Igbo-Ukwu",
+        "Nature Africa digs",
+        "EurekAlert Africa",
     ):
         assert any(
             topic_name in entry.get("name", "") for entry in google_news
         ), f"Missing Google News topic query: {topic_name}"
+    soft_heritage = [
+        entry.get("name")
+        for entry in google_news
+        if "heritage" in str(entry.get("url") or "").lower()
+        and "heritagedaily" not in str(entry.get("url") or "").lower()
+    ]
+    assert not soft_heritage, f"Google News queries must not use soft heritage: {soft_heritage}"
     openalex = [entry for entry in source_list if entry.get("type") == "openalex"]
     crossref = [entry for entry in source_list if entry.get("type") == "crossref"]
-    assert len(openalex) >= 3, "Expect archaeology + paleontology + anthropology OpenAlex queries"
-    assert len(crossref) >= 2, "Expect archaeology + paleontology Crossref queries"
+    assert len(openalex) >= 4, "Expect archaeology + paleontology + anthropology + palaeoanthropology OpenAlex"
+    assert len(crossref) >= 3, "Expect archaeology + paleontology + West Africa Crossref queries"
+    assert any(entry.get("weight", 0) >= 10 for entry in source_list), "Primary outlets need weights"
+    ancient = next(entry for entry in source_list if entry.get("name") == "Ancient Origins")
+    assert "Atlantis" in (ancient.get("exclusions") or [])
+    archive = next(
+        entry for entry in source_list if "Internet Archive" in str(entry.get("name") or "")
+    )
+    assert archive.get("filter") == "africa_and_archaeology"
+    for premium in (
+        "SAPIENS",
+        "ScienceDaily Paleontology",
+        "Phys.org Paleontology",
+        "Iziko Museums",
+        "National Museums of Kenya",
+        "The History of Africa",
+        "World of Antiquity",
+        "UCL Institute of Archaeology",
+        "Antiquity Journal",
+    ):
+        assert any(
+            entry.get("name") == premium for entry in source_list
+        ), f"Missing premium source: {premium}"
     openalex_blob = " ".join(
         f"{entry.get('name', '')} {entry.get('query', '')}" for entry in openalex
     ).lower()
@@ -176,6 +237,12 @@ def test_load_sources_scholars_curated():
     assert any(
         entry.get("name") == "Bones and Stones" for entry in media
     ), "Prefer African academic lecture channel"
+    assert any(
+        entry.get("name") == "The History of Africa" for entry in media
+    ), "African history lecture channel expected"
+    assert not any(
+        entry.get("name") == "ISAC lectures" for entry in media
+    ), "Near East-heavy ISAC channel should stay dropped"
     for entry in media:
         name = str(entry.get("name") or "")
         mode = entry.get("filter")
