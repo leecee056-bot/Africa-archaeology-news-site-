@@ -1,4 +1,4 @@
-"""Entry point for Archaeology News Africa (Phase 3: fetch + render)."""
+"""Entry point for Archaeology News Africa (Phase 4: fetch + persist + render)."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from src.fetchers.rss import FetchError, fetch_rss
 from src.filters import matches_keywords
 from src.models import Item
 from src.render import DEFAULT_OUTPUT_DIR, render_site
-from src.store import load_items
+from src.store import update_store
 
 
 VALID_SECTIONS = ("news", "research", "field", "media", "archive")
@@ -125,24 +125,14 @@ def run_news_pipeline(configs: dict, sections: list[str]) -> tuple[list[SourceSt
     return stats, deduped
 
 
-def items_for_render(fetched: list[Item], items_path: Path) -> tuple[list[Item], str]:
-    """Prefer non-empty persisted items; otherwise use freshly fetched items.
-
-    Full merge/retention is Phase 4 — Phase 3 only needs a render input list.
-    """
-    stored = load_items(items_path)
-    if stored:
-        return stored, f"loaded {len(stored)} item(s) from {items_path}"
-    return fetched, f"data store empty/missing; using {len(fetched)} freshly fetched item(s)"
-
-
 def format_summary(
     sections: list[str],
     stats: list[SourceStats],
     deduped: list[Item],
     *,
     before_dedupe_count: int,
-    render_note: str | None = None,
+    store_note: str | None = None,
+    stored_count: int | None = None,
     output_dir: Path | None = None,
 ) -> str:
     """Build a clear console summary of the run."""
@@ -154,12 +144,12 @@ def format_summary(
     duplicates_removed = max(0, before_dedupe_count - len(deduped))
 
     lines = [
-        "Archaeology News Africa — Phase 3 fetch + render",
+        "Archaeology News Africa — Phase 4 fetch + persist + render",
         f"Requested sections: {', '.join(sections)}",
         f"Sources attempted: {attempted} (failed/skipped: {failed})",
         f"Items fetched: {fetched_total}, kept after filter: {kept_total}, "
         f"removed by filter: {removed_total}, duplicates removed: {duplicates_removed}, "
-        f"final: {len(deduped)}",
+        f"final fetched: {len(deduped)}",
         "",
         "Per source:",
     ]
@@ -185,9 +175,11 @@ def format_summary(
         if len(deduped) > len(preview):
             lines.append(f"  … {len(deduped) - len(preview)} more")
 
-    if render_note:
+    if store_note:
         lines.append("")
-        lines.append(f"Render input: {render_note}")
+        lines.append(f"Store: {store_note}")
+    if stored_count is not None:
+        lines.append(f"Items after merge + retention: {stored_count}")
     if output_dir is not None:
         lines.append(f"Wrote site to: {output_dir / 'index.html'}")
     return "\n".join(lines)
@@ -195,7 +187,7 @@ def format_summary(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Archaeology News Africa aggregator (Phase 3: fetch + render)"
+        description="Archaeology News Africa aggregator (Phase 4: fetch + persist + render)"
     )
     parser.add_argument(
         "--sections",
@@ -219,13 +211,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--skip-fetch",
         action="store_true",
-        help="Skip network fetch and render from --items-path only "
-        "(falls back to empty site if the store is empty)",
+        help="Skip network fetch; merge nothing new, apply retention, "
+        "and render from the store",
     )
     parser.add_argument(
         "--no-render",
         action="store_true",
-        help="Fetch and print summary only (Phase 2-style console output)",
+        help="Fetch and persist only (no HTML output)",
     )
     args = parser.parse_args(argv)
     _configure_logging()
@@ -239,16 +231,24 @@ def main(argv: list[str] | None = None) -> int:
         before = sum(len(row.items or []) for row in stats)
         successful = [row for row in stats if not row.failed]
         if stats and not successful:
-            logging.error("All sources failed; nothing to report")
+            logging.error("All sources failed; store left unchanged")
             print(format_summary(args.sections, stats, deduped, before_dedupe_count=before))
             return 1
     else:
         before = 0
 
-    render_items, render_note = items_for_render(deduped, args.items_path)
+    # Every successful run merges fetched items (possibly empty on --skip-fetch)
+    # into the store, applies retention, then renders from the merged set.
+    stored = update_store(args.items_path, deduped)
+    store_note = (
+        f"merged {len(deduped)} fetched into {args.items_path}"
+        if not args.skip_fetch
+        else f"retention-only update of {args.items_path}"
+    )
+
     output_dir: Path | None = None
     if not args.no_render:
-        output_dir = render_site(render_items, args.output_dir)
+        output_dir = render_site(stored, args.output_dir)
 
     print(
         format_summary(
@@ -256,7 +256,8 @@ def main(argv: list[str] | None = None) -> int:
             stats,
             deduped,
             before_dedupe_count=before,
-            render_note=render_note,
+            store_note=store_note,
+            stored_count=len(stored),
             output_dir=output_dir,
         )
     )
