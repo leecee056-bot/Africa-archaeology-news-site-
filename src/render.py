@@ -63,9 +63,12 @@ LATEST_GRID_COUNT = 6
 TRENDING_STRIP_COUNT = 12
 # Soft cap so Egypt remains present but not the default home face.
 EGYPT_HOME_SHARE = 0.34
+# Soft cap so any single country (not only Egypt) owns at most ~⅓ of home modules.
+COUNTRY_HOME_SHARE = 0.34
 # Soft cap so one period/topic (e.g. all medieval, all dinosaurs) does not own home.
 TOPIC_HOME_SHARE = 0.40
 SECTION_ORDER = ("news", "research", "field", "media", "archive")
+MACRO_REGIONS = ("west", "east", "southern", "north", "central")
 
 SOURCE_ALIASES: dict[str, str] = {
     "Google News Egypt archaeology": "Google News · Egypt",
@@ -211,13 +214,18 @@ PLACE_PATTERNS: list[tuple[str, tuple[str, ...]]] = [
     ("Tanzania", ("tanzania", "olduvai", "ngorongoro")),
     ("Zimbabwe", ("zimbabwe", "great zimbabwe")),
     ("Mali", ("mali", "timbuktu", "djenne", "djenné")),
-    ("Nigeria", ("nigeria", "nolie", "nok culture", "ife", "benin city")),
+    ("Nigeria", ("nigeria", "nolie", "nok culture", "ife", "benin city", "igbo-ukwu")),
     ("Ghana", ("ghana", "ashanti", "asante")),
-    ("Morocco", ("morocco", "moroccan", "jebel irhoud")),
+    ("Morocco", ("morocco", "moroccan", "jebel irhoud", "kem kem")),
     ("Algeria", ("algeria", "algerian", "tassili")),
     ("Tunisia", ("tunisia", "carthage", "carthaginian")),
     ("Libya", ("libya", "libyan", "cyrene")),
     ("Senegal", ("senegal", "senegambian")),
+    ("Togo", ("togo", "togolese")),
+    ("Guinea", ("guinea", "conakry")),
+    ("Sierra Leone", ("sierra leone",)),
+    ("Liberia", ("liberia", "liberian")),
+    ("Mauritania", ("mauritania", "awdaghost")),
     ("Namibia", ("namibia", "namibian")),
     ("Botswana", ("botswana", "kgalagadi")),
     ("Uganda", ("uganda", "ugandan")),
@@ -225,16 +233,17 @@ PLACE_PATTERNS: list[tuple[str, tuple[str, ...]]] = [
     ("Madagascar", ("madagascar",)),
     ("Congo", ("congo", "kinshasa", "brazzaville")),
     ("Cameroon", ("cameroon",)),
+    ("Gabon", ("gabon", "gabonese")),
     ("Mozambique", ("mozambique",)),
     ("Angola", ("angola",)),
     ("Chad", (" chad", "lake chad")),
-    ("Niger", (" niger ", "air mountains")),
+    ("Niger", (" niger ", "air mountains", "gadoufaoua")),
     ("Sahara", ("sahara", "sahel")),
     ("Maghreb", ("maghreb", "north africa")),
     ("West Africa", ("west africa", "west african")),
     ("East Africa", ("east africa", "east african", "horn of africa")),
     ("Southern Africa", ("southern africa", "southern african")),
-    ("Central Africa", ("central africa", "central african")),
+    ("Central Africa", ("central africa", "central african", "congo basin")),
 ]
 
 REGION_NAV = (
@@ -246,7 +255,7 @@ REGION_NAV = (
 )
 
 EGYPT_SHARE_THRESHOLD = 0.45
-COVERAGE_ALSO_LIMIT = 5
+COVERAGE_ALSO_LIMIT = 6
 SNIPPET_GRID = 120
 SNIPPET_SECTION = 280
 QUIET_NEWS_THRESHOLD = 4
@@ -273,19 +282,40 @@ COUNTRY_PAGES: dict[str, str] = {
     "tunisia": "Tunisia",
     "libya": "Libya",
     "senegal": "Senegal",
+    "togo": "Togo",
+    "guinea": "Guinea",
+    "sierra-leone": "Sierra Leone",
+    "liberia": "Liberia",
+    "mauritania": "Mauritania",
     "namibia": "Namibia",
     "botswana": "Botswana",
     "uganda": "Uganda",
     "south-africa": "South Africa",
     "south-sudan": "South Sudan",
+    "cameroon": "Cameroon",
+    "gabon": "Gabon",
+    "congo": "Congo",
+    "madagascar": "Madagascar",
+    "niger": "Niger",
 }
 
 REGION_GROUPS: dict[str, tuple[str, ...]] = {
     "north": ("egypt", "libya", "tunisia", "algeria", "morocco", "sudan"),
     "east": ("ethiopia", "kenya", "tanzania", "uganda", "south-sudan"),
-    "west": ("mali", "nigeria", "ghana", "senegal"),
-    "central": (),  # filled by Congo/Cameroon place tags when present
-    "southern": ("south-africa", "zimbabwe", "namibia", "botswana"),
+    "west": (
+        "mali",
+        "nigeria",
+        "ghana",
+        "senegal",
+        "togo",
+        "guinea",
+        "sierra-leone",
+        "liberia",
+        "mauritania",
+        "niger",
+    ),
+    "central": ("cameroon", "gabon", "congo"),
+    "southern": ("south-africa", "zimbabwe", "namibia", "botswana", "madagascar"),
 }
 
 MATCH_KEYWORDS = (
@@ -473,13 +503,21 @@ def card_snippet(
 
 
 def place_tag(title: str | None = None, snippet: str | None = None) -> str | None:
-    """Return a country/region tag when title/snippet matches a known place."""
-    hay = f" {title or ''} {snippet or ''} ".casefold()
-    for label, needles in PLACE_PATTERNS:
-        for needle in needles:
-            if needle in hay:
-                return label
-    return None
+    """Return a country/region tag when title/snippet matches a known place.
+
+    Title matches win over snippet matches so a Kenya headline is not relabelled
+    Sudan just because the blurb mentions Kerma comparatively.
+    """
+
+    def _match(text: str | None) -> str | None:
+        hay = f" {text or ''} ".casefold()
+        for label, needles in PLACE_PATTERNS:
+            for needle in needles:
+                if needle in hay:
+                    return label
+        return None
+
+    return _match(title) or _match(snippet)
 
 
 def snippet_lang(text: str | None) -> str | None:
@@ -607,8 +645,38 @@ def topic_tag_for_item(item: Item) -> str:
     return topic_tag(item.title, item.snippet, item.source)
 
 
+def region_tag(title: str | None = None, snippet: str | None = None) -> str | None:
+    """Return a coarse macro-region id (west/east/southern/north/central)."""
+    place = place_tag(title, snippet)
+    slug = country_slug_for_place(place)
+    if slug:
+        for region_id, countries in REGION_GROUPS.items():
+            if slug in countries:
+                return region_id
+    text = f"{title or ''} {snippet or ''}".casefold()
+    if any(term in text for term in ("west africa", "sahel", "songhai", "nok", "timbuktu")):
+        return "west"
+    if any(term in text for term in ("east africa", "horn of africa", "rift valley", "olduvai")):
+        return "east"
+    if any(term in text for term in ("southern africa", "cape town", "mapungubwe")):
+        return "southern"
+    if any(term in text for term in ("central africa", "congo basin")):
+        return "central"
+    if any(term in text for term in ("north africa", "maghreb", "sahara")):
+        return "north"
+    return None
+
+
+def region_tag_for_item(item: Item) -> str | None:
+    return region_tag(item.title, item.snippet)
+
+
 def _egypt_cap(limit: int) -> int:
     return max(1, int(limit * EGYPT_HOME_SHARE))
+
+
+def _country_cap(limit: int) -> int:
+    return max(1, int(limit * COUNTRY_HOME_SHARE))
 
 
 def _topic_cap(limit: int) -> int:
@@ -738,7 +806,7 @@ def pick_latest_grid(
     exclude_ids: set[str] | None = None,
     limit: int = LATEST_GRID_COUNT,
 ) -> list[Item]:
-    """Newest home-grid items, preferring non-Egypt + mixed topics when available."""
+    """Newest home-grid items with soft Egypt/country/topic/region balance."""
     if not items or limit <= 0:
         return []
     excluded = exclude_ids or set()
@@ -755,12 +823,40 @@ def pick_latest_grid(
     egypt = [item for item in sorted_items if is_egypt_heavy(item)]
     egypt_limit = _egypt_cap(limit)
     topic_limit = _topic_cap(limit)
+    country_limit = _country_cap(limit)
 
     picked: list[Item] = []
     seen: set[str] = set()
     topic_counts: dict[str, int] = defaultdict(int)
+    country_counts: dict[str, int] = defaultdict(int)
+    region_counts: dict[str, int] = defaultdict(int)
 
-    def _take(rows: list[Item], max_take: int | None = None, *, enforce_topic: bool) -> None:
+    def _country_key(item: Item) -> str:
+        place = place_tag(item.title, item.snippet)
+        if place:
+            return place.casefold()
+        if is_egypt_heavy(item):
+            return "egypt"
+        return ""
+
+    def _regions_present(pool: list[Item]) -> set[str]:
+        found: set[str] = set()
+        for item in pool:
+            if item.id in seen:
+                continue
+            region = region_tag_for_item(item)
+            if region:
+                found.add(region)
+        return found
+
+    def _take(
+        rows: list[Item],
+        max_take: int | None = None,
+        *,
+        enforce_topic: bool,
+        enforce_country: bool = True,
+        prefer_new_region: bool = False,
+    ) -> None:
         taken = 0
         deferred: list[Item] = []
         for item in rows:
@@ -774,12 +870,33 @@ def pick_latest_grid(
             if enforce_topic and topic != "general" and topic_counts[topic] >= topic_limit:
                 deferred.append(item)
                 continue
+            country = _country_key(item)
+            if (
+                enforce_country
+                and country
+                and country_counts[country] >= country_limit
+                and len(picked) < limit - 1
+            ):
+                deferred.append(item)
+                continue
+            region = region_tag_for_item(item)
+            if (
+                prefer_new_region
+                and region
+                and region_counts[region] > 0
+                and len(picked) < limit - 1
+                and (_regions_present(rows) - set(region_counts))
+            ):
+                deferred.append(item)
+                continue
             seen.add(item.id)
             picked.append(item)
             topic_counts[topic] += 1
+            if country:
+                country_counts[country] += 1
+            if region:
+                region_counts[region] += 1
             taken += 1
-        # Prefer leaving a slot empty over re-flooding one period/topic.
-        # Only ignore the soft topic cap when the grid is still mostly empty.
         if not enforce_topic or len(picked) >= limit:
             return
         for item in deferred:
@@ -793,15 +910,48 @@ def pick_latest_grid(
             if topic != "general" and topic_counts[topic] >= topic_limit:
                 if len(picked) >= max(2, limit // 2):
                     continue
+            country = _country_key(item)
+            if (
+                enforce_country
+                and country
+                and country_counts[country] >= country_limit
+                and len(picked) >= max(2, limit // 2)
+            ):
+                continue
             seen.add(item.id)
             picked.append(item)
             topic_counts[topic] += 1
+            if country:
+                country_counts[country] += 1
+            region = region_tag_for_item(item)
+            if region:
+                region_counts[region] += 1
             taken += 1
 
-    _take(non_egypt, enforce_topic=True)
+    # First pass: seed one item per macro-region when inventory exists.
+    available_regions = {
+        region_tag_for_item(item)
+        for item in non_egypt
+        if region_tag_for_item(item)
+    }
+    for region_id in MACRO_REGIONS:
+        if len(picked) >= limit:
+            break
+        if region_id not in available_regions:
+            continue
+        if region_counts[region_id] > 0:
+            continue
+        seed_pool = [
+            item
+            for item in non_egypt
+            if region_tag_for_item(item) == region_id and item.id not in seen
+        ]
+        _take(seed_pool, max_take=1, enforce_topic=True, prefer_new_region=False)
+
+    _take(non_egypt, enforce_topic=True, prefer_new_region=True)
     _take(egypt, max_take=egypt_limit, enforce_topic=True)
     if len(picked) < limit and not non_egypt:
-        _take(egypt, enforce_topic=False)
+        _take(egypt, enforce_topic=False, enforce_country=False)
     return picked
 
 
@@ -824,7 +974,8 @@ def prioritize_media_items(items: list[Item]) -> list[Item]:
 
 
 def coverage_callout(items: Sequence[Item]) -> dict[str, Any] | None:
-    """When Egypt dominates, surface other places in today's mix."""
+    """Surface other countries in today's mix when Egypt dominates — or when
+    several places are active (up to COVERAGE_ALSO_LIMIT countries)."""
     if len(items) < 6:
         return None
     egypt = 0
@@ -839,12 +990,16 @@ def coverage_callout(items: Sequence[Item]) -> dict[str, Any] | None:
             egypt += 1
         else:
             other_places.append(tag)
-    if egypt / max(len(items), 1) < EGYPT_SHARE_THRESHOLD:
-        return None
     also = [name for name, _ in Counter(other_places).most_common(COVERAGE_ALSO_LIMIT)]
     if not also:
         return None
-    return {"egypt_share": egypt, "also": also}
+    egypt_share = egypt / max(len(items), 1)
+    if egypt_share >= EGYPT_SHARE_THRESHOLD:
+        return {"egypt_share": egypt, "also": also}
+    # Soft continent diversity callout when enough distinct places are present.
+    if len(also) >= 3:
+        return {"egypt_share": egypt, "also": also}
+    return None
 
 
 def is_fresh_update(generated_at: datetime, *, now: datetime | None = None) -> bool:

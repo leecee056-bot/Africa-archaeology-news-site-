@@ -60,16 +60,32 @@ def normalize_title(title: str) -> str:
     return text
 
 
-def dedupe_items(items: list[Item]) -> list[Item]:
+def dedupe_items(
+    items: list[Item],
+    *,
+    source_weights: dict[str, int] | None = None,
+) -> list[Item]:
     """Deduplicate items by canonical URL, then normalized title.
 
-    Keeps the first occurrence (earlier / more authoritative source order).
+    When ``source_weights`` is provided, higher-weight sources win ties
+    (primary science / museum outlets beat aggregator duplicates). Without
+    weights, keeps the first occurrence (pipeline order).
     """
+    weights = source_weights or {}
+
+    def _weight(item: Item) -> int:
+        return int(weights.get((item.source or "").strip(), 0) or 0)
+
+    ordered = sorted(
+        enumerate(items),
+        key=lambda pair: (-_weight(pair[1]), pair[0]),
+    )
+
     seen_urls: set[str] = set()
     seen_titles: set[str] = set()
     result: list[Item] = []
 
-    for item in items:
+    for _, item in ordered:
         url_key = canonicalize_url(item.url) or item.url.strip().lower()
         title_key = normalize_title(item.title)
 

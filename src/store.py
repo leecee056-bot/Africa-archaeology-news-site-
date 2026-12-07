@@ -225,6 +225,7 @@ def update_store(
     archaeology_terms: list[str] | None = None,
     exclusions: list[str] | None = None,
     source_modes: dict[str, str] | None = None,
+    exclusion_overlays: dict[str, list[str]] | None = None,
 ) -> list[Item]:
     """Load store, merge new items, re-filter, apply retention, save, return kept.
 
@@ -242,6 +243,7 @@ def update_store(
             archaeology_terms,
             exclusions,
             source_modes,
+            exclusion_overlays=exclusion_overlays,
         )
         if filter_removed:
             logger.info(

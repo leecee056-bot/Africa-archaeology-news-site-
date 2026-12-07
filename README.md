@@ -58,9 +58,11 @@ python -m src.main --sections field,media --no-render         # fetch + persist,
 pytest
 ```
 
-## How to add a source
+## How to propose / add a source
 
-Edit only `config/sources.yaml`. Each entry needs:
+Edit only `config/sources.yaml` (no AI, no paid APIs, free RSS or keyless APIs only). Verify the feed returns XML before opening a PR. Prefer dig / fossil / excavation / artefact queries over soft “heritage” wording. Near East–only channels need hard Africa co-match (`africa_and_archaeology`) or should not be added.
+
+Each entry needs:
 
 | Field | Notes |
 | --- | --- |
@@ -70,19 +72,22 @@ Edit only `config/sources.yaml`. Each entry needs:
 | `filter` | `none`, `archaeology_only`, or `africa_and_archaeology` |
 | `kind` | `article`, `paper`, `post`, `video`, `podcast`, or `book` |
 | `url` or `query` | Feed URL for RSS; search query for APIs |
+| `weight` | Optional integer; higher wins dedupe ties and soft homepage preference (primary science / museums ~10–12) |
+| `exclusions` | Optional per-source junk phrases on top of `keywords.yaml` (e.g. Ancient Origins: Atlantis) |
 
 Example RSS news source:
 
 ```yaml
-  - name: Example Heritage Desk
-    url: https://example.org/heritage/rss
+  - name: Example Dig Desk
+    url: https://example.org/archaeology/rss
     type: rss
     section: news
     filter: africa_and_archaeology
     kind: article
+    weight: 8
 ```
 
-Tune keyword lists in `config/keywords.yaml` if a new source over- or under-matches. Do not edit Python for ordinary RSS additions.
+Tune keyword lists in `config/keywords.yaml` if a new source over- or under-matches. Bare “heritage” alone never publishes. Do not edit Python for ordinary RSS additions.
 
 ## How to add a scholar
 

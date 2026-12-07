@@ -9,9 +9,12 @@ import pytest
 from src.config import load_config
 from src.filters import (
     _contains_term,
+    build_source_exclusion_overlays,
     build_source_filter_modes,
+    build_source_weights,
     filter_stored_items,
     matches_keywords,
+    merged_exclusions,
 )
 from src.models import Item
 
@@ -226,6 +229,20 @@ def test_off_topic_heritage_junk_fails_with_live_keywords():
             "Hunting, gathering and eating from the forest may no longer be possible in the same way",
             "Yet these practices remain central to how many community members understand their heritage and their place in the natural world.",
         ),
+        _item(
+            "Protect households, not fossil fuel subsidies: A fairer path for South Africa - Mail & Guardian"
+        ),
+        _item(
+            "Egyptian Billionaire Naguib Sawiris Brings Smart Technology to Giza Pyramids - CEOWORLD magazine"
+        ),
+        _item(
+            "Egyptian billionaire Naguib Sawiris taps Vodafone Egypt to bring smart technology to Giza Pyramids"
+        ),
+        _item(
+            "A traveler got into an Egyptian excavation closed to visitors after watching a Netflix documentary"
+        ),
+        _item("Atlantis rediscovered beneath the Sahara — Ancient Origins special"),
+        _item("Ancient Aliens and the pyramids of Egypt"),
     ]
     for item in junk:
         assert not matches_keywords(
@@ -234,6 +251,36 @@ def test_off_topic_heritage_junk_fails_with_live_keywords():
         assert not matches_keywords(
             item, africa, archaeology, exclusions, "archaeology_only"
         ), item.title
+
+
+def test_premium_dig_and_fossil_titles_still_pass():
+    africa, archaeology, exclusions = _live_lists()
+    keepers = [
+        _item("Oldowan stone tools excavated at Olduvai Gorge, Tanzania"),
+        _item("Kanem-Bornu ironworking furnaces excavated in the Sahel"),
+        _item("Hausa city-states archaeology survey documents Kano earthworks"),
+        _item("Dinaledi chamber Homo naledi fossils, South Africa"),
+        _item("Tendaguru dinosaur beds in Tanzania expand Mesozoic paleontology"),
+        _item("Mauritania Awdaghost excavation yields medieval trade artefacts"),
+    ]
+    for item in keepers:
+        assert matches_keywords(
+            item, africa, archaeology, exclusions, "africa_and_archaeology"
+        ), item.title
+
+
+def test_per_source_exclusion_overlay_and_weights():
+    sources = load_config("sources")
+    overlays = build_source_exclusion_overlays(sources, {})
+    weights = build_source_weights(sources, {})
+    assert "Atlantis" in overlays.get("Ancient Origins", [])
+    assert weights.get("SAPIENS", 0) >= 10
+    assert weights.get("ScienceDaily Paleontology", 0) >= 10
+    africa, archaeology, exclusions = _live_lists()
+    combined = merged_exclusions(exclusions, "Ancient Origins", overlays)
+    assert "forbidden archaeology" in combined
+    modes = build_source_filter_modes(sources, {})
+    assert modes.get("Internet Archive African archaeology") == "africa_and_archaeology"
 
 
 def test_near_east_titles_fail_without_africa_terms():
