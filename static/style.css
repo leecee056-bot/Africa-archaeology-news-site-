@@ -572,6 +572,84 @@ a:focus-visible,
   overflow: hidden;
 }
 
+.hero-slide-input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  width: 1px;
+  height: 1px;
+}
+
+.hero-is-carousel .hero-slide {
+  display: none;
+  grid-template-columns: 1fr;
+  min-height: min(88vh, 42rem);
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-is-carousel .hero-slide-input:nth-of-type(1):checked ~ .hero-slide-1,
+.hero-is-carousel .hero-slide-input:nth-of-type(2):checked ~ .hero-slide-2,
+.hero-is-carousel .hero-slide-input:nth-of-type(3):checked ~ .hero-slide-3,
+.hero-is-carousel .hero-slide-input:nth-of-type(4):checked ~ .hero-slide-4,
+.hero-is-carousel .hero-slide-input:nth-of-type(5):checked ~ .hero-slide-5 {
+  display: grid;
+}
+
+.hero:not(.hero-is-carousel) .hero-slide {
+  display: grid;
+  grid-template-columns: 1fr;
+  min-height: min(88vh, 42rem);
+}
+
+.brand-mark {
+  margin: 0 0 0.85rem;
+  font-family: var(--font-display, "Bebas Neue", "Arial Narrow", sans-serif);
+  font-size: clamp(1.35rem, 3.2vw, 2rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ochre);
+  line-height: 1;
+}
+
+.hero-carousel-nav {
+  position: absolute;
+  z-index: 4;
+  left: var(--space);
+  bottom: 1rem;
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.hero-carousel-dot {
+  width: 12px;
+  height: 12px;
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.hero-carousel-dot::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid rgba(225, 224, 218, 0.65);
+  background: transparent;
+}
+
+.hero-slide-input:nth-of-type(1):checked ~ .hero-carousel-nav label:nth-of-type(1)::before,
+.hero-slide-input:nth-of-type(2):checked ~ .hero-carousel-nav label:nth-of-type(2)::before,
+.hero-slide-input:nth-of-type(3):checked ~ .hero-carousel-nav label:nth-of-type(3)::before,
+.hero-slide-input:nth-of-type(4):checked ~ .hero-carousel-nav label:nth-of-type(4)::before,
+.hero-slide-input:nth-of-type(5):checked ~ .hero-carousel-nav label:nth-of-type(5)::before {
+  background: var(--ochre);
+  border-color: var(--ochre);
+}
+
 .hero::before {
   content: "";
   position: absolute;
@@ -794,7 +872,9 @@ a:focus-visible,
 }
 
 @media (min-width: 900px) {
-  .hero {
+  .hero,
+  .hero-is-carousel .hero-slide,
+  .hero:not(.hero-is-carousel) .hero-slide {
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
   }
 
@@ -804,7 +884,8 @@ a:focus-visible,
     order: 0;
   }
 
-  .hero.hero-bleed {
+  .hero.hero-bleed,
+  .hero.hero-bleed .hero-slide {
     grid-template-columns: 1fr;
   }
 
@@ -2176,50 +2257,7 @@ html.hide-snippets .item-snippet {
   color: var(--ochre);
 }
 
-.hero-carousel {
-  max-width: var(--max);
-  margin: 1rem auto 0;
-  padding: 0 var(--space);
-}
-
-.carousel-input { position: absolute; opacity: 0; pointer-events: none; }
-
-.carousel-slides {
-  position: relative;
-  min-height: 6.5rem;
-  background: var(--surface-raised);
-  border-radius: var(--radius);
-  padding: 1rem;
-}
-
-.carousel-slide { display: none; }
-.carousel-input:nth-of-type(1):checked ~ .carousel-slides .slide-1,
-.carousel-input:nth-of-type(2):checked ~ .carousel-slides .slide-2,
-.carousel-input:nth-of-type(3):checked ~ .carousel-slides .slide-3 { display: block; }
-
-.carousel-title {
-  margin: 0.35rem 0 0;
-  font-size: 1.2rem;
-  font-weight: 700;
-}
-
-.carousel-nav {
-  display: flex;
-  gap: 0.45rem;
-  margin-top: 0.55rem;
-}
-
-.carousel-nav label {
-  min-width: 44px;
-  min-height: 44px;
-  display: inline-grid;
-  place-items: center;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  cursor: pointer;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-}
+/* Legacy text-only carousel removed: featured cycling lives in .hero. */
 
 .photo-break {
   margin: 2rem 0;

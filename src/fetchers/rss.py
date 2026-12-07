@@ -156,12 +156,32 @@ def _entry_thumbnail(
     """
     media_thumb = entry.get("media_thumbnail")
     if isinstance(media_thumb, list) and media_thumb:
+        # Prefer the largest declared thumbnail (YouTube lists several sizes).
+        candidates: list[tuple[int, str]] = []
         for thumb in media_thumb:
             if not isinstance(thumb, dict):
                 continue
             url = str(thumb.get("url") or "").strip()
-            if url and _looks_like_image_url(url):
-                return url
+            if not url or not _looks_like_image_url(url):
+                continue
+            try:
+                width = int(thumb.get("width") or 0)
+            except (TypeError, ValueError):
+                width = 0
+            lower = url.lower()
+            # Bias YouTube frames toward hq/maxres even when width is missing.
+            if "maxresdefault" in lower:
+                width = max(width, 1280)
+            elif "hq720" in lower:
+                width = max(width, 720)
+            elif "hqdefault" in lower:
+                width = max(width, 480)
+            elif "mqdefault" in lower or "/default.jpg" in lower:
+                width = max(width, 1)
+            candidates.append((width, url))
+        if candidates:
+            candidates.sort(key=lambda row: row[0], reverse=True)
+            return candidates[0][1]
 
     media_content = entry.get("media_content")
     if isinstance(media_content, list):

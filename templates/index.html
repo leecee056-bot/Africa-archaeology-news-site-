@@ -1,79 +1,107 @@
 {% extends "base.html" %}
 
 {% block content %}
-{% set featured_thumb = featured.thumbnail | usable_thumbnail if featured else none %}
-<section class="hero{% if featured_thumb %} hero-has-image{% endif %}{% if hero_bleed %} hero-bleed{% endif %}" aria-labelledby="hero-heading">
-  <div class="hero-copy">
-    <p class="eyebrow">Featured discovery</p>
-    {% if featured %}
-      <p class="hero-kicker">
-        <span class="kind-label kind-{{ featured.kind | kind_class }}">{{ featured.kind | kind_label }}</span>
-        <span class="meta-sep" aria-hidden="true">·</span>
-        <time datetime="{{ featured.published.isoformat() }}">{{ featured.published | format_date }}</time>
-        <span class="meta-sep" aria-hidden="true">·</span>
-        <span class="source-name">{{ featured.source | display_source }}</span>
-      </p>
-      <h1 id="hero-heading" class="hero-headline">
-        <a href="{{ featured.url }}" rel="noopener noreferrer" target="_blank">{{ featured.title | display_title }}</a>
-      </h1>
-      {% if featured.snippet %}
-        <p class="hero-support"{% if featured.snippet | snippet_lang %} lang="{{ featured.snippet | snippet_lang }}"{% endif %}>{{ featured.snippet | card_snippet(featured.title, 220) or featured.snippet }}</p>
-      {% else %}
-        <p class="hero-support">{{ intro }}</p>
-      {% endif %}
-      <p class="hero-cta">
-        <a class="btn btn-primary" href="{{ featured.url }}" rel="noopener noreferrer" target="_blank">Read the original</a>
-        <a class="btn btn-ghost" href="#latest">Browse discoveries</a>
-      </p>
-    {% else %}
+{% set slides = carousel if carousel else ([featured] if featured else []) %}
+{% set first_thumb = (slides[0].thumbnail | usable_thumbnail) if slides else none %}
+<section
+  class="hero{% if first_thumb %} hero-has-image{% endif %}{% if hero_bleed %} hero-bleed{% endif %}{% if slides|length > 1 %} hero-is-carousel{% endif %}"
+  aria-labelledby="hero-heading"
+  data-hero-carousel
+  data-hero-interval="{{ hero_carousel_interval_ms | default(180000) }}"
+>
+  {% if slides|length > 1 %}
+    {% for item in slides %}
+      <input
+        class="hero-slide-input"
+        type="radio"
+        name="featured-hero"
+        id="hero-slide-{{ loop.index }}"
+        data-hero-index="{{ loop.index0 }}"
+        {% if loop.first %}checked{% endif %}
+      >
+    {% endfor %}
+  {% endif %}
+
+  {% if slides %}
+    {% for item in slides %}
+      {% set slide_thumb = item.thumbnail | usable_thumbnail %}
+      {% set slide_fallback = item.thumbnail | youtube_thumbnail_fallback %}
+      <article
+        class="hero-slide hero-slide-{{ loop.index }}{% if slide_thumb %} hero-slide-has-image{% endif %}"
+        {% if slides|length > 1 %}aria-hidden="{{ 'false' if loop.first else 'true' }}"{% endif %}
+        data-hero-slide
+      >
+        <div class="hero-copy">
+          <p class="eyebrow">Featured discovery{% if slides|length > 1 %} · {{ loop.index }}/{{ slides|length }}{% endif %}</p>
+          <p class="brand-mark">Archaeology News Africa</p>
+          <p class="hero-kicker">
+            <span class="kind-label kind-{{ item.kind | kind_class }}">{{ item.kind | kind_label }}</span>
+            <span class="meta-sep" aria-hidden="true">·</span>
+            <time datetime="{{ item.published.isoformat() }}">{{ item.published | format_date }}</time>
+            <span class="meta-sep" aria-hidden="true">·</span>
+            <span class="source-name">{{ item.source | display_source }}</span>
+          </p>
+          <h1 {% if loop.first %}id="hero-heading"{% endif %} class="hero-headline">
+            <a href="{{ item.url }}" rel="noopener noreferrer" target="_blank">{{ item.title | display_title }}</a>
+          </h1>
+          {% if item.snippet %}
+            <p class="hero-support"{% if item.snippet | snippet_lang %} lang="{{ item.snippet | snippet_lang }}"{% endif %}>{{ item.snippet | card_snippet(item.title, 220) or item.snippet }}</p>
+          {% else %}
+            <p class="hero-support">{{ intro }}</p>
+          {% endif %}
+          <p class="hero-cta">
+            <a class="btn btn-primary" href="{{ item.url }}" rel="noopener noreferrer" target="_blank">Read the original</a>
+            <a class="btn btn-ghost" href="#latest">Browse discoveries</a>
+          </p>
+        </div>
+        <div class="hero-visual">
+          {% if slide_thumb %}
+            <img
+              class="hero-image"
+              src="{{ slide_thumb }}"
+              alt=""
+              decoding="async"
+              {% if not loop.first %}loading="lazy"{% endif %}
+              referrerpolicy="no-referrer"
+              {% if slide_fallback and slide_fallback != slide_thumb %}data-fallback="{{ slide_fallback }}"{% endif %}
+              onerror="if(this.dataset.fallback&&this.src!==this.dataset.fallback){var f=this.dataset.fallback; delete this.dataset.fallback; this.src=f;}else{this.removeAttribute('src'); this.classList.add('hero-image-failed'); this.alt='';}"
+            >
+          {% else %}
+            <div class="hero-placeholder" aria-hidden="true">
+              <span class="dot-grid"></span>
+              <span class="strata-mark"></span>
+            </div>
+          {% endif %}
+        </div>
+      </article>
+    {% endfor %}
+    {% if slides|length > 1 %}
+      <div class="hero-carousel-nav" aria-label="Featured story controls">
+        {% for item in slides %}
+          <label class="hero-carousel-dot" for="hero-slide-{{ loop.index }}" title="Show featured story {{ loop.index }}">
+            <span class="visually-hidden">Story {{ loop.index }}: {{ item.title | display_title }}</span>
+          </label>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% else %}
+    <div class="hero-copy">
+      <p class="eyebrow">Featured discovery</p>
+      <p class="brand-mark">Archaeology News Africa</p>
       <h1 id="hero-heading" class="hero-headline hero-headline-fallback">Discoveries across Africa</h1>
       <p class="hero-support">{{ intro }}</p>
       <p class="hero-cta">
         <a class="btn btn-ghost" href="#sections">Browse sections</a>
       </p>
-    {% endif %}
-  </div>
-  <div class="hero-visual">
-    {% if featured_thumb %}
-      <img
-        class="hero-image"
-        src="{{ featured_thumb }}"
-        alt=""
-        decoding="async"
-        referrerpolicy="no-referrer"
-        onerror="this.removeAttribute('src'); this.classList.add('hero-image-failed'); this.alt='';"
-      >
-    {% else %}
+    </div>
+    <div class="hero-visual">
       <div class="hero-placeholder" aria-hidden="true">
         <span class="dot-grid"></span>
         <span class="strata-mark"></span>
       </div>
-    {% endif %}
-  </div>
+    </div>
+  {% endif %}
 </section>
-
-{% if carousel and carousel|length > 1 %}
-<section class="hero-carousel" aria-label="Top discoveries carousel">
-  {% for item in carousel %}
-    <input class="carousel-input" type="radio" name="hero-carousel" id="carousel-{{ loop.index }}"{% if loop.first %} checked{% endif %}>
-  {% endfor %}
-  <div class="carousel-slides">
-    {% for item in carousel %}
-      <article class="carousel-slide slide-{{ loop.index }}">
-        <p class="rail-meta">{{ item.kind | kind_label }} · {{ item.source | display_source }}</p>
-        <h2 class="carousel-title">
-          <a href="{{ item.url }}" rel="noopener noreferrer" target="_blank">{{ item.title | display_title }}</a>
-        </h2>
-      </article>
-    {% endfor %}
-  </div>
-  <div class="carousel-nav" aria-label="Carousel controls">
-    {% for item in carousel %}
-      <label for="carousel-{{ loop.index }}">{{ loop.index }}</label>
-    {% endfor %}
-  </div>
-</section>
-{% endif %}
 
 {% if edition_label %}
 <p class="edition-chip">Today’s edition: {{ edition_label }}</p>

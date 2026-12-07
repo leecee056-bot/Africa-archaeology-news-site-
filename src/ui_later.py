@@ -11,9 +11,24 @@ from src.models import Item
 
 def _place_helpers():
     # Local import avoids circular import with src.render.
-    from src.render import COUNTRY_PAGES, country_slug_for_place, place_tag, usable_thumbnail
+    from src.render import (
+        COUNTRY_PAGES,
+        country_slug_for_place,
+        is_egypt_heavy,
+        place_tag,
+        thumbnail_quality,
+        usable_thumbnail,
+    )
 
-    return COUNTRY_PAGES, country_slug_for_place, place_tag, usable_thumbnail
+    return (
+        COUNTRY_PAGES,
+        country_slug_for_place,
+        place_tag,
+        usable_thumbnail,
+        thumbnail_quality,
+        is_egypt_heavy,
+    )
+
 
 # Approximate pins for Research Atlas lite (no geocoder).
 ATLAS_PINS: tuple[dict[str, Any], ...] = (
@@ -58,38 +73,199 @@ WEEKDAY_EDITIONS: dict[int, tuple[str, ...]] = {
     4: ("research", "news", "media", "field", "archive"),
 }
 
+# Hero carousel auto-advance (progressive enhancement). First slide still shows
+# without JS via a checked radio input.
+HERO_CAROUSEL_INTERVAL_MS = 180_000  # 3 minutes
+HERO_CAROUSEL_LIMIT = 5
+
 
 def edition_section_order(when: datetime | None = None) -> tuple[str, ...]:
     stamped = when or datetime.now(timezone.utc)
     if stamped.tzinfo is None:
         stamped = stamped.replace(tzinfo=timezone.utc)
     weekday = stamped.astimezone(timezone.utc).weekday()
-    return WEEKDAY_EDITIONS.get(weekday, ("news", "research", "field", "media", "archive"))
+    return WEEKDAY_EDITIONS.get(weekday, ("news", "research", "media", "field", "archive"))
 
 
-def pick_carousel(items: Sequence[Item], *, limit: int = 3) -> list[Item]:
-    _COUNTRY_PAGES, _country_slug_for_place, _place_tag, usable_thumbnail = _place_helpers()
-    pictured = [item for item in items if usable_thumbnail(item.thumbnail)]
-    pictured.sort(
+def pick_carousel(items: Sequence[Item], *, limit: int = HERO_CAROUSEL_LIMIT) -> list[Item]:
+    """Diverse featured slides from the whole pipeline (news + video, all regions).
+
+    Prefer high-quality usable thumbnails. Soft-cap Egypt (~1/3), at most one item
+    per source, and round-robin sections so Home Team History (or any single
+    channel) never monopolises the hero. CSS shows slide 1 without JS; light JS
+    advances every few minutes.
+    """
+    from src.render import EGYPT_HOME_SHARE
+
+    (
+        _COUNTRY_PAGES,
+        _country_slug_for_place,
+        place_tag,
+        usable_thumbnail,
+        thumbnail_quality,
+        is_egypt_heavy,
+    ) = _place_helpers()
+    if not items or limit <= 0:
+        return []
+
+    sorted_items = sorted(
+        items,
         key=lambda item: item.published or datetime.min.replace(tzinfo=timezone.utc),
         reverse=True,
     )
-    if len(pictured) >= limit:
-        return pictured[:limit]
-    rest = [
-        item
-        for item in sorted(
-            items,
-            key=lambda row: row.published or datetime.min.replace(tzinfo=timezone.utc),
-            reverse=True,
-        )
-        if item not in pictured
+
+    def _rank(item: Item) -> tuple[int, int, float]:
+        quality = thumbnail_quality(item.thumbnail)
+        # Prefer pictured hero candidates; higher quality first.
+        no_thumb = 0 if quality > 0 else 1
+        published = item.published or datetime.min.replace(tzinfo=timezone.utc)
+        return (no_thumb, -quality, -published.timestamp())
+
+    # Hero plane: news/research/field/media videos — skip podcasts and bare papers
+    # without images when pictured alternatives exist.
+    by_section: dict[str, list[Item]] = defaultdict(list)
+    for item in sorted_items:
+        kind = (item.kind or "").lower()
+        section = (item.section or "news").lower()
+        if kind == "podcast":
+            continue
+        by_section[section].append(item)
+
+    for key, rows in by_section.items():
+        non_egypt = [item for item in rows if not is_egypt_heavy(item)]
+        egypt = [item for item in rows if is_egypt_heavy(item)]
+        # Within each pool, pictured/high-res first.
+        by_section[key] = sorted(non_egypt, key=_rank) + sorted(egypt, key=_rank)
+
+    order = [
+        key
+        for key in ("news", "media", "research", "field", "archive")
+        if by_section.get(key)
     ]
-    return (pictured + rest)[:limit]
+    for key in by_section:
+        if key not in order:
+            order.append(key)
+
+    egypt_limit = max(1, int(limit * EGYPT_HOME_SHARE))
+    picked: list[Item] = []
+    seen: set[str] = set()
+    seen_sources: set[str] = set()
+    seen_places: set[str] = set()
+    egypt_count = 0
+    queues = {key: list(rows) for key, rows in by_section.items()}
+
+    def _source_key(item: Item) -> str:
+        return (item.source or "").strip().casefold()
+
+    def _has_alt_place(queues_map: dict[str, list[Item]]) -> bool:
+        for pool in queues_map.values():
+            for item in pool:
+                place = (place_tag(item.title, item.snippet) or "").casefold()
+                if place and place not in seen_places:
+                    return True
+                if not place and _source_key(item) not in seen_sources:
+                    return True
+        return False
+
+    while len(picked) < limit and any(queues.values()):
+        progressed = False
+        for key in order:
+            rows = queues.get(key) or []
+            deferred: list[Item] = []
+            chosen: Item | None = None
+            while rows:
+                candidate = rows.pop(0)
+                if candidate.id in seen:
+                    continue
+                source = _source_key(candidate)
+                if source and source in seen_sources:
+                    deferred.append(candidate)
+                    continue
+                if is_egypt_heavy(candidate) and egypt_count >= egypt_limit:
+                    deferred.append(candidate)
+                    continue
+                # Prefer HQ images for the hero: defer low/no-thumb when better
+                # pictured candidates remain in any queue.
+                quality = thumbnail_quality(candidate.thumbnail)
+                if quality < 50:
+                    better_exists = any(
+                        thumbnail_quality(item.thumbnail) >= 50
+                        for pool in queues.values()
+                        for item in pool
+                        if item.id not in seen and _source_key(item) not in seen_sources
+                    )
+                    if better_exists:
+                        deferred.append(candidate)
+                        continue
+                place = (place_tag(candidate.title, candidate.snippet) or "").casefold()
+                if (
+                    place
+                    and place in seen_places
+                    and len(picked) < limit - 1
+                    and _has_alt_place(queues)
+                ):
+                    deferred.append(candidate)
+                    continue
+                chosen = candidate
+                break
+            if deferred:
+                rows.extend(deferred)
+            if chosen is None:
+                continue
+            seen.add(chosen.id)
+            picked.append(chosen)
+            source = _source_key(chosen)
+            if source:
+                seen_sources.add(source)
+            place = place_tag(chosen.title, chosen.snippet)
+            if place:
+                seen_places.add(place.casefold())
+            if is_egypt_heavy(chosen):
+                egypt_count += 1
+            progressed = True
+            if len(picked) >= limit:
+                break
+        if not progressed:
+            break
+
+    if len(picked) < limit:
+        for item in sorted(sorted_items, key=_rank):
+            if item.id in seen:
+                continue
+            if (item.kind or "").lower() == "podcast":
+                continue
+            source = _source_key(item)
+            if source and source in seen_sources and len(picked) < limit:
+                # Allow same source only as last-resort fill.
+                continue
+            picked.append(item)
+            seen.add(item.id)
+            if source:
+                seen_sources.add(source)
+            if len(picked) >= limit:
+                break
+    # Last-resort fill ignoring source uniqueness.
+    if len(picked) < limit:
+        for item in sorted(sorted_items, key=_rank):
+            if item.id in seen:
+                continue
+            if (item.kind or "").lower() == "podcast":
+                continue
+            picked.append(item)
+            if len(picked) >= limit:
+                break
+    return picked
 
 
 def active_country_slugs(items: Sequence[Item], *, days: int = 14) -> set[str]:
-    _COUNTRY_PAGES, country_slug_for_place, place_tag, _usable = _place_helpers()
+    (
+        _COUNTRY_PAGES,
+        country_slug_for_place,
+        place_tag,
+        _usable,
+        _quality,
+        _egypt,
+    ) = _place_helpers()
     cutoff = datetime.now(timezone.utc) - timedelta(days=days)
     active: set[str] = set()
     for item in items:
@@ -135,14 +311,24 @@ def week_in_review_items(items: Sequence[Item], *, days: int = 7) -> dict[str, l
             continue
         grouped[(item.section or "news").lower()].append(item)
     for key, rows in grouped.items():
-        rows.sort(key=lambda item: item.published or datetime.min.replace(tzinfo=timezone.utc), reverse=True)
+        rows.sort(
+            key=lambda item: item.published or datetime.min.replace(tzinfo=timezone.utc),
+            reverse=True,
+        )
         grouped[key] = rows[:12]
     return dict(grouped)
 
 
 def atlas_pins_for_items(items: Sequence[Item]) -> list[dict[str, Any]]:
     """Return curated pins, marking those whose country appears in current items."""
-    COUNTRY_PAGES, country_slug_for_place, place_tag, _usable = _place_helpers()
+    (
+        COUNTRY_PAGES,
+        country_slug_for_place,
+        place_tag,
+        _usable,
+        _quality,
+        _egypt,
+    ) = _place_helpers()
     active_countries = {
         COUNTRY_PAGES.get(slug or "", "").casefold()
         for slug in (country_slug_for_place(place_tag(i.title, i.snippet)) for i in items)

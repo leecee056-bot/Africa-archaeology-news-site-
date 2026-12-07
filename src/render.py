@@ -192,6 +192,9 @@ _THUMB_BLOCK_MARKERS = (
     "=s96",
     "=s128",
     "=s256",
+    "=w100",
+    "=w120",
+    "=w180",
     "favicon",
     "scidaily-logo",
     "logo-rss",
@@ -199,6 +202,19 @@ _THUMB_BLOCK_MARKERS = (
     "/logo",
     "gn_logo",
     "google_news",
+)
+# Tiny / placeholder YouTube art — prefer hq/maxres instead.
+_THUMB_LOWRES_MARKERS = (
+    "/default.jpg",
+    "/mqdefault.jpg",
+    "/sddefault.jpg",
+    "/1.jpg",
+    "/2.jpg",
+    "/3.jpg",
+)
+_YT_THUMB_RE = re.compile(
+    r"(https?://i\d*\.ytimg\.com/vi(?:_webp)?/[^/]+/)(default|mqdefault|sddefault|hqdefault|hq720|maxresdefault)(\.(?:jpg|webp))",
+    re.IGNORECASE,
 )
 
 _EGYPT_TERMS = (
@@ -232,6 +248,8 @@ def _jinja_env() -> Environment:
     env.filters["format_date"] = format_date
     env.filters["kind_label"] = kind_label
     env.filters["usable_thumbnail"] = usable_thumbnail
+    env.filters["youtube_thumbnail_fallback"] = youtube_thumbnail_fallback
+    env.filters["thumbnail_quality"] = thumbnail_quality
     env.filters["display_source"] = display_source
     env.filters["display_title"] = display_title
     env.filters["card_snippet"] = card_snippet
@@ -372,8 +390,50 @@ def group_by_section(items: list[Item]) -> dict[str, list[Item]]:
     return dict(grouped)
 
 
+def upgrade_youtube_thumbnail(url: str) -> str:
+    """Rewrite YouTube thumbs toward maxres; keep non-YouTube URLs unchanged."""
+    match = _YT_THUMB_RE.search(url)
+    if not match:
+        return url
+    return f"{match.group(1)}maxresdefault{match.group(3)}"
+
+
+def youtube_thumbnail_fallback(url: str | None) -> str | None:
+    """hqdefault fallback when maxres is missing for a video."""
+    if not url:
+        return None
+    match = _YT_THUMB_RE.search(str(url))
+    if not match:
+        return None
+    return f"{match.group(1)}hqdefault{match.group(3)}"
+
+
+def thumbnail_quality(url: str | None) -> int:
+    """Higher is better for hero/carousel ranking (0 = unusable)."""
+    value = usable_thumbnail(url)
+    if not value:
+        return 0
+    lower = value.lower()
+    if "maxresdefault" in lower or "hq720" in lower:
+        return 100
+    if "hqdefault" in lower:
+        return 80
+    if any(marker in lower for marker in _THUMB_LOWRES_MARKERS):
+        return 15
+    if any(token in lower for token in ("=w400", "=w440", "=s400", "150x150", "100x100")):
+        return 25
+    if any(token in lower for token in ("=w800", "=w1200", "=s800", "1200x", "1920x")):
+        return 90
+    # Generic usable image (Guardian trail, GDELT socialimage, etc.).
+    return 60
+
+
 def usable_thumbnail(url: str | None) -> str | None:
-    """Return a hotlink thumbnail URL only when it looks displayable."""
+    """Return a hotlink thumbnail URL only when it looks displayable.
+
+    YouTube URLs are upgraded to maxresdefault so the hero prefers high-resolution
+    art; the template can fall back to hqdefault if maxres 404s.
+    """
     if not url:
         return None
     value = str(url).strip()
@@ -387,6 +447,13 @@ def usable_thumbnail(url: str | None) -> str | None:
     if any(marker in lower for marker in _THUMB_BLOCK_MARKERS):
         return None
     if lower.endswith(".ico"):
+        return None
+    # Prefer high-res YouTube frames for hero / cards.
+    if _YT_THUMB_RE.search(value):
+        value = upgrade_youtube_thumbnail(value)
+        lower = value.lower()
+    # Skip remaining tiny YouTube placeholders if upgrade somehow failed.
+    if any(marker in lower for marker in _THUMB_LOWRES_MARKERS):
         return None
     return value
 
@@ -809,7 +876,23 @@ def render_site(
         stamped = stamped.replace(tzinfo=timezone.utc)
 
     grouped = group_by_section(items)
-    featured = pick_featured(items)
+
+    # Weekday edition + hero carousel helpers (diverse pipeline mix).
+    from src.ui_later import (
+        HERO_CAROUSEL_INTERVAL_MS,
+        HERO_CAROUSEL_LIMIT,
+        active_country_slugs,
+        atlas_pins_for_items,
+        build_search_index,
+        edition_section_order,
+        pick_carousel,
+        week_in_review_items,
+    )
+
+    carousel = pick_carousel(items, limit=HERO_CAROUSEL_LIMIT)
+    featured = carousel[0] if carousel else pick_featured(items)
+    # Only the primary featured slide is de-duplicated from home modules so the
+    # rest of the carousel can still appear in Latest / rails (fresh mix).
     exclude_featured = {featured.id} if featured is not None else set()
 
     home_sections: list[dict[str, Any]] = []
@@ -872,16 +955,6 @@ def render_site(
                 block["layout"] = "grid"
                 block["emphasize"] = True
 
-    # Weekday edition: reorder home section modules at build time.
-    from src.ui_later import (
-        active_country_slugs,
-        atlas_pins_for_items,
-        build_search_index,
-        edition_section_order,
-        pick_carousel,
-        week_in_review_items,
-    )
-
     order = edition_section_order(stamped)
     home_sections.sort(
         key=lambda block: order.index(block["slug"]) if block["slug"] in order else 99
@@ -893,7 +966,6 @@ def render_site(
 
     region_chips = region_chip_strip(items)
     by_country = group_items_by_country(items)
-    carousel = pick_carousel(items, limit=3)
     atlas_pins = atlas_pins_for_items(items)
     map_active = active_country_slugs(items)
     review_groups = week_in_review_items(items)
@@ -972,8 +1044,12 @@ def render_site(
         item_count=len(items),
         coverage_callout=callout,
         card_context="grid",
-        hero_bleed=bool(featured and usable_thumbnail(featured.thumbnail)),
+        hero_bleed=bool(
+            (carousel and usable_thumbnail(carousel[0].thumbnail))
+            or (featured and usable_thumbnail(featured.thumbnail))
+        ),
         carousel=carousel,
+        hero_carousel_interval_ms=HERO_CAROUSEL_INTERVAL_MS,
         edition_label=edition_label,
         photo_break=site_of_the_week,
         map_active=sorted(map_active),
