@@ -740,6 +740,44 @@ sources:
   kind: paper
   rows: 25
   weight: 8
+- name: OpenAlex African artefacts museums
+  type: openalex
+  query: '"Benin Bronzes" OR "Igbo-Ukwu" OR "Nok terracotta" OR "Mapungubwe" gold OR "Ife head" OR
+    "African art" museum repatriation OR "African archaeology" artefact OR "African archaeology" artifact
+    OR terracotta Africa archaeology OR "museum collection" Africa archaeology'
+  section: research
+  filter: africa_and_archaeology
+  kind: paper
+  per_page: 25
+  weight: 8
+- name: OpenAlex African museum repatriation
+  type: openalex
+  query: repatriation Africa museum OR restitution "Benin Bronzes" OR restitution Africa artefact OR
+    restitution Africa artifact OR "cultural property" Africa archaeology OR "museum restitution" Nigeria
+    OR "museum restitution" Ethiopia
+  section: research
+  filter: africa_and_archaeology
+  kind: paper
+  per_page: 25
+  weight: 8
+- name: Crossref African artefacts
+  type: crossref
+  query: '"Benin Bronzes" OR "Igbo-Ukwu" OR "Nok terracotta" OR "Mapungubwe" OR "Ile-Ife" OR "Queen Idia"
+    OR "Great Zimbabwe" soapstone OR lukasa OR "Chi Wara" OR vigango'
+  section: research
+  filter: africa_and_archaeology
+  kind: paper
+  rows: 25
+  weight: 8
+- name: Crossref African museum collections
+  type: crossref
+  query: 'repatriation "Benin" museum OR "African archaeology" museum OR "African art" archaeology museum
+    OR terracotta Nigeria archaeology OR "bronze casting" Africa archaeology'
+  section: research
+  filter: africa_and_archaeology
+  kind: paper
+  rows: 25
+  weight: 8
 - name: Internet Archive African archaeology
   type: internet_archive
   query: (title:("African archaeology" OR "archaeology of Africa" OR "Egyptian archaeology" OR Egyptology
@@ -752,6 +790,55 @@ sources:
   kind: book
   rows: 25
   weight: 2
+- name: The Conversation Africa archaeology
+  url: https://theconversation.com/africa/topics/archaeology-131/articles.atom
+  type: rss
+  section: news
+  filter: africa_and_archaeology
+  kind: article
+  weight: 10
+- name: AfricaMuseum news
+  url: https://www.africamuseum.be/en/rss.xml
+  type: rss
+  section: news
+  filter: africa_and_archaeology
+  kind: article
+  weight: 9
+- name: Google News The Conversation Africa digs
+  url: https://news.google.com/rss/search?q=site:theconversation.com+(Africa+OR+African)+(archaeology+OR+excavation+OR+artefact+OR+artifact+OR+fossil+OR+museum+OR+repatriation)&hl=en-US&gl=US&ceid=US:en
+  section: news
+  filter: africa_and_archaeology
+  kind: article
+  weight: 9
+  type: rss
+- name: Google News British Museum Africa
+  url: https://news.google.com/rss/search?q=site:britishmuseum.org+(Africa+OR+Nigeria+OR+Egypt+OR+Benin+OR+Nubia+OR+Sudan)+(archaeology+OR+bronze+OR+artefact+OR+artifact+OR+excavation+OR+repatriation)&hl=en-US&gl=US&ceid=US:en
+  section: news
+  filter: africa_and_archaeology
+  kind: article
+  weight: 9
+  type: rss
+- name: Google News Met Museum Africa
+  url: https://news.google.com/rss/search?q=site:metmuseum.org+(Africa+OR+Egyptian+OR+Nubia+OR+Benin+OR+Ethiopia)+(archaeology+OR+artefact+OR+artifact+OR+bronze+OR+excavation)&hl=en-US&gl=US&ceid=US:en
+  section: news
+  filter: africa_and_archaeology
+  kind: article
+  weight: 8
+  type: rss
+- name: Google News AfricaMuseum digs
+  url: https://news.google.com/rss/search?q=site:africamuseum.be+(archaeology+OR+excavation+OR+artefact+OR+artifact+OR+Congo+OR+Africa)&hl=en-US&gl=US&ceid=US:en
+  section: news
+  filter: africa_and_archaeology
+  kind: article
+  weight: 8
+  type: rss
+- name: Google News SA Archaeological Society
+  url: https://news.google.com/rss/search?q=site:sau.org.za+(archaeology+OR+excavation+OR+artefact+OR+artifact+OR+rock+art)&hl=en-US&gl=US&ceid=US:en
+  section: news
+  filter: africa_and_archaeology
+  kind: article
+  weight: 8
+  type: rss
 - name: Home Team History
   url: https://www.youtube.com/feeds/videos.xml?channel_id=UC12lU5ymIvSpgl8KntDQUQA
   type: rss

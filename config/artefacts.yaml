@@ -1,0 +1,418 @@
+# Sub-Saharan African artefacts tracked for automatic dig / museum / news queries.
+# Catalog mirrors docs/artefacts-100-ssa.md (100 curated objects).
+#
+# Rules:
+# - Prefer digs, museum research, excavation, repatriation, and artefact finds.
+# - Reject tourism / living-heritage fluff (soft "heritage" never in queries).
+# - Clusters keep Google News volume manageable while covering all 100 names.
+# - `expand_artefact_sources()` turns each enabled cluster into an RSS source.
+
+defaults:
+  section: news
+  filter: africa_and_archaeology
+  kind: article
+  weight: 7
+  archaeology_terms:
+    - archaeology
+    - archaeological
+    - excavation
+    - dig
+    - museum
+    - artefact
+    - artifact
+    - bronze
+    - terracotta
+    - repatriation
+
+# Full curated catalog (100) — coverage source of truth.
+catalog:
+  - {id: nok-terracotta-head, name: Nok terracotta head, country: Nigeria, region: west, cluster: nok-terracotta}
+  - {id: nok-terracotta-figure, name: Nok terracotta human figure, country: Nigeria, region: west, cluster: nok-terracotta}
+  - {id: nok-terracotta-animal, name: Nok terracotta animal sculpture, country: Nigeria, region: west, cluster: nok-terracotta}
+  - {id: ife-bronze-head, name: Ife bronze head, country: Nigeria, region: west, cluster: ife-heads}
+  - {id: ife-copper-head, name: Ife copper-alloy head, country: Nigeria, region: west, cluster: ife-heads}
+  - {id: ife-terracotta-head, name: Ife terracotta head, country: Nigeria, region: west, cluster: ife-heads}
+  - {id: benin-bronze-plaques, name: Benin bronze plaques, country: Nigeria, region: west, cluster: benin-bronzes}
+  - {id: benin-bronze-leopard, name: Benin bronze leopard, country: Nigeria, region: west, cluster: benin-bronzes}
+  - {id: queen-idia-ivory-mask, name: Queen Idia ivory mask, country: Nigeria, region: west, cluster: queen-idia}
+  - {id: benin-bronze-head, name: Benin bronze commemorative head, country: Nigeria, region: west, cluster: benin-bronzes}
+  - {id: benin-ivory-tusk, name: Benin ivory tusk, country: Nigeria, region: west, cluster: benin-bronzes}
+  - {id: benin-eben-sword, name: Benin ceremonial sword (eben), country: Nigeria, region: west, cluster: benin-bronzes}
+  - {id: benin-brass-hip, name: Benin royal brass hip ornament, country: Nigeria, region: west, cluster: benin-bronzes}
+  - {id: benin-coral-crown, name: Benin royal coral-bead crown, country: Nigeria, region: west, cluster: benin-bronzes}
+  - {id: benin-altar-sculpture, name: Benin bronze altar sculpture, country: Nigeria, region: west, cluster: benin-bronzes}
+  - {id: asante-gold-weights, name: Asante gold weights, country: Ghana, region: west, cluster: asante-gold}
+  - {id: asante-golden-stool, name: Asante Golden Stool, country: Ghana, region: west, cluster: asante-gold}
+  - {id: asante-gold-pendant, name: Asante gold pendant, country: Ghana, region: west, cluster: asante-gold}
+  - {id: asante-ceremonial-sword, name: Asante ceremonial sword, country: Ghana, region: west, cluster: asante-gold}
+  - {id: asante-linguist-staff, name: Asante royal linguist staff, country: Ghana, region: west, cluster: asante-gold}
+  - {id: asante-gold-dust-container, name: Asante gold dust container, country: Ghana, region: west, cluster: asante-gold}
+  - {id: timbuktu-quranic-ms, name: Timbuktu Quranic manuscript, country: Mali, region: west, cluster: timbuktu-manuscripts}
+  - {id: timbuktu-astro-ms, name: Timbuktu astronomical manuscript, country: Mali, region: west, cluster: timbuktu-manuscripts}
+  - {id: timbuktu-legal-ms, name: Timbuktu legal manuscript, country: Mali, region: west, cluster: timbuktu-manuscripts}
+  - {id: djenne-terracotta-figure, name: Djenné terracotta figure, country: Mali, region: west, cluster: djenne-dogon}
+  - {id: tellem-wooden-sculpture, name: Tellem wooden sculpture, country: Mali, region: west, cluster: djenne-dogon}
+  - {id: dogon-ancestor-figure, name: Dogon carved ancestor figure, country: Mali, region: west, cluster: djenne-dogon}
+  - {id: dogon-ritual-mask, name: Dogon ritual mask, country: Mali, region: west, cluster: djenne-dogon}
+  - {id: mali-empire-gold, name: Mali Empire gold ornament, country: Mali, region: west, cluster: sahel-ornaments}
+  - {id: tuareg-agadez-cross, name: Tuareg silver cross (Agadez cross), country: Niger, region: west, cluster: sahel-ornaments}
+  - {id: kongo-nkisi-nkondi, name: Kongo Nkisi Nkondi figure, country: DRC, region: central, cluster: kongo-objects}
+  - {id: kongo-crucifix, name: Kongo crucifix, country: DRC, region: central, cluster: kongo-objects}
+  - {id: kongo-ivory-pendant, name: Kongo royal ivory pendant, country: Central Africa, region: central, cluster: kongo-objects}
+  - {id: kuba-ndop, name: Kuba Ndop statue, country: DRC, region: central, cluster: kuba-objects}
+  - {id: kuba-royal-cup, name: Kuba royal cup, country: DRC, region: central, cluster: kuba-objects}
+  - {id: kuba-raffia, name: Kuba raffia textile, country: DRC, region: central, cluster: kuba-objects}
+  - {id: kuba-carved-box, name: Kuba carved box, country: DRC, region: central, cluster: kuba-objects}
+  - {id: chokwe-mwana-pwo, name: Chokwe Mwana Pwo mask, country: Angola and DRC, region: central, cluster: chokwe-masks}
+  - {id: chokwe-chihongo, name: Chokwe Chihongo mask, country: Angola and DRC, region: central, cluster: chokwe-masks}
+  - {id: luba-lukasa, name: Luba memory board (lukasa), country: DRC, region: central, cluster: luba-objects}
+  - {id: luba-royal-staff, name: Luba royal staff, country: DRC, region: central, cluster: luba-objects}
+  - {id: luba-caryatid-stool, name: Luba female caryatid stool, country: DRC, region: central, cluster: luba-objects}
+  - {id: songye-power-figure, name: Songye power figure, country: DRC, region: central, cluster: congo-basin-figures}
+  - {id: pende-mask, name: Pende mask, country: DRC, region: central, cluster: congo-basin-figures}
+  - {id: mangbetu-ivory, name: Mangbetu carved ivory object, country: DRC, region: central, cluster: congo-basin-figures}
+  - {id: aksumite-gold-coin, name: Aksumite gold coin, country: Ethiopia, region: east, cluster: aksumite-coins}
+  - {id: aksumite-silver-coin, name: Aksumite silver coin, country: Ethiopia, region: east, cluster: aksumite-coins}
+  - {id: aksumite-bronze-coin, name: Aksumite bronze coin, country: Ethiopia, region: east, cluster: aksumite-coins}
+  - {id: ethiopian-processional-cross, name: Ethiopian processional cross, country: Ethiopia, region: east, cluster: ethiopian-church}
+  - {id: ethiopian-gospel-ms, name: Ethiopian illuminated Gospel manuscript, country: Ethiopia, region: east, cluster: ethiopian-church}
+  - {id: ethiopian-royal-crown, name: Ethiopian royal crown, country: Ethiopia, region: east, cluster: ethiopian-church}
+  - {id: ethiopian-tabot, name: Ethiopian church tabot, country: Ethiopia, region: east, cluster: ethiopian-church}
+  - {id: swahili-carved-door, name: Swahili carved wooden door, country: Tanzania, region: east, cluster: swahili-coast}
+  - {id: kilwa-gold-coin, name: Kilwa gold coin, country: Tanzania, region: east, cluster: swahili-coast}
+  - {id: kilwa-pottery, name: Kilwa pottery, country: Tanzania, region: east, cluster: swahili-coast}
+  - {id: manda-porcelain, name: Manda Island Chinese porcelain, country: Kenya, region: east, cluster: swahili-coast}
+  - {id: gedi-glassware, name: Gedi archaeological glassware, country: Kenya, region: east, cluster: swahili-coast}
+  - {id: swahili-silver, name: Swahili silver jewellery, country: East Africa, region: east, cluster: swahili-coast}
+  - {id: maasai-spear, name: Maasai ceremonial spear, country: Kenya and Tanzania, region: east, cluster: east-africa-memorial}
+  - {id: mijikenda-vigango, name: Mijikenda vigango memorial post, country: Kenya, region: east, cluster: east-africa-memorial}
+  - {id: gz-soapstone-bird, name: Great Zimbabwe soapstone bird, country: Zimbabwe, region: southern, cluster: great-zimbabwe-artefacts}
+  - {id: gz-soapstone-bowl, name: Great Zimbabwe soapstone bowl, country: Zimbabwe, region: southern, cluster: great-zimbabwe-artefacts}
+  - {id: gz-pottery, name: Great Zimbabwe pottery, country: Zimbabwe, region: southern, cluster: great-zimbabwe-artefacts}
+  - {id: gz-iron-tools, name: Great Zimbabwe iron tools, country: Zimbabwe, region: southern, cluster: great-zimbabwe-artefacts}
+  - {id: mapungubwe-rhino, name: Mapungubwe golden rhinoceros, country: South Africa, region: southern, cluster: mapungubwe-gold}
+  - {id: mapungubwe-sceptre, name: Mapungubwe gold sceptre, country: South Africa, region: southern, cluster: mapungubwe-gold}
+  - {id: mapungubwe-gold-bowl, name: Mapungubwe gold bowl, country: South Africa, region: southern, cluster: mapungubwe-gold}
+  - {id: mapungubwe-gold-beads, name: Mapungubwe gold beads, country: South Africa, region: southern, cluster: mapungubwe-gold}
+  - {id: mapungubwe-glass-beads, name: Mapungubwe glass beads, country: South Africa, region: southern, cluster: mapungubwe-gold}
+  - {id: san-ostrich-eggshell, name: San engraved ostrich eggshell, country: Southern Africa, region: southern, cluster: san-rock-art}
+  - {id: san-rock-paintings, name: San rock paintings, country: Southern Africa, region: southern, cluster: san-rock-art}
+  - {id: san-engraved-stone, name: San engraved stone, country: Southern Africa, region: southern, cluster: san-rock-art}
+  - {id: zulu-ceremonial-shield, name: Zulu ceremonial shield, country: South Africa, region: southern, cluster: southern-craft}
+  - {id: zulu-beadwork, name: Zulu beadwork necklace, country: South Africa, region: southern, cluster: southern-craft}
+  - {id: venda-wooden-drum, name: Venda wooden drum, country: South Africa, region: southern, cluster: southern-craft}
+  - {id: djenne-djenno-pottery, name: Djenné-Djenno pottery, country: Mali, region: west, cluster: djenne-djenno}
+  - {id: djenne-djenno-head, name: Djenné-Djenno terracotta head, country: Mali, region: west, cluster: djenne-djenno}
+  - {id: bura-funerary-vessel, name: Bura terracotta funerary vessel, country: Niger, region: west, cluster: bura-terracotta}
+  - {id: bura-human-figure, name: Bura terracotta human figure, country: Niger, region: west, cluster: bura-terracotta}
+  - {id: igbo-ukwu-vessel, name: Igbo-Ukwu bronze vessel, country: Nigeria, region: west, cluster: igbo-ukwu}
+  - {id: igbo-ukwu-pendant, name: Igbo-Ukwu bronze pendant, country: Nigeria, region: west, cluster: igbo-ukwu}
+  - {id: igbo-ukwu-staff, name: Igbo-Ukwu bronze staff ornament, country: Nigeria, region: west, cluster: igbo-ukwu}
+  - {id: igbo-ukwu-beads, name: Igbo-Ukwu glass beads, country: Nigeria, region: west, cluster: igbo-ukwu}
+  - {id: esie-stone-figures, name: Esie stone figures, country: Nigeria, region: west, cluster: nigeria-stone-bronze}
+  - {id: owo-terracotta, name: Owo terracotta sculpture, country: Nigeria, region: west, cluster: nigeria-stone-bronze}
+  - {id: tada-bronze-figure, name: Tada bronze figure, country: Nigeria, region: west, cluster: nigeria-stone-bronze}
+  - {id: jenne-copper-ornament, name: Jenne copper-alloy ornament, country: Mali, region: west, cluster: djenne-djenno}
+  - {id: lamu-carved-furniture, name: Lamu carved wooden furniture, country: Kenya, region: east, cluster: swahili-coast}
+  - {id: madagascar-aloalo, name: Madagascar Aloalo funerary posts, country: Madagascar, region: southern, cluster: madagascar-objects}
+  - {id: merina-royal-silver, name: Merina royal silver object, country: Madagascar, region: southern, cluster: madagascar-objects}
+  - {id: bamana-chi-wara, name: Bamana Chi Wara headdress, country: Mali, region: west, cluster: bamana-senufo}
+  - {id: bamana-ancestor, name: Bamana ancestor figure, country: Mali, region: west, cluster: bamana-senufo}
+  - {id: senufo-kpelie, name: Senufo Kpelie mask, country: Côte d'Ivoire, region: west, cluster: bamana-senufo}
+  - {id: senufo-poro-staff, name: Senufo Poro society staff, country: Côte d'Ivoire, region: west, cluster: bamana-senufo}
+  - {id: dan-mask, name: Dan mask, country: Liberia and Côte d'Ivoire, region: west, cluster: west-africa-masks}
+  - {id: guro-mask, name: Guro mask, country: Côte d'Ivoire, region: west, cluster: west-africa-masks}
+  - {id: ashanti-kente, name: Ashanti kente cloth, country: Ghana, region: west, cluster: asante-gold}
+  - {id: edo-coral-necklace, name: Edo royal coral necklace, country: Nigeria, region: west, cluster: benin-bronzes}
+  - {id: kongo-raffia-basket, name: Kongo woven raffia basket, country: Central Africa, region: central, cluster: kongo-objects}
+  - {id: luba-headrest, name: Luba carved headrest, country: DRC, region: central, cluster: luba-objects}
+
+# Clustered dig/museum Google News query units (cover the catalog via aliases).
+clusters:
+  - id: nok-terracotta
+    name: Nok terracotta
+    country: Nigeria
+    region: west
+    aliases:
+      - Nok terracotta head
+      - Nok culture terracotta
+      - Nok sculpture
+
+  - id: ife-heads
+    name: Ife bronze head
+    country: Nigeria
+    region: west
+    aliases:
+      - Ile-Ife head
+      - Ife terracotta head
+      - Ife copper-alloy head
+
+  - id: benin-bronzes
+    name: Benin Bronzes
+    country: Nigeria
+    region: west
+    weight: 8
+    aliases:
+      - Benin bronze plaques
+      - Benin bronze
+      - Benin ivory tusk
+      - Edo royal coral
+
+  - id: queen-idia
+    name: Queen Idia ivory mask
+    country: Nigeria
+    region: west
+    weight: 8
+    aliases:
+      - Queen Idia
+      - Idia ivory mask
+
+  - id: asante-gold
+    name: Asante Golden Stool
+    country: Ghana
+    region: west
+    aliases:
+      - Asante gold weights
+      - Ashanti Golden Stool
+      - Asante gold
+      - Ashanti kente
+
+  - id: timbuktu-manuscripts
+    name: Timbuktu manuscripts
+    country: Mali
+    region: west
+    aliases:
+      - Timbuktu Quranic manuscript
+      - Timbuktu manuscript
+      - Timbuktu libraries
+
+  - id: djenne-dogon
+    name: Djenné terracotta
+    country: Mali
+    region: west
+    aliases:
+      - Djenné terracotta figure
+      - Dogon mask
+      - Tellem sculpture
+      - Dogon ancestor figure
+
+  - id: sahel-ornaments
+    name: Mali Empire gold
+    country: Mali
+    region: west
+    aliases:
+      - Agadez cross
+      - Tuareg silver cross
+      - Mali Empire ornament
+
+  - id: kongo-objects
+    name: Kongo Nkisi Nkondi
+    country: DRC
+    region: central
+    aliases:
+      - Nkisi Nkondi
+      - Kongo crucifix
+      - Kongo ivory
+      - Kongo raffia
+
+  - id: kuba-objects
+    name: Kuba Ndop
+    country: DRC
+    region: central
+    aliases:
+      - Kuba Ndop statue
+      - Kuba raffia
+      - Kuba royal cup
+
+  - id: chokwe-masks
+    name: Chokwe mask
+    country: Angola
+    region: central
+    aliases:
+      - Chokwe Mwana Pwo
+      - Chokwe Chihongo
+      - Chokwe mask
+
+  - id: luba-objects
+    name: Luba lukasa
+    country: DRC
+    region: central
+    aliases:
+      - Luba memory board
+      - lukasa
+      - Luba caryatid
+      - Luba headrest
+
+  - id: congo-basin-figures
+    name: Songye power figure
+    country: DRC
+    region: central
+    aliases:
+      - Songye figure
+      - Pende mask
+      - Mangbetu ivory
+
+  - id: aksumite-coins
+    name: Aksumite coin
+    country: Ethiopia
+    region: east
+    aliases:
+      - Aksumite gold coin
+      - Aksumite silver coin
+      - Axumite coin
+
+  - id: ethiopian-church
+    name: Ethiopian processional cross
+    country: Ethiopia
+    region: east
+    aliases:
+      - Ethiopian illuminated manuscript
+      - Ethiopian tabot
+      - Ethiopian royal crown
+
+  - id: swahili-coast
+    name: Kilwa gold coin
+    country: Tanzania
+    region: east
+    aliases:
+      - Swahili carved door
+      - Kilwa pottery
+      - Gedi glassware
+      - Manda Island porcelain
+      - Lamu carved
+
+  - id: east-africa-memorial
+    name: Mijikenda vigango
+    country: Kenya
+    region: east
+    aliases:
+      - vigango
+      - Maasai ceremonial spear
+
+  - id: great-zimbabwe-artefacts
+    name: Great Zimbabwe soapstone bird
+    country: Zimbabwe
+    region: southern
+    weight: 8
+    aliases:
+      - Zimbabwe bird
+      - Great Zimbabwe soapstone
+      - Great Zimbabwe pottery
+
+  - id: mapungubwe-gold
+    name: Mapungubwe golden rhinoceros
+    country: South Africa
+    region: southern
+    weight: 8
+    aliases:
+      - Mapungubwe gold
+      - Mapungubwe rhinoceros
+      - Mapungubwe sceptre
+
+  - id: san-rock-art
+    name: San rock paintings
+    country: Southern Africa
+    region: southern
+    aliases:
+      - San engraved ostrich eggshell
+      - San rock art
+      - San engraved stone
+
+  - id: southern-craft
+    name: Zulu ceremonial shield
+    country: South Africa
+    region: southern
+    aliases:
+      - Zulu beadwork
+      - Venda wooden drum
+
+  - id: djenne-djenno
+    name: Djenné-Djenno
+    country: Mali
+    region: west
+    aliases:
+      - Jenne-Jeno
+      - Djenné-Djenno pottery
+      - Djenné-Djenno terracotta
+      - Jenne copper-alloy
+
+  - id: bura-terracotta
+    name: Bura terracotta
+    country: Niger
+    region: west
+    aliases:
+      - Bura funerary
+      - Bura Asinda-Sikka
+
+  - id: igbo-ukwu
+    name: Igbo-Ukwu bronze
+    country: Nigeria
+    region: west
+    weight: 8
+    aliases:
+      - Igbo-Ukwu
+      - Igbo Ukwu bronze
+      - Igbo-Ukwu beads
+
+  - id: nigeria-stone-bronze
+    name: Esie stone figures
+    country: Nigeria
+    region: west
+    aliases:
+      - Esie figures
+      - Owo terracotta
+      - Tada bronze
+
+  - id: madagascar-objects
+    name: Madagascar Aloalo
+    country: Madagascar
+    region: southern
+    aliases:
+      - Aloalo funerary posts
+      - Merina royal silver
+
+  - id: bamana-senufo
+    name: Bamana Chi Wara
+    country: Mali
+    region: west
+    aliases:
+      - Chi Wara
+      - Ci Wara
+      - Senufo Kpelie
+      - Senufo Poro
+      - Bamana ancestor
+
+  - id: west-africa-masks
+    name: Dan mask
+    country: Côte d'Ivoire
+    region: west
+    aliases:
+      - Dan mask
+      - Guro mask
+      - Dan Liberia mask
+
+# Extra high-signal auto levers for artefact / museum news.
+extra_queries:
+  - name: Google News African artefact repatriation
+    query: (repatriation OR restitution) (Africa OR Nigeria OR Benin OR Ghana OR Ethiopia OR "South Africa" OR Mali) (artefact OR artifact OR bronze OR museum OR sculpture)
+    weight: 8
+
+  - name: Google News museum African archaeology finds
+    query: (museum OR museums) (Africa OR Nigeria OR Mali OR Kenya OR Ethiopia OR Zimbabwe OR "South Africa") (artefact OR artifact OR bronze OR terracotta OR excavation OR dig)
+    weight: 8
+
+  - name: Google News Benin Bronzes news
+    query: ("Benin Bronzes" OR "Benin bronze" OR "Queen Idia") (museum OR repatriation OR archaeology OR exhibition OR restitution)
+    weight: 9
+
+  - name: Google News Mapungubwe gold artefact
+    query: (Mapungubwe) (gold OR rhinoceros OR artefact OR artifact OR archaeology OR museum)
+    weight: 8
+
+  - name: Google News Igbo-Ukwu Nok Ife finds
+    query: ("Igbo-Ukwu" OR "Ile-Ife" OR Nok OR "Esie") (bronze OR terracotta OR archaeology OR excavation OR museum OR artefact OR artifact)
+    weight: 8
+
+  - name: Google News tracked SSA artefacts
+    query: ("Benin Bronzes" OR "Queen Idia" OR "Mapungubwe" OR "Great Zimbabwe" bird OR "Igbo-Ukwu" OR "Nok terracotta" OR "Asante Golden Stool" OR "Timbuktu manuscript" OR lukasa OR "Chi Wara" OR vigango) (archaeology OR museum OR artefact OR artifact OR excavation OR repatriation)
+    weight: 8

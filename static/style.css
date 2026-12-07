@@ -1333,6 +1333,8 @@ a.place-tag:hover {
 .trending-item {
   flex: 0 0 min(17.5rem, 78vw);
   scroll-snap-align: start;
+  min-width: 0;
+  max-width: min(17.5rem, 78vw);
 }
 
 .trending-card {
@@ -1340,6 +1342,10 @@ a.place-tag:hover {
   padding: 0.75rem;
   border-radius: var(--radius);
   background: var(--surface-raised);
+  overflow: hidden;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 .trending-link {
@@ -1348,6 +1354,9 @@ a.place-tag:hover {
   color: inherit;
   text-decoration: none;
   height: 100%;
+  min-width: 0;
+  overflow: hidden;
+  grid-template-rows: auto minmax(0, 1fr);
 }
 
 .trending-link:hover {
@@ -1388,6 +1397,9 @@ a.place-tag:hover {
 .trending-body {
   display: grid;
   gap: 0.45rem;
+  min-width: 0;
+  overflow: hidden;
+  align-content: start;
 }
 
 .trending-meta {
@@ -1400,6 +1412,16 @@ a.place-tag:hover {
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--muted);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.trending-meta .source-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .trending-title {
@@ -1413,6 +1435,10 @@ a.place-tag:hover {
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .trending-link:hover .trending-title {
@@ -1870,16 +1896,29 @@ a.place-tag:hover {
   padding: 1.5rem var(--space) 0.5rem;
   display: grid;
   gap: 1rem;
+  overflow: hidden;
+}
+
+/* Stack side cards on all widths. Avoid height:100% percentage cycles that
+   make stacked .item-card boxes spill into Latest/Trending on mobile. */
+.secondary-pack-side {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  align-content: start;
+}
+
+.secondary-pack-side .item-card,
+.secondary-lead .item-card {
+  height: auto;
+  min-height: 0;
+  overflow: hidden;
 }
 
 @media (min-width: 900px) {
   .secondary-pack {
     grid-template-columns: 1.4fr 1fr;
-    align-items: stretch;
-  }
-  .secondary-pack-side {
-    display: grid;
-    gap: 1rem;
+    align-items: start;
   }
 }
 
@@ -2759,12 +2798,14 @@ html[data-reading="paper"] .discovery-brief-band {
 
 .latest-numbered > li {
   position: relative;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .latest-index {
   position: absolute;
   top: 0.35rem;
-  left: 0;
+  left: 0.35rem;
   z-index: 2;
   font-family: var(--font-mono);
   font-size: 0.72rem;
@@ -2772,10 +2813,103 @@ html[data-reading="paper"] .discovery-brief-band {
   color: var(--ochre);
   background: rgba(30, 26, 23, 0.82);
   padding: 0.2rem 0.4rem;
+  pointer-events: none;
+  border-radius: 2px;
+  line-height: 1;
 }
 
 .discovery-grid.latest-numbered {
   padding-left: 0;
+}
+
+/* Mobile: stop Latest/Trending text scramble / overlap near card bottoms */
+@media (max-width: 640px) {
+  .trending-strip-section {
+    overflow: hidden;
+    padding-bottom: 0.75rem;
+  }
+
+  .trending-rail {
+    overflow: hidden;
+    max-width: 100%;
+  }
+
+  .trending-strip {
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    padding-bottom: 0.85rem;
+  }
+
+  .trending-track {
+    align-items: stretch;
+  }
+
+  .trending-item {
+    flex: 0 0 min(16.25rem, 84vw);
+    max-width: min(16.25rem, 84vw);
+    min-width: 0;
+  }
+
+  .trending-card,
+  .trending-link,
+  .trending-body {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  .trending-title {
+    -webkit-line-clamp: 2;
+    font-size: 0.95rem;
+    line-height: 1.28;
+    max-height: calc(1.28em * 2);
+  }
+
+  .trending-meta {
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
+
+  .trending-rail .rail-controls {
+    display: none;
+  }
+
+  .latest-discoveries {
+    overflow: hidden;
+  }
+
+  .latest-numbered > li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    overflow: hidden;
+  }
+
+  .latest-index {
+    position: static;
+    align-self: flex-start;
+    margin: 0;
+  }
+
+  .latest-discoveries .item-card,
+  .latest-discoveries .item-body,
+  .latest-discoveries .item-title {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .latest-discoveries .item-title {
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .latest-discoveries .item-snippet {
+    -webkit-line-clamp: 2;
+  }
 }
 
 .section-rss {

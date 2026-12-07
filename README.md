@@ -66,6 +66,10 @@ Edit only `config/sources.yaml` (no AI, no paid APIs, free RSS or keyless APIs o
 
 Add places to `config/heritage_sites.yaml`. Each enabled site expands automatically into a dig-focused Google News RSS query (`Google News site · …`) at pipeline runtime. Optional `extra_queries` cover museum and journal link-out searches. Queries must never use soft “heritage” / tourism wording — site proper names + archaeology/excavation/fossil terms only. On this day, Site of the week, calendar, and hero rotation stay fully automatic.
 
+### Tracked Sub-Saharan artefacts
+
+Add or edit objects in `config/artefacts.yaml` (catalog of 100 curated SSA artefacts + dig/museum query clusters). Clusters expand automatically into `Google News artefact · …` feeds; `extra_queries` cover repatriation and museum find searches. Keep filters tight — artefact/museum/excavation terms only, never soft “heritage” wording.
+
 Each entry needs:
 
 | Field | Notes |
