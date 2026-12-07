@@ -1,4 +1,4 @@
-"""Jinja2 HTML rendering for Archaeology News Africa (Phase 7)."""
+"""Jinja2 HTML rendering for Archaeology News Africa (Phase 9)."""
 
 from __future__ import annotations
 
@@ -7,12 +7,13 @@ import shutil
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterable, Mapping, Sequence
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from src.curated import OnThisDay, SiteOfTheWeek
 from src.feed import DEFAULT_SITE_LINK, write_feed
+from src.fetchers.common import contact_email
 from src.models import Item
 
 logger = logging.getLogger(__name__)
@@ -72,6 +73,7 @@ def _jinja_env() -> Environment:
     )
     env.filters["format_date"] = format_date
     env.filters["kind_label"] = kind_label
+    env.filters["usable_thumbnail"] = usable_thumbnail
     return env
 
 
@@ -103,8 +105,27 @@ def group_by_section(items: list[Item]) -> dict[str, list[Item]]:
     return dict(grouped)
 
 
+def usable_thumbnail(url: str | None) -> str | None:
+    """Return a hotlink thumbnail URL only when it looks displayable.
+
+    Google News often supplies tiny outlet logos via googleusercontent ``=w256``
+    marks. Those are skipped so the hero and cards can fall back gracefully.
+    """
+    if not url:
+        return None
+    value = str(url).strip()
+    if not value:
+        return None
+    lower = value.lower()
+    if "lh3.googleusercontent.com" in lower and (
+        "=w256" in lower or "=s64" in lower or "=s128" in lower or "=s256" in lower
+    ):
+        return None
+    return value
+
+
 def pick_featured(items: list[Item]) -> Item | None:
-    """Prefer a recent item with a thumbnail; otherwise the newest item."""
+    """Prefer a recent item with a usable thumbnail; otherwise the newest item."""
     if not items:
         return None
     sorted_items = sorted(
@@ -112,10 +133,55 @@ def pick_featured(items: list[Item]) -> Item | None:
         key=lambda item: item.published or datetime.min.replace(tzinfo=timezone.utc),
         reverse=True,
     )
+    usable = [item for item in sorted_items if usable_thumbnail(item.thumbnail)]
+    for item in usable:
+        if (item.section or "").lower() == "media" or (item.kind or "").lower() in {
+            "video",
+            "podcast",
+        }:
+            return item
+    if usable:
+        return usable[0]
     for item in sorted_items:
         if item.thumbnail:
             return item
     return sorted_items[0]
+
+
+def collect_source_names(
+    sources_cfg: Mapping[str, Any] | Sequence[Any] | None = None,
+    scholars_cfg: Mapping[str, Any] | Sequence[Any] | None = None,
+) -> list[str]:
+    """Build a sorted footer list of configured outlet and scholar names."""
+
+    def _rows(cfg: Mapping[str, Any] | Sequence[Any] | None, key: str) -> Iterable[Any]:
+        if cfg is None:
+            return []
+        if isinstance(cfg, Mapping):
+            rows = cfg.get(key) or cfg.get("sources") or cfg.get("scholars") or []
+            return rows if isinstance(rows, Sequence) and not isinstance(rows, (str, bytes)) else []
+        if isinstance(cfg, Sequence) and not isinstance(cfg, (str, bytes)):
+            return cfg
+        return []
+
+    names: list[str] = []
+    for entry in _rows(sources_cfg, "sources"):
+        if not isinstance(entry, Mapping):
+            continue
+        name = str(entry.get("name") or "").strip()
+        if name:
+            names.append(name)
+    for entry in _rows(scholars_cfg, "scholars"):
+        if not isinstance(entry, Mapping):
+            continue
+        name = str(entry.get("name") or "").strip()
+        if name:
+            names.append(f"{name} (scholar)")
+    # Stable unique list, case-insensitive.
+    deduped: dict[str, str] = {}
+    for name in names:
+        deduped.setdefault(name.casefold(), name)
+    return sorted(deduped.values(), key=str.casefold)
 
 
 def _copy_static(output_dir: Path) -> None:
@@ -135,6 +201,8 @@ def render_site(
     site_of_the_week: SiteOfTheWeek | None = None,
     site_link: str = DEFAULT_SITE_LINK,
     feed_limit: int = 40,
+    source_names: Sequence[str] | None = None,
+    contact: str | None = None,
 ) -> Path:
     """Render static HTML pages and feed.xml from items into output_dir.
 
@@ -187,9 +255,10 @@ def render_site(
         "generated_at": stamped,
         "nav_sections": nav_sections,
         "section_meta": SECTION_META,
-        "contact_email": "contact@example.com",
+        "contact_email": (contact or contact_email()).strip() or contact_email(),
         "feed_href": "feed.xml",
         "site_link": site_link,
+        "source_names": list(source_names or []),
     }
 
     index_html = env.get_template("index.html").render(

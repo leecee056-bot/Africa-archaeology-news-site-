@@ -1,4 +1,4 @@
-"""Entry point for Archaeology News Africa (Phase 7: curated + feed)."""
+"""Entry point for Archaeology News Africa (Phase 9 polish)."""
 
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ from src.fetchers.scholars import fetch_scholar_entry
 from src.fetchers.zenodo import fetch_zenodo
 from src.filters import matches_keywords
 from src.models import Item
-from src.render import DEFAULT_OUTPUT_DIR, render_site
+from src.render import DEFAULT_OUTPUT_DIR, collect_source_names, render_site
 from src.store import update_store
 
 
@@ -349,7 +349,7 @@ def format_summary(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Archaeology News Africa aggregator (Phase 7: curated + feed)"
+        description="Archaeology News Africa aggregator (Phase 9 polish)"
     )
     parser.add_argument(
         "--sections",
@@ -424,12 +424,17 @@ def main(argv: list[str] | None = None) -> int:
 
     output_dir: Path | None = None
     if not args.no_render:
+        source_names = collect_source_names(
+            configs.get("sources") or {},
+            configs.get("scholars") or {},
+        )
         output_dir = render_site(
             stored,
             args.output_dir,
             on_this_day=on_this_day,
             site_of_the_week=site_of_the_week,
             site_link=DEFAULT_SITE_LINK,
+            source_names=source_names,
         )
 
     print(

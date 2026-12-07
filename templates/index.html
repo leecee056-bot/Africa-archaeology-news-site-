@@ -1,7 +1,8 @@
 {% extends "base.html" %}
 
 {% block content %}
-<section class="hero" aria-labelledby="hero-heading">
+{% set featured_thumb = featured.thumbnail | usable_thumbnail if featured else none %}
+<section class="hero{% if featured_thumb %} hero-has-image{% endif %}" aria-labelledby="hero-heading">
   <div class="hero-copy">
     <p class="eyebrow">Featured discovery</p>
     <h1 id="hero-heading" class="brand-hero">Archaeology News Africa</h1>
@@ -34,13 +35,21 @@
       </p>
     {% endif %}
   </div>
-  {# Hero uses an atmospheric strata plane (Concept B). Feed thumbnails are often
-     tiny and pixelate when stretched; they stay on item cards only. #}
-  <div class="hero-visual" aria-hidden="true">
-    <div class="hero-placeholder">
-      <span class="dot-grid"></span>
-      <span class="strata-mark"></span>
-    </div>
+  <div class="hero-visual">
+    {% if featured_thumb %}
+      <img
+        class="hero-image"
+        src="{{ featured_thumb }}"
+        alt="Image for featured story: {{ featured.title }}"
+        decoding="async"
+        referrerpolicy="no-referrer"
+      >
+    {% else %}
+      <div class="hero-placeholder" aria-hidden="true">
+        <span class="dot-grid"></span>
+        <span class="strata-mark"></span>
+      </div>
+    {% endif %}
   </div>
 </section>
 
@@ -90,6 +99,7 @@
       </li>
     {% endfor %}
   </ul>
+  <p class="empty-filter-note" hidden>No discoveries match this search.</p>
 </section>
 {% endif %}
 
@@ -106,13 +116,14 @@
         <p>{{ block.blurb }}</p>
         <a class="see-all" href="{{ block.slug }}.html">See all {{ block.label }} →</a>
       </div>
-          <ul class="item-list">
+      <ul class="item-list">
         {% for item in block.entries %}
           <li>
             {% include "partials/item_card.html" %}
           </li>
         {% endfor %}
       </ul>
+      <p class="empty-filter-note" hidden>No items in this section match the current filter.</p>
     </section>
   {% else %}
     <p class="empty-state">No items yet. Run the fetch pipeline to populate the site.</p>

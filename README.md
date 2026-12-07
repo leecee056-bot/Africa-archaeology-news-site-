@@ -20,36 +20,10 @@ Bold, discovery-led, earthy high-contrast UI:
 
 - Palette: Earth `#1E1A17`, Bone `#E1E0DA`, Ochre `#C58A2B`, Terracotta `#9F4D2E`, Olive `#6B7452`, Rust `#8C3B2A`
 - Display: Bebas Neue · Body: Manrope · Labels: IBM Plex Mono
-- Dark header, featured discovery hero, curated On this day / Site of the week, Latest Discoveries grid, Discovery Brief footer band
+- Dark header, featured discovery hero (real thumbnail when a feed provides one), curated On this day / Site of the week, Latest Discoveries grid, Discovery Brief footer band
+- Light / dark via `prefers-color-scheme`; client-side keyword search + section filter (vanilla JS); site remains fully usable with JavaScript disabled
 
-## Phase 8 — Automation (current)
-
-This repository currently implements **Phase 8** from `BRIEF.md` section 13:
-
-- `.github/workflows/update.yml` with schedule + `workflow_dispatch`
-- Hourly `news`; every 3 hours `field,media`; daily `research,archive` (curated rotation runs on every render)
-- Concurrency group so two runs never commit or deploy at once
-- Commits `data/items.json` back only when it changed (github-actions[bot])
-- Builds `output/` and deploys it to GitHub Pages (`upload-pages-artifact` + `deploy-pages`)
-
-### Enable GitHub Pages (required once)
-
-Lee has not turned Pages on yet. Until this is done, the deploy job will fail even though the fetch/render/commit steps can succeed.
-
-1. Open the repository on GitHub: `leecee056-bot/Africa-archaeology-news-site-`
-2. Go to **Settings** → **Pages** (left sidebar under “Code and automation”)
-3. Under **Build and deployment** → **Source**, choose **GitHub Actions** (not “Deploy from a branch”)
-4. Save if prompted. GitHub may create a `github-pages` environment automatically on the first successful deploy
-5. Optional: open **Settings** → **Environments** → **github-pages** and confirm there is no unexpected required reviewer blocking deploys
-6. Trigger a manual run: **Actions** → **Update and deploy** → **Run workflow** (use the default sections, or leave blank for all)
-7. When the workflow is green, open the site URL from the workflow’s deploy job / environment (typically `https://leecee056-bot.github.io/Africa-archaeology-news-site-/`)
-
-Optional secrets / variables (Settings → Secrets and variables → Actions):
-
-- Secret `GUARDIAN_API_KEY` — enables The Guardian source; omitted cleanly when unset
-- Variable or secret `CONTACT_EMAIL` — polite contact for OpenAlex/Crossref mailto
-
-### Local setup
+## Local setup
 
 ```bash
 python3 -m venv .venv
@@ -57,9 +31,9 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Optional env:
+Optional environment variables:
 
-- `CONTACT_EMAIL` — polite contact for OpenAlex/Crossref mailto (default placeholder)
+- `CONTACT_EMAIL` — polite contact for OpenAlex/Crossref mailto **and** the footer removal-request address (placeholder default if unset)
 - `GUARDIAN_API_KEY` — enables The Guardian source; skipped cleanly when unset
 
 ### Fetch, persist and render
@@ -84,10 +58,82 @@ python -m src.main --sections field,media --no-render         # fetch + persist,
 pytest
 ```
 
-## Later phases
+## How to add a source
 
-Phase 9 (polish: search box a11y, dark mode pass, README source/scholar how-to) follows `BRIEF.md` section 13.
+Edit only `config/sources.yaml`. Each entry needs:
+
+| Field | Notes |
+| --- | --- |
+| `name` | Human-readable label shown on cards and in the footer |
+| `type` | `rss`, `gdelt`, `openalex`, `crossref`, `zenodo`, `internet_archive`, `guardian`, … |
+| `section` | `news`, `research`, `field`, `media`, or `archive` |
+| `filter` | `none`, `archaeology_only`, or `africa_and_archaeology` |
+| `kind` | `article`, `paper`, `post`, `video`, `podcast`, or `book` |
+| `url` or `query` | Feed URL for RSS; search query for APIs |
+
+Example RSS news source:
+
+```yaml
+  - name: Example Heritage Desk
+    url: https://example.org/heritage/rss
+    type: rss
+    section: news
+    filter: africa_and_archaeology
+    kind: article
+```
+
+Tune keyword lists in `config/keywords.yaml` if a new source over- or under-matches. Do not edit Python for ordinary RSS additions.
+
+## How to add a scholar
+
+Edit only `config/scholars.yaml`. Supported platforms:
+
+- Bluesky: set `bluesky: handle.bsky.social`
+- Mastodon: set `mastodon:` to a public profile URL or `user@instance`
+- Blog / Substack: set `blog_rss:` to an RSS/Atom URL
+
+Per-person `filter` uses the same modes as sources (`none`, `archaeology_only`, `africa_and_archaeology`). List only people who post publicly about their work.
+
+```yaml
+  - name: Example Scholar
+    bluesky: example.bsky.social
+    filter: archaeology_only
+```
+
+## Enable GitHub Pages (required once)
+
+Until Pages is set to **GitHub Actions**, the deploy job will fail even though fetch/render/commit can succeed.
+
+1. Open the repository on GitHub: `leecee056-bot/Africa-archaeology-news-site-`
+2. Go to **Settings** → **Pages**
+3. Under **Build and deployment** → **Source**, choose **GitHub Actions**
+4. Optional: confirm **Settings** → **Environments** → **github-pages** has no unexpected required reviewer
+5. Trigger **Actions** → **Update and deploy** → **Run workflow**
+6. When green, open the site URL from the deploy job / environment (typically `https://leecee056-bot.github.io/Africa-archaeology-news-site-/`)
+
+### Optional secrets and variables
+
+Settings → Secrets and variables → Actions:
+
+- Secret `GUARDIAN_API_KEY` — enables The Guardian source
+- Variable or secret `CONTACT_EMAIL` — polite API mailto + footer contact / removal-request address
+
+The scheduled workflow architecture (hourly news; every 3 hours field+media; daily research+archive; concurrency group; commit-back of `data/items.json`) is unchanged.
+
+## Removal requests
+
+Scholars and outlets can ask to be removed. Use the footer contact address (set `CONTACT_EMAIL` to a monitored inbox; until then it is a placeholder). Removal means deleting or commenting out the matching row in `config/sources.yaml` or `config/scholars.yaml` and redeploying.
+
+## Footer
+
+Every generated page includes:
+
+- Last-updated timestamp (UTC)
+- Short about note
+- Configured sources / scholars list
+- Contact email placeholder for removal requests
+- RSS link (`feed.xml`)
 
 ## License / attribution
 
-Aggregator only: headlines, sources, dates and source-supplied snippets with outbound links. Curated On this day / Site of the week notes are short hand-written pointers with links. See `BRIEF.md` for legal and ethical notes.
+Aggregator only: headlines, sources, dates and source-supplied snippets with outbound links. Thumbnails are hotlinked when a feed supplies them (never downloaded or rehosted). Curated On this day / Site of the week notes are short hand-written pointers with links. See `BRIEF.md` for legal and ethical notes.
