@@ -23,7 +23,7 @@ from src.fetchers.openalex import fetch_openalex
 from src.fetchers.rss import fetch_rss
 from src.fetchers.scholars import fetch_scholar_entry
 from src.fetchers.zenodo import fetch_zenodo
-from src.filters import matches_keywords
+from src.filters import build_source_filter_modes, matches_keywords
 from src.models import Item
 from src.render import DEFAULT_OUTPUT_DIR, collect_source_names, render_site
 from src.store import update_store
@@ -373,8 +373,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--skip-fetch",
         action="store_true",
-        help="Skip network fetch; merge nothing new, apply retention, "
-        "and render from the store",
+        help="Skip network fetch; merge nothing new, re-filter stored items, "
+        "apply retention, and render from the store",
     )
     parser.add_argument(
         "--no-render",
@@ -401,13 +401,30 @@ def main(argv: list[str] | None = None) -> int:
     else:
         before = 0
 
-    # Every successful run merges fetched items (possibly empty on --skip-fetch)
-    # into the store, applies retention, then renders from the merged set.
-    stored = update_store(args.items_path, deduped)
+    # Every successful run merges fetched items (possibly empty on --skip-fetch),
+    # re-applies current keyword filters to the whole store (purging stale junk),
+    # applies retention, then renders from the kept set.
+    keywords = configs.get("keywords") or {}
+    africa = list(keywords.get("africa") or [])
+    archaeology = list(keywords.get("archaeology") or [])
+    exclusions = list(keywords.get("exclusions") or [])
+    source_modes = build_source_filter_modes(
+        configs.get("sources") or {},
+        configs.get("scholars") or {},
+    )
+    stored = update_store(
+        args.items_path,
+        deduped,
+        africa_terms=africa,
+        archaeology_terms=archaeology,
+        exclusions=exclusions,
+        source_modes=source_modes,
+    )
     store_note = (
-        f"merged {len(deduped)} fetched into {args.items_path}"
+        f"merged {len(deduped)} fetched into {args.items_path} "
+        f"(re-filtered stored items)"
         if not args.skip_fetch
-        else f"retention-only update of {args.items_path}"
+        else f"re-filter + retention update of {args.items_path}"
     )
 
     curated = select_curated_features(configs.get("curated") or {})

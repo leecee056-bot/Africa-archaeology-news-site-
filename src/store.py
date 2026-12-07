@@ -10,6 +10,7 @@ from pathlib import Path
 from dateutil import parser as date_parser
 
 from src.dedupe import canonicalize_url
+from src.filters import filter_stored_items
 from src.models import Item
 
 logger = logging.getLogger(__name__)
@@ -220,17 +221,41 @@ def update_store(
     new_items: list[Item],
     *,
     now: datetime | None = None,
+    africa_terms: list[str] | None = None,
+    archaeology_terms: list[str] | None = None,
+    exclusions: list[str] | None = None,
+    source_modes: dict[str, str] | None = None,
 ) -> list[Item]:
-    """Load store, merge new items, apply retention, save, and return kept items."""
+    """Load store, merge new items, re-filter, apply retention, save, return kept.
+
+    When keyword lists are provided, every merged item (including previously
+    stored rows) is re-checked against the current source filter mode so old
+    BBC / Near East junk is purged on the next deploy, not only on new fetches.
+    """
     stored = load_items(path)
     merged = merge_items(stored, new_items)
+    filter_removed = 0
+    if africa_terms is not None and archaeology_terms is not None and exclusions is not None:
+        merged, filter_removed = filter_stored_items(
+            merged,
+            africa_terms,
+            archaeology_terms,
+            exclusions,
+            source_modes,
+        )
+        if filter_removed:
+            logger.info(
+                "Store keyword re-filter dropped %s item(s) that no longer match",
+                filter_removed,
+            )
     kept = apply_retention(merged, now=now)
     save_items(path, kept)
     logger.info(
-        "Store update: stored=%s new=%s merged=%s kept=%s → %s",
+        "Store update: stored=%s new=%s merged=%s filter_removed=%s kept=%s → %s",
         len(stored),
         len(new_items),
-        len(merged),
+        len(merged) + filter_removed,
+        filter_removed,
         len(kept),
         path,
     )

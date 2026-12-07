@@ -7,7 +7,12 @@ from datetime import datetime, timezone
 import pytest
 
 from src.config import load_config
-from src.filters import _contains_term, matches_keywords
+from src.filters import (
+    _contains_term,
+    build_source_filter_modes,
+    filter_stored_items,
+    matches_keywords,
+)
 from src.models import Item
 
 
@@ -232,3 +237,32 @@ def test_mali_somalia_safeguard_with_live_africa_list():
     assert matches_keywords(
         somalia, africa, archaeology, exclusions, "africa_and_archaeology"
     )
+
+
+def test_build_source_filter_modes_from_configs():
+    modes = build_source_filter_modes(
+        {"sources": [{"name": "BBC Science", "filter": "africa_and_archaeology"}]},
+        {"scholars": [{"name": "Example Scholar", "filter": "archaeology_only"}]},
+    )
+    assert modes["BBC Science"] == "africa_and_archaeology"
+    assert modes["Example Scholar"] == "archaeology_only"
+
+
+def test_filter_stored_items_drops_unrelated_and_keeps_relevant():
+    africa, archaeology, exclusions = _live_lists()
+    keep = _item("Nubian tomb excavation near Kerma")
+    keep.source = "Google News Sudan archaeology"
+    drop = _item("Stonehenge to hold weddings inside stone circle from 2027")
+    drop.source = "Google News BBC archaeology Africa"
+    kept, removed = filter_stored_items(
+        [keep, drop],
+        africa,
+        archaeology,
+        exclusions,
+        {
+            "Google News Sudan archaeology": "africa_and_archaeology",
+            "Google News BBC archaeology Africa": "africa_and_archaeology",
+        },
+    )
+    assert removed == 1
+    assert [item.id for item in kept] == [keep.id]
