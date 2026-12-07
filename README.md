@@ -22,15 +22,13 @@ Bold, discovery-led, earthy high-contrast UI:
 - Display: Bebas Neue · Body: Manrope · Labels: IBM Plex Mono
 - Dark header, featured discovery hero, Latest Discoveries grid, Discovery Brief footer band
 
-## Phase 3 — Rendering (current)
+## Phase 4 — Persistence (current)
 
-This repository currently implements **Phase 3** from `BRIEF.md` section 13:
+This repository currently implements **Phase 4** from `BRIEF.md` section 13:
 
-- Jinja2 templates (`templates/base.html`, `index.html`, `section.html`) and item cards
-- Concept B CSS in `static/style.css` (mobile-first, works without JS, `prefers-color-scheme` foundations)
-- `src/render.py` writes `output/index.html`, section pages, and copies `static/`
-- `python -m src.main --sections news` fetches RSS (Phase 2 pipeline) and renders HTML
-- If `data/items.json` is empty, freshly fetched items are used for the render (merge/retention is Phase 4)
+- `src/store.py` loads and saves `data/items.json`, merges by id / canonical URL, and applies retention (news/field 90d, media 180d, research 365d, archive indefinite)
+- Every successful `python -m src.main` run merges fetched items into the store, then renders from the merged set
+- Jinja2 + Concept B CSS from Phase 3; RSS pipeline from Phase 2
 
 ### Local setup
 
@@ -40,7 +38,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### Fetch and render
+### Fetch, persist and render
 
 ```bash
 python -m src.main --sections news
@@ -50,8 +48,8 @@ Open `output/index.html` in a browser. Useful flags:
 
 ```bash
 python -m src.main --sections news --output-dir output
-python -m src.main --skip-fetch --items-path data/items.json   # render store only
-python -m src.main --sections news --no-render                # console summary only
+python -m src.main --skip-fetch --items-path data/items.json   # retention + render store only
+python -m src.main --sections news --no-render                # fetch + persist, no HTML
 ```
 
 ### Tests
@@ -62,7 +60,7 @@ pytest
 
 ## Later phases
 
-Phases 4–9 follow `BRIEF.md` section 13 (persistence/retention, API fetchers, scholars/media, curated features + site feed, GitHub Actions + Pages deploy, polish).
+Phases 5–9 follow `BRIEF.md` section 13 (API fetchers, scholars/media, curated features + site feed, GitHub Actions + Pages deploy, polish).
 
 ## License / attribution
 
