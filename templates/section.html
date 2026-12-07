@@ -1,5 +1,23 @@
-{# Section page — filled in during Phase 3. #}
 {% extends "base.html" %}
+
 {% block content %}
-<p>Archaeology News Africa — placeholder section.</p>
+<section class="section-page" aria-labelledby="section-page-heading">
+  <header class="section-page-head">
+    <p class="eyebrow">Section</p>
+    <h1 id="section-page-heading">{{ section.label }}</h1>
+    <p>{{ section.blurb }}</p>
+    <p class="section-count">{{ items | length }} item{% if items | length != 1 %}s{% endif %}</p>
+    <p><a class="back-home" href="index.html">← Back to home</a></p>
+  </header>
+
+  <ul class="item-list section-full-list">
+    {% for item in items %}
+      <li>
+        {% include "partials/item_card.html" %}
+      </li>
+    {% else %}
+      <li class="empty-state">No items in this section yet.</li>
+    {% endfor %}
+  </ul>
+</section>
 {% endblock %}

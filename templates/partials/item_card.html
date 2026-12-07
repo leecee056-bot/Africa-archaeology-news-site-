@@ -1,0 +1,32 @@
+<article class="item-card">
+  {% if item.thumbnail %}
+    <a class="item-thumb" href="{{ item.url }}" rel="noopener noreferrer" target="_blank" tabindex="-1" aria-hidden="true">
+      <img
+        src="{{ item.thumbnail }}"
+        alt=""
+        loading="lazy"
+        decoding="async"
+        referrerpolicy="no-referrer"
+      >
+    </a>
+  {% endif %}
+  <div class="item-body">
+    <p class="item-meta">
+      <span class="kind-label">{{ item.kind | kind_label }}</span>
+      <span class="meta-sep" aria-hidden="true">·</span>
+      <span class="source-name">{{ item.source }}</span>
+      <span class="meta-sep" aria-hidden="true">·</span>
+      <time datetime="{{ item.published.isoformat() }}">{{ item.published | format_date }}</time>
+    </p>
+    <h3 class="item-title">
+      <a href="{{ item.url }}" rel="noopener noreferrer" target="_blank">{{ item.title }}</a>
+    </h3>
+    {% if item.snippet %}
+      <p class="item-snippet">{{ item.snippet }}</p>
+    {% endif %}
+    <p class="item-attribution">
+      Source: <a href="{{ item.url }}" rel="noopener noreferrer" target="_blank">{{ item.source }}</a>
+      (outbound link)
+    </p>
+  </div>
+</article>

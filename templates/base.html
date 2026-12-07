@@ -1,11 +1,70 @@
-{# Base layout — filled in during Phase 3 (Concept B / Archaeology News Africa). #}
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>{% block title %}Archaeology News Africa{% endblock %}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{{ site_tagline }}">
+  <title>{% block title %}{{ page_title | default(site_name) }}{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ static_prefix | default('static') }}/style.css">
 </head>
 <body>
-  {% block content %}{% endblock %}
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="{{ home_href | default('index.html') }}">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-text">
+          <span class="brand-name">Archaeology News Africa</span>
+          <span class="brand-tag">Africa's archaeology news</span>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        {% for section in nav_sections %}
+          {% if section.has_items %}
+            <a href="{{ section.slug }}.html">{{ section.nav }}</a>
+          {% endif %}
+        {% endfor %}
+      </nav>
+    </div>
+    <div class="header-strata" aria-hidden="true"></div>
+  </header>
+
+  <main id="main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <section class="discovery-brief" aria-labelledby="discovery-brief-heading">
+        <p class="eyebrow">The Discovery Brief</p>
+        <h2 id="discovery-brief-heading">Stay close to the dig</h2>
+        <p>
+          Archaeology News Africa updates automatically from public feeds and open APIs.
+          Newsletter signup arrives in a later release — for now, bookmark this page.
+        </p>
+        <p class="brief-note">Fully automatic publish · No AI summaries · Link-out aggregator</p>
+      </section>
+
+      <div class="footer-meta">
+        <p class="last-updated">
+          Last updated
+          <time datetime="{{ generated_at.isoformat() }}">{{ generated_at | format_date }} {{ generated_at.strftime('%H:%M') }} UTC</time>
+        </p>
+        <p class="about-note">
+          About: a free static hub for African archaeology news, research, field notes and media.
+          We show headlines, sources, dates and short source-supplied snippets only — never full articles.
+        </p>
+        <p class="contact-note">
+          Contact / removal requests:
+          <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>
+          (placeholder)
+        </p>
+      </div>
+    </div>
+  </footer>
 </body>
 </html>
