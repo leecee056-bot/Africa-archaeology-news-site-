@@ -1,14 +1,16 @@
 {% set card_thumb = item.thumbnail | usable_thumbnail %}
 {% set snip_limit = snippet_limit_section if card_context == 'section' else snippet_limit_grid %}
 {% set shown_snippet = item.snippet | card_snippet(item.title, snip_limit) %}
+{% set more_snippet = item.snippet | expand_snippet(item.title, snippet_limit_expand | default(900)) %}
 {% set place = item.title | place_tag(item.snippet) %}
+{% set place_link = place | place_href if place else None %}
 {% set snip_lang = item.snippet | snippet_lang %}
 {% set is_av = (item.kind or '') in ['video', 'podcast'] %}
 <article
   class="item-card kind-{{ item.kind | kind_class }}{% if not card_thumb %} no-thumb{% endif %}{% if is_av %} has-play{% endif %}"
   data-section="{{ item.section }}"
   data-kind="{{ item.kind }}"
-  data-search="{{ item.title }} {{ item.source }} {{ item.kind }} {{ item.snippet }}"
+  data-search="{{ item.title }} {{ item.source }} {{ item.kind }} {{ item.snippet }} {{ place or '' }}"
 >
   {% if card_thumb %}
     <a class="item-thumb" href="{{ item.url }}" rel="noopener noreferrer" target="_blank" tabindex="-1" aria-hidden="true">
@@ -35,7 +37,9 @@
   <div class="item-body">
     <p class="item-meta">
       <span class="kind-label kind-{{ item.kind | kind_class }}">{{ item.kind | kind_label }}</span>
-      {% if place %}
+      {% if place and place_link %}
+        <a class="place-tag" href="{{ place_link }}">{{ place }}</a>
+      {% elif place %}
         <span class="place-tag">{{ place }}</span>
       {% endif %}
       <span class="meta-sep" aria-hidden="true">·</span>
@@ -49,8 +53,37 @@
     {% if shown_snippet %}
       <p class="item-snippet"{% if snip_lang %} lang="{{ snip_lang }}"{% endif %}>{{ shown_snippet }}</p>
     {% endif %}
+    {% if more_snippet or card_thumb %}
+      <details class="item-expand" data-item-expand>
+        <summary class="item-expand-summary">
+          <span class="item-expand-chevron" aria-hidden="true"></span>
+          <span class="item-expand-label">Read more on-site</span>
+        </summary>
+        <div class="item-expand-panel">
+          {% if card_thumb %}
+            <figure class="item-expand-figure">
+              <img
+                src="{{ card_thumb }}"
+                alt=""
+                loading="lazy"
+                decoding="async"
+                referrerpolicy="no-referrer"
+              >
+            </figure>
+          {% endif %}
+          {% if more_snippet %}
+            <p class="item-expand-snippet"{% if snip_lang %} lang="{{ snip_lang }}"{% endif %}>{{ more_snippet }}</p>
+          {% elif shown_snippet %}
+            <p class="item-expand-snippet item-expand-note">Fuller excerpt not supplied by this feed — open the original for the complete piece.</p>
+          {% endif %}
+          <p class="item-expand-actions">
+            <a class="btn btn-secondary" href="{{ item.url }}" rel="noopener noreferrer" target="_blank">Read the original ↗</a>
+          </p>
+        </div>
+      </details>
+    {% endif %}
     <p class="item-attribution">
-      <a class="source-open" href="{{ item.url }}" rel="noopener noreferrer" target="_blank">Open on {{ item.source | display_source }} ↗</a>
+      <a class="source-open" href="{{ item.url }}" rel="noopener noreferrer" target="_blank">Read the original on {{ item.source | display_source }} ↗</a>
     </p>
     {% if show_why %}
       {% set reasons = item | match_reasons %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section-page region-page" aria-labelledby="region-heading" data-place-page="1">
+  <header class="section-page-head">
+    <p class="eyebrow">Region</p>
+    <h1 id="region-heading">{{ region.label }}</h1>
+    <p class="section-deck">{{ region.deck }}</p>
+    <p class="section-count">{{ items | length }} stor{{ 'y' if items | length == 1 else 'ies' }} matched to this band</p>
+    <p class="back-nav">
+      <a class="back-home" href="regions.html">← All regions</a>
+      <span class="meta-sep" aria-hidden="true">·</span>
+      <a class="back-home" href="index.html">Home</a>
+    </p>
+  </header>
+
+  {% if countries %}
+    <nav class="region-country-nav" aria-label="Countries in {{ region.label }}">
+      <ul class="region-chips">
+        {% for country in countries %}
+          <li>
+            <a href="{{ country.href }}">{{ country.name }}{% if country.count %} <span class="chip-count">{{ country.count }}</span>{% endif %}</a>
+          </li>
+        {% endfor %}
+      </ul>
+    </nav>
+  {% endif %}
+
+  <ul class="item-list section-full-list list-mode">
+    {% for item in items %}
+      <li>{% include "partials/item_card.html" %}</li>
+    {% else %}
+      <li class="quiet-day">
+        Quiet dig day for {{ region.label }} —
+        <a href="regions.html">browse other regions</a>
+        or the <a href="archive.html">Archive</a>.
+      </li>
+    {% endfor %}
+  </ul>
+  <p class="empty-filter-note" hidden>No items match this search. <a href="{{ region.slug }}.html">Clear filters</a> or <a href="index.html">return home</a>.</p>
+</section>
+{% endblock %}

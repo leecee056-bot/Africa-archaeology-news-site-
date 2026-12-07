@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section-page faq-page" aria-labelledby="faq-heading">
+  <header class="section-page-head">
+    <p class="eyebrow">Help</p>
+    <h1 id="faq-heading">Frequently asked questions</h1>
+    <p class="section-deck">Straight answers about coverage, linking, and how to leave a page or request removal.</p>
+    <p class="back-nav">
+      <a class="back-home" href="index.html">← Back to home</a>
+      <span class="meta-sep" aria-hidden="true">·</span>
+      <a class="back-home" href="{{ about_href }}">About</a>
+      <span class="meta-sep" aria-hidden="true">·</span>
+      <a class="back-home" href="{{ contact_href }}">Contact</a>
+    </p>
+  </header>
+
+  <div class="prose-page faq-list">
+    <details class="faq-item" open>
+      <summary>Is this an AI news site?</summary>
+      <p>No. Matching and ranking are keyword rules and sorting only. Snippets come from the source feed or API — we do not generate article text.</p>
+    </details>
+    <details class="faq-item">
+      <summary>Why do items open on other websites?</summary>
+      <p>We are a link-out hub. Cards show a short on-site excerpt when the feed provides one; “Read the original” always takes you to the publisher.</p>
+    </details>
+    <details class="faq-item">
+      <summary>How do Regions work?</summary>
+      <p>
+        Place tags and region links open real story lists for that country or macro-region
+        (North, East, West, Central, Southern). Use <a href="regions.html">Regions</a>,
+        the header brand, or any Back to home link to leave — you are never stuck on a dead filter.
+      </p>
+    </details>
+    <details class="faq-item">
+      <summary>Where did older stories go?</summary>
+      <p>
+        Sections expire on a schedule (see <a href="{{ about_href }}">About</a>), but Archive keeps
+        expedition material indefinitely and lists older retained hub stories for browsing.
+      </p>
+    </details>
+    <details class="faq-item">
+      <summary>Can I follow updates without checking the site?</summary>
+      <p>{% if feed_href %}Subscribe to the <a href="{{ feed_href }}">RSS feed</a>.{% else %}An RSS feed ships with each build.{% endif %} Newsletter signup is planned later.</p>
+    </details>
+    <details class="faq-item">
+      <summary>How do I request removal?</summary>
+      <p>Open <a href="{{ contact_href }}">Contact</a> and send a mailto with the item URL. We aim to drop matching rows on the next store refresh.</p>
+    </details>
+  </div>
+</section>
+{% endblock %}

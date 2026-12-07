@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section-page about-page" aria-labelledby="about-heading">
+  <header class="section-page-head">
+    <p class="eyebrow">About</p>
+    <h1 id="about-heading">How Archaeology News Africa works</h1>
+    <p class="section-deck">A free, automatic hub for African archaeology — headlines, sources, and short source-supplied snippets, always linking out.</p>
+    <p class="back-nav">
+      <a class="back-home" href="index.html">← Back to home</a>
+      <span class="meta-sep" aria-hidden="true">·</span>
+      <a class="back-home" href="{{ faq_href }}">FAQ</a>
+      <span class="meta-sep" aria-hidden="true">·</span>
+      <a class="back-home" href="{{ contact_href }}">Contact</a>
+    </p>
+  </header>
+
+  <div class="prose-page">
+    <h2>What this site is</h2>
+    <p>
+      Archaeology News Africa gathers publicly available news, research alerts, scholar posts,
+      lectures, and archive material about archaeology and deep-time finds across the African continent.
+      It is an aggregator, not a publisher: we never rewrite stories with AI and we never host full articles.
+    </p>
+
+    <h2>How updates happen</h2>
+    <p>
+      A scheduled pipeline fetches configured RSS feeds and open APIs, normalizes each entry,
+      filters for Africa-focused archaeology and paleontology signals, deduplicates by URL,
+      merges into a retained store, and rebuilds these static pages for GitHub Pages.
+      Publication is automatic — there is no human approval queue for v1.
+    </p>
+
+    <h2>Sources</h2>
+    <p>
+      Outlets range from archaeology desks and regional newsrooms to OpenAlex/Crossref papers,
+      scholar feeds, lecture channels, and Internet Archive expedition reports.
+      See the <a href="{{ sources_href }}">source directory</a> for names currently feeding the hub.
+    </p>
+
+    <h2>What we keep</h2>
+    <ul>
+      <li>News &amp; field notes: {{ retention_days.news }} days</li>
+      <li>Media: {{ retention_days.media }} days</li>
+      <li>Research: {{ retention_days.research }} days</li>
+      <li>Archive books &amp; reports: {{ retention_days.archive }}</li>
+    </ul>
+    <p>
+      Older retained items stay browsable via <a href="archive.html">Archive</a>
+      (expedition vault plus a chronological past-stories list).
+    </p>
+
+    <h2>Removal &amp; corrections</h2>
+    <p>
+      If you are a source author or rights holder and want an item removed or corrected,
+      use the <a href="{{ contact_href }}">contact page</a>. We link out only; we do not rehost PDFs or full text.
+    </p>
+  </div>
+</section>
+{% endblock %}

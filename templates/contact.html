@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section-page contact-page" aria-labelledby="contact-heading">
+  <header class="section-page-head">
+    <p class="eyebrow">Contact</p>
+    <h1 id="contact-heading">Contact &amp; removal</h1>
+    <p class="section-deck">Reach us for source questions, corrections, or takedown requests.</p>
+    <p class="back-nav">
+      <a class="back-home" href="index.html">← Back to home</a>
+      <span class="meta-sep" aria-hidden="true">·</span>
+      <a class="back-home" href="{{ about_href }}">About</a>
+      <span class="meta-sep" aria-hidden="true">·</span>
+      <a class="back-home" href="{{ faq_href }}">FAQ</a>
+    </p>
+  </header>
+
+  <div class="prose-page">
+    {% if contact_is_placeholder %}
+      <p>
+        A public contact address is not published yet. Set the <code>CONTACT_EMAIL</code>
+        environment variable in the site build to show a mailto here.
+        Until then, open a GitHub issue on the project repository for removal requests.
+      </p>
+    {% else %}
+      <p>
+        Email
+        <a class="contact-mailto" href="mailto:{{ contact_email }}?subject=Archaeology%20News%20Africa%20—%20contact">{{ contact_email }}</a>
+        for general questions.
+      </p>
+      <p>
+        For removal requests, use
+        <a class="contact-mailto" href="mailto:{{ contact_email }}?subject=Removal%20request%20—%20Archaeology%20News%20Africa">this prefilled mailto</a>
+        and include the item URL plus your relationship to the work.
+      </p>
+    {% endif %}
+    <p>
+      We only store headlines, source names, dates, short source-supplied snippets, and outbound links.
+      We do not rehost full articles, PDFs, or original media files.
+    </p>
+  </div>
+</section>
+{% endblock %}

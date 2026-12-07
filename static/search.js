@@ -225,50 +225,70 @@
     window.addEventListener("scroll", onScroll, { passive: true });
   }
 
+  /* —— Sticky back-to-top —— */
+  (function initBackToTop() {
+    var btn = $("[data-back-to-top]");
+    if (!btn) return;
+    var sync = function () {
+      var show = window.scrollY > 480;
+      btn.hidden = false;
+      btn.classList.toggle("is-visible", show);
+    };
+    sync();
+    window.addEventListener("scroll", sync, { passive: true });
+  })();
+
   /* —— Search / filter —— */
   var form = $("[data-site-search]");
-  if (!form) {
-    return;
-  }
-
-  var input = form.querySelector('input[type="search"]');
-  var select = form.querySelector("[data-section-filter]");
+  var input = form ? form.querySelector('input[type="search"]') : null;
+  var select = form ? form.querySelector("[data-section-filter]") : null;
   var status = $("[data-search-status]");
   var clearBtn = $("[data-search-clear]");
   var suggestions = $("[data-search-suggestions]");
   var cards = $all(".item-card[data-section]");
   var debounceTimer = null;
+  var placePage = $("[data-place-page]");
 
-  if (!input || !cards.length) {
-    return;
-  }
-
-  // Open search panel if URL has ?q= or restore session query.
+  // Only restore filters from the URL — never from sessionStorage on place/region
+  // pages, so a prior homepage search cannot hide every card and trap the reader.
   try {
     var params = new URLSearchParams(window.location.search);
-    var qParam = params.get("q");
-    var sectionParam = params.get("section");
-    if (!qParam) {
+    var qParam = params.get("q") || "";
+    var sectionParam = params.get("section") || "";
+    if (!placePage && !qParam && !sectionParam) {
       try {
         qParam = sessionStorage.getItem("ana-search-q") || "";
-      } catch (err) {}
-    }
-    if (!sectionParam) {
-      try {
         sectionParam = sessionStorage.getItem("ana-search-section") || "";
       } catch (err) {}
     }
-    if (qParam) input.value = qParam;
-    if (sectionParam && select) select.value = sectionParam;
+    if (placePage) {
+      try {
+        sessionStorage.removeItem("ana-search-q");
+        sessionStorage.removeItem("ana-search-section");
+      } catch (err) {}
+    }
+    if (input && qParam) input.value = qParam;
+    if (select && sectionParam) select.value = sectionParam;
     if ((qParam || sectionParam) && searchToggle && searchPanel) {
       setExpanded(searchToggle, searchPanel, true);
     }
   } catch (e) {}
 
   // Section pages: default section filter to current section.
+  // Archive also embeds cross-section "past stories" — leave All sections so
+  // those older hub items are not hidden by an archive-only default.
   var sectionPage = $(".section-page[data-section-scope]");
-  if (sectionPage && select && !select.value) {
-    select.value = sectionPage.getAttribute("data-section-scope") || "";
+  if (sectionPage && select && !select.value && !placePage) {
+    var scope = sectionPage.getAttribute("data-section-scope") || "";
+    if (!(scope === "archive" && $(".past-stories"))) {
+      select.value = scope;
+    }
+  }
+
+  if (!form || !input || !cards.length) {
+    // Still wire YouTube lightbox + hero below via fall-through helpers.
+    initMediaAndHero();
+    return;
   }
 
   function normalize(value) {
@@ -564,109 +584,6 @@
     }
   } catch (e) {}
 
-  /* —— YouTube lightbox (no autoplay) —— */
-  function youtubeId(url) {
-    var match = String(url || "").match(/(?:youtu\.be\/|v=|embed\/)([A-Za-z0-9_-]{6,})/);
-    return match ? match[1] : null;
-  }
-  var lightbox = document.createElement("div");
-  lightbox.className = "media-lightbox";
-  lightbox.setAttribute("hidden", "");
-  lightbox.innerHTML =
-    '<div class="media-lightbox-panel" role="dialog" aria-modal="true" aria-label="Video">' +
-    '<button type="button" class="icon-btn" data-lightbox-close aria-label="Close">×</button>' +
-    '<div class="media-lightbox-frame" data-lightbox-frame></div>' +
-    '<p><a data-lightbox-fallback href="#" rel="noopener noreferrer" target="_blank">Open on YouTube ↗</a></p>' +
-    "</div>";
-  document.body.appendChild(lightbox);
-  var lightboxFrame = lightbox.querySelector("[data-lightbox-frame]");
-  var lightboxFallback = lightbox.querySelector("[data-lightbox-fallback]");
-  function closeLightbox() {
-    lightbox.hidden = true;
-    if (lightboxFrame) lightboxFrame.innerHTML = "";
-  }
-  lightbox.addEventListener("click", function (event) {
-    if (event.target === lightbox || event.target.closest("[data-lightbox-close]")) {
-      closeLightbox();
-    }
-  });
-  document.addEventListener("click", function (event) {
-    var link = event.target.closest('a[href*="youtube.com"], a[href*="youtu.be"]');
-    if (!link) return;
-    var id = youtubeId(link.getAttribute("href"));
-    if (!id) return;
-    event.preventDefault();
-    if (lightboxFallback) lightboxFallback.setAttribute("href", link.getAttribute("href"));
-    if (lightboxFrame) {
-      lightboxFrame.innerHTML =
-        '<iframe title="YouTube video" src="https://www.youtube-nocookie.com/embed/' +
-        id +
-        '?rel=0" allowfullscreen loading="lazy"></iframe>';
-    }
-    lightbox.hidden = false;
-  });
-
-  /* —— Hero carousel: advance every few minutes (first slide works without JS) —— */
-  (function initHeroCarousel() {
-    var hero = $("[data-hero-carousel]");
-    if (!hero || !hero.classList.contains("hero-is-carousel")) return;
-    var inputs = $all(".hero-slide-input", hero);
-    var slides = $all("[data-hero-slide]", hero);
-    if (inputs.length < 2) return;
-    var intervalMs = parseInt(hero.getAttribute("data-hero-interval") || "180000", 10);
-    if (!intervalMs || intervalMs < 60000) intervalMs = 180000;
-    var reduceMotion =
-      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var timer = null;
-    var paused = false;
-
-    function syncAria() {
-      var active = 0;
-      inputs.forEach(function (input, index) {
-        if (input.checked) active = index;
-      });
-      slides.forEach(function (slide, index) {
-        slide.setAttribute("aria-hidden", index === active ? "false" : "true");
-      });
-    }
-
-    function advance() {
-      if (paused || document.hidden) return;
-      var current = 0;
-      inputs.forEach(function (input, index) {
-        if (input.checked) current = index;
-      });
-      var next = (current + 1) % inputs.length;
-      inputs[next].checked = true;
-      syncAria();
-    }
-
-    function restart() {
-      if (timer) window.clearInterval(timer);
-      if (reduceMotion) return;
-      timer = window.setInterval(advance, intervalMs);
-    }
-
-    inputs.forEach(function (input) {
-      input.addEventListener("change", function () {
-        syncAria();
-        restart();
-      });
-    });
-    var nav = $(".hero-carousel-nav", hero);
-    if (nav) {
-      nav.addEventListener("click", function () {
-        paused = false;
-        restart();
-      });
-    }
-    document.addEventListener("visibilitychange", function () {
-      if (!document.hidden) restart();
-    });
-    syncAria();
-    restart();
-  })();
-
   /* —— Mini fuzzy index for common typos —— */
   var ALIASES = { nuba: "nubia", nubia: "nubia", axum: "aksum", aksm: "aksum" };
   fetch("search-index.json")
@@ -688,4 +605,113 @@
     .catch(function () {});
 
   applyFilter(false);
+  initMediaAndHero();
+
+  function initMediaAndHero() {
+    /* —— YouTube lightbox (no autoplay) —— */
+    function youtubeId(url) {
+      var match = String(url || "").match(/(?:youtu\.be\/|v=|embed\/)([A-Za-z0-9_-]{6,})/);
+      return match ? match[1] : null;
+    }
+    if (!$(".media-lightbox")) {
+      var lightbox = document.createElement("div");
+      lightbox.className = "media-lightbox";
+      lightbox.setAttribute("hidden", "");
+      lightbox.innerHTML =
+        '<div class="media-lightbox-panel" role="dialog" aria-modal="true" aria-label="Video">' +
+        '<button type="button" class="icon-btn" data-lightbox-close aria-label="Close">×</button>' +
+        '<div class="media-lightbox-frame" data-lightbox-frame></div>' +
+        '<p><a data-lightbox-fallback href="#" rel="noopener noreferrer" target="_blank">Open on YouTube ↗</a></p>' +
+        "</div>";
+      document.body.appendChild(lightbox);
+      var lightboxFrame = lightbox.querySelector("[data-lightbox-frame]");
+      var lightboxFallback = lightbox.querySelector("[data-lightbox-fallback]");
+      function closeLightbox() {
+        lightbox.hidden = true;
+        if (lightboxFrame) lightboxFrame.innerHTML = "";
+      }
+      lightbox.addEventListener("click", function (event) {
+        if (event.target === lightbox || event.target.closest("[data-lightbox-close]")) {
+          closeLightbox();
+        }
+      });
+      document.addEventListener("click", function (event) {
+        var link = event.target.closest('a[href*="youtube.com"], a[href*="youtu.be"]');
+        if (!link) return;
+        if (link.closest("[data-item-expand]")) return;
+        var id = youtubeId(link.getAttribute("href"));
+        if (!id) return;
+        event.preventDefault();
+        if (lightboxFallback) lightboxFallback.setAttribute("href", link.getAttribute("href"));
+        if (lightboxFrame) {
+          lightboxFrame.innerHTML =
+            '<iframe title="YouTube video" src="https://www.youtube-nocookie.com/embed/' +
+            id +
+            '?rel=0" allowfullscreen loading="lazy"></iframe>';
+        }
+        lightbox.hidden = false;
+      });
+    }
+
+    /* —— Hero carousel: advance every few minutes (first slide works without JS) —— */
+    var hero = $("[data-hero-carousel]");
+    if (!hero || !hero.classList.contains("hero-is-carousel")) return;
+    if (hero.getAttribute("data-carousel-ready") === "1") return;
+    hero.setAttribute("data-carousel-ready", "1");
+    var inputs = $all(".hero-slide-input", hero);
+    var slides = $all("[data-hero-slide]", hero);
+    if (inputs.length < 2) return;
+    var intervalMs = parseInt(hero.getAttribute("data-hero-interval") || "180000", 10);
+    if (!intervalMs || intervalMs < 60000) intervalMs = 180000;
+    var reduceMotion =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var timer = null;
+    var paused = false;
+
+    function syncAria() {
+      var active = 0;
+      inputs.forEach(function (el, index) {
+        if (el.checked) active = index;
+      });
+      slides.forEach(function (slide, index) {
+        slide.setAttribute("aria-hidden", index === active ? "false" : "true");
+      });
+    }
+
+    function advance() {
+      if (paused || document.hidden) return;
+      var current = 0;
+      inputs.forEach(function (el, index) {
+        if (el.checked) current = index;
+      });
+      var next = (current + 1) % inputs.length;
+      inputs[next].checked = true;
+      syncAria();
+    }
+
+    function restart() {
+      if (timer) window.clearInterval(timer);
+      if (reduceMotion) return;
+      timer = window.setInterval(advance, intervalMs);
+    }
+
+    inputs.forEach(function (el) {
+      el.addEventListener("change", function () {
+        syncAria();
+        restart();
+      });
+    });
+    var nav = $(".hero-carousel-nav", hero);
+    if (nav) {
+      nav.addEventListener("click", function () {
+        paused = false;
+        restart();
+      });
+    }
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) restart();
+    });
+    syncAria();
+    restart();
+  }
 })();

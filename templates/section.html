@@ -77,6 +77,18 @@
   {% else %}
     <p class="quiet-day">Quiet dig day — browse <a href="archive.html">Archive</a> / <a href="media.html">Watch</a>.</p>
   {% endif %}
-  <p class="empty-filter-note" hidden>No items match this search.</p>
+
+  {% if section_key == 'archive' and past_stories %}
+    <section class="past-stories" aria-labelledby="past-stories-heading">
+      <h2 id="past-stories-heading" class="subsection-heading">Browse past stories</h2>
+      <p class="section-deck">Older retained hub items (any section) stay findable here as the store grows — Archive books above remain indefinite.</p>
+      <ul class="item-list section-full-list list-mode past-stories-list">
+        {% for item in past_stories %}
+          <li>{% include "partials/item_card.html" %}</li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+  <p class="empty-filter-note" hidden>No items match this search. <a href="index.html">Return home</a>.</p>
 </section>
 {% endblock %}

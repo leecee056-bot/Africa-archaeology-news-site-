@@ -60,19 +60,18 @@
     <div class="header-inner">
       <a class="brand" href="{{ home_href | default('index.html') }}">
         <span class="brand-mark" aria-hidden="true">
-          <svg class="brand-mark-svg" viewBox="0 0 64 64" width="44" height="44" focusable="false">
-            <rect class="brand-plate" x="2" y="2" width="60" height="60" rx="8"/>
-            <path
-              class="brand-africa brand-africa-draw"
-              pathLength="1"
-              d="M28.5 7.5 C31 6.8 34.2 6.6 37 7.8 C39.5 8.9 41.2 11 42.2 13.5 C43.5 16.8 44.2 20.2 46.5 22.5 C48.2 24.2 51 24.8 53.2 23.8 C53.8 25.5 53.5 27.4 52.2 28.6 C50.2 30.4 47.2 30.8 44.8 32 C43.2 32.8 42.2 34.4 41.8 36.2 C41 39.8 40.5 43.5 39.2 46.8 C38.2 49.5 36.2 51.8 33.5 53.2 C31.2 54.4 28.5 54.8 26 54 C24.2 53.4 23 51.8 22.5 50 C21.8 47.2 21.8 44.2 20.5 41.5 C19.2 38.5 16.5 36.2 13.5 34.5 C11.2 33.2 8.8 31.5 7.5 29 C6.5 27 6.8 24.5 8.2 22.8 C10 20.5 13 19.8 15.8 19.2 C18.2 18.7 20.2 17.2 21.2 14.8 C22.5 11.8 24 9.2 26.5 7.8 C27.2 7.5 27.8 7.5 28.5 7.5 Z"
-            />
-            <ellipse class="brand-madagascar" cx="47.8" cy="44" rx="2.1" ry="3.8" transform="rotate(12 47.8 44)"/>
-          </svg>
+          <img
+            class="brand-mark-img"
+            src="{{ static_prefix | default('static') }}/{{ brand_logo | default('logo-strata-mark.png') }}"
+            width="44"
+            height="44"
+            alt=""
+            decoding="async"
+          >
         </span>
         <span class="brand-text">
           <span class="brand-name">Archaeology News Africa</span>
-          <span class="brand-tag">Discoveries · Research · Field notes</span>
+          <span class="brand-tag">{{ site_slogan | default(site_tagline) }}</span>
         </span>
       </a>
       <div class="header-actions">
@@ -200,15 +199,16 @@
         {% endfor %}
         {% if region_nav %}
           <p class="drawer-label">Regions</p>
+          {% if regions_href %}<a href="{{ regions_href }}">All regions</a>{% endif %}
           {% for region in region_nav %}
             <a href="{{ region.slug }}">{{ region.label }}</a>
           {% endfor %}
         {% endif %}
-        {% if sources_href %}
-          <p class="drawer-label">More</p>
-          <a href="{{ sources_href }}">Sources</a>
-          {% if regions_href %}<a href="{{ regions_href }}">Regions</a>{% endif %}
-        {% endif %}
+        <p class="drawer-label">Site</p>
+        {% if about_href %}<a href="{{ about_href }}">About</a>{% endif %}
+        {% if faq_href %}<a href="{{ faq_href }}">FAQ</a>{% endif %}
+        {% if contact_href %}<a href="{{ contact_href }}">Contact</a>{% endif %}
+        {% if sources_href %}<a href="{{ sources_href }}">Sources</a>{% endif %}
       </nav>
     </div>
     <div class="header-strata" aria-hidden="true"></div>
@@ -222,7 +222,7 @@
     <div class="footer-inner">
       <section class="discovery-brief" aria-labelledby="discovery-brief-heading">
         <div class="footer-brand">
-          <img class="brand-logo brand-logo-footer" src="{{ static_prefix | default('static') }}/logo-africa.svg" width="40" height="40" alt="" decoding="async">
+          <img class="brand-logo brand-logo-footer" src="{{ static_prefix | default('static') }}/{{ brand_logo | default('logo-strata-mark.png') }}" width="40" height="40" alt="" decoding="async">
           <p class="footer-wordmark">Archaeology News Africa</p>
         </div>
         <p class="eyebrow">The Discovery Brief</p>
@@ -253,8 +253,12 @@
           </nav>
         {% endif %}
         <p class="about-note">
-          About: a free static hub for African archaeology news, research, field notes and media.
+          <a href="{{ about_href | default('about.html') }}">About</a>:
+          a free static hub for African archaeology news, research, field notes and media.
           We show headlines, sources, dates and short source-supplied snippets only — never full articles.
+          <a href="{{ faq_href | default('faq.html') }}">FAQ</a>
+          ·
+          <a href="{{ contact_href | default('contact.html') }}">Contact</a>
         </p>
         {% if source_names %}
           <section class="sources-list" aria-labelledby="sources-heading">
@@ -302,6 +306,10 @@
       <p class="filter-sheet-note">Use the header search control, or open it from the icon above.</p>
     </div>
   </div>
+  <a href="#main" class="back-to-top" data-back-to-top hidden>
+    <span aria-hidden="true">↑</span>
+    <span class="visually-hidden">Back to top</span>
+  </a>
   <script src="{{ static_prefix | default('static') }}/search.js" defer></script>
 </body>
 </html>

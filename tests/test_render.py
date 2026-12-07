@@ -7,17 +7,21 @@ from pathlib import Path
 
 from src.models import Item
 from src.render import (
+    SITE_TAGLINE,
     card_snippet,
     collect_source_names,
     coverage_callout,
     display_source,
     display_title,
+    expand_snippet,
     group_by_section,
     is_egypt_heavy,
     kind_label,
     pick_featured,
     pick_latest_grid,
+    pick_past_stories,
     pick_trending_strip,
+    place_href,
     place_tag,
     prioritize_media_items,
     render_site,
@@ -532,14 +536,17 @@ def test_render_site_writes_index_and_section(tmp_path: Path) -> None:
     assert ">System<" not in index
     assert "data-reading-select" in index
     assert "E-ink" in index
-    assert "logo-africa.svg" in index or "brand-africa" in index
+    assert "logo-strata-mark.png" in index
     assert "favicon.svg" in index
     assert "apple-touch-icon.png" in index
+    assert SITE_TAGLINE in index
+    assert "Discoveries · Research · Field notes" not in index
     assert "latest-index" in index
     assert 'id="hero-heading"' in index
     assert "brand-hero" not in index
     assert 'class="hero-image"' in index
-    assert (out / "static" / "logo-africa.svg").is_file()
+    assert (out / "static" / "logo-strata-mark.png").is_file()
+    assert (out / "static" / "logo-strata.png").is_file()
     assert (out / "news.xml").is_file()
     assert 'src="https://example.org/thumb.jpg"' in index
     assert 'data-section="research"' in index
@@ -548,9 +555,13 @@ def test_render_site_writes_index_and_section(tmp_path: Path) -> None:
     assert "ARTICLE" in index
     assert "Skip to Latest" in index
     assert "Search needs JavaScript" in index
+    assert "data-back-to-top" in index
+    assert "Read more on-site" in index
+    assert "Read the original" in index
     assert css.is_file()
     assert search_js.is_file()
     assert "data-site-search" in search_js.read_text(encoding="utf-8")
+    assert "data-back-to-top" in search_js.read_text(encoding="utf-8")
     assert (out / "feed.xml").is_file()
     feed = (out / "feed.xml").read_text(encoding="utf-8")
     assert "Kerma layers revealed" in feed
@@ -560,6 +571,56 @@ def test_render_site_writes_index_and_section(tmp_path: Path) -> None:
     assert "Open access paper on Aksum" in research
     assert "PAPER" in research
     assert 'data-section="research"' in research
+    # Regions + country escape hatches
+    assert (out / "regions.html").is_file()
+    assert (out / "region-east.html").is_file()
+    assert (out / "region-west.html").is_file()
+    assert (out / "sudan.html").is_file()
+    assert (out / "kenya.html").is_file()  # always generated, even if empty
+    sudan = (out / "sudan.html").read_text(encoding="utf-8")
+    assert "←" in sudan or "Regions" in sudan
+    assert "index.html" in sudan
+    assert "Kerma" in sudan
+    east = (out / "region-east.html").read_text(encoding="utf-8")
+    assert "Olduvai" in east or "Leakey" in east
+    assert "All regions" in east or "regions.html" in east
+    assert (out / "about.html").is_file()
+    assert (out / "faq.html").is_file()
+    assert (out / "contact.html").is_file()
+    assert "How Archaeology News Africa works" in (out / "about.html").read_text(encoding="utf-8")
+    archive = (out / "archive.html").read_text(encoding="utf-8")
+    assert "From the Archive" in archive
+
+
+def test_place_href_and_expand_snippet() -> None:
+    assert place_href("Sudan") == "sudan.html"
+    assert place_href("West Africa") == "region-west.html"
+    assert place_href(None) == "regions.html"
+    long = (
+        "Excavators uncovered new occupational layers at a Kerma-period site in Sudan. "
+        "The trench also produced pottery, bone tools and a sealed floor surface that "
+        "extends the known occupation sequence by several centuries for the Nile corridor."
+    )
+    assert expand_snippet(long, "Kerma layers") is not None
+    assert expand_snippet("Short blurb only.", "Title") is None
+
+
+def test_pick_past_stories_keeps_older_items() -> None:
+    now = datetime(2026, 6, 1, tzinfo=timezone.utc)
+    old = _item(
+        id="old1",
+        title="Older Mali find",
+        snippet="Timbuktu",
+        published=datetime(2026, 4, 1, tzinfo=timezone.utc),
+    )
+    recent = _item(
+        id="new1",
+        title="Recent Kenya dig",
+        snippet="Turkana",
+        published=datetime(2026, 5, 28, tzinfo=timezone.utc),
+    )
+    past = pick_past_stories([old, recent], now=now, older_than_days=14)
+    assert [item.id for item in past] == ["old1"]
 
 
 def test_render_empty_site(tmp_path: Path) -> None:
@@ -573,6 +634,11 @@ def test_render_empty_site(tmp_path: Path) -> None:
     assert (out / "news.xml").is_file()
     assert (out / "feed.xml").is_file()
     assert "<channel>" in (out / "feed.xml").read_text(encoding="utf-8")
+    assert (out / "regions.html").is_file()
+    assert (out / "region-north.html").is_file()
+    assert (out / "egypt.html").is_file()
+    assert (out / "about.html").is_file()
+    assert SITE_TAGLINE in index
 
 
 def test_load_items_empty_file(tmp_path: Path) -> None:
