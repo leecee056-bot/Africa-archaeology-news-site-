@@ -1,12 +1,65 @@
 # RSS and API sources grouped by section (BRIEF.md section 6).
-# Phase 1: empty list so config loading works.
-# Real feed URLs and API queries land in later phases.
+# Phase 2: a verified handful of working news RSS feeds only.
+# Full source directory comes in later phases.
 #
-# Example entry:
-# - name: Archaeology Magazine
-#   url: https://example.com/feed
-#   type: rss
-#   section: news
-#   filter: africa_and_archaeology
+# filter modes: none | archaeology_only | africa_and_archaeology
 
-sources: []
+sources:
+  # General archaeology outlets — need Africa + archaeology filter.
+  - name: Archaeology Magazine
+    url: https://www.archaeology.org/rss
+    type: rss
+    section: news
+    filter: africa_and_archaeology
+    kind: article
+
+  - name: Phys.org Archaeology
+    url: https://phys.org/rss-feed/archaeology-news/
+    type: rss
+    section: news
+    filter: africa_and_archaeology
+    kind: article
+
+  - name: ScienceDaily Archaeology
+    url: https://www.sciencedaily.com/rss/fossils_ruins/archaeology.xml
+    type: rss
+    section: news
+    filter: africa_and_archaeology
+    kind: article
+
+  - name: Ancient Origins
+    url: https://www.ancient-origins.net/rss.xml
+    type: rss
+    section: news
+    filter: africa_and_archaeology
+    kind: article
+
+  # Africa-focused outlet — archaeology keywords only.
+  - name: BBC Africa
+    url: https://feeds.bbci.co.uk/news/world/africa/rss.xml
+    type: rss
+    section: news
+    filter: archaeology_only
+    kind: article
+
+  # Google News query feeds (already scoped by query; keep all entries).
+  - name: Google News Egypt archaeology
+    url: https://news.google.com/rss/search?q=Egypt+archaeology&hl=en-US&gl=US&ceid=US:en
+    type: rss
+    section: news
+    filter: none
+    kind: article
+
+  - name: Google News Ethiopia archaeology
+    url: https://news.google.com/rss/search?q=Ethiopia+archaeology&hl=en-US&gl=US&ceid=US:en
+    type: rss
+    section: news
+    filter: none
+    kind: article
+
+  - name: Google News African archaeology
+    url: https://news.google.com/rss/search?q=%22African+archaeology%22+OR+%22archaeology+in+Africa%22&hl=en-US&gl=US&ceid=US:en
+    type: rss
+    section: news
+    filter: none
+    kind: article

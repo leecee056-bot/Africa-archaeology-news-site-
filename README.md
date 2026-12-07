@@ -16,41 +16,33 @@ A free, config-driven static aggregator for African archaeology: news, research,
 
 ## Design direction (later phases)
 
-UI follows Concept B / Option B: bold, discovery-led, earthy high-contrast. Planned palette includes Earth, Bone, Ochre, Terracotta, Olive and Rust; display type Bebas Neue; body Manrope; labels IBM Plex Mono. Full design notes live in the Project store (`internal/design-concept-b.md` and `media/design/`). CSS is not part of Phase 1.
+UI follows Concept B / Option B: bold, discovery-led, earthy high-contrast. Planned palette includes Earth, Bone, Ochre, Terracotta, Olive and Rust; display type Bebas Neue; body Manrope; labels IBM Plex Mono. Full design notes live in the Project store (`internal/design-concept-b.md` and `media/design/`). CSS is not part of Phase 2.
 
-## Phase 1 — Skeleton (current)
+## Phase 2 — Generic RSS pipeline (current)
 
-This repository currently implements **Phase 1 only** from `BRIEF.md` section 13:
+This repository currently implements **Phase 2** from `BRIEF.md` section 13:
 
-- Repository layout matching the brief
-- Pinned `requirements.txt`
-- `Item` dataclass (`src/models.py`)
-- Starter YAML under `config/`
-- Config loading helpers (`src/config.py`)
-- Minimal entry point that loads configs and prints a summary (no fetching)
-- Empty `data/items.json`
-- Basic tests for config load and `Item` construction
+- Real RSS/Atom fetcher (`src/fetchers/rss.py`) with timeout, retries/backoff and a descriptive User-Agent
+- Whole-word keyword filters (`src/filters.py`) with modes `none`, `archaeology_only`, `africa_and_archaeology`
+- URL/title dedupe (`src/dedupe.py`)
+- A handful of verified news feeds in `config/sources.yaml`
+- `python -m src.main --sections news` fetches, filters, dedupes and prints a console summary
+- Unit tests for filters, dedupe and broken-feed resilience
 
-Fetcher, filter, render, store and workflow modules exist as stubs for later phases.
+HTML rendering, `items.json` merge/retention, API fetchers and GitHub Actions land in later phases.
 
 ### Local setup
 
 ```bash
-python -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### Run the Phase 1 entry point
+### Run the Phase 2 RSS pipeline
 
 ```bash
 python -m src.main --sections news
-```
-
-Multiple sections:
-
-```bash
-python -m src.main --sections news,research
 ```
 
 ### Tests
@@ -61,7 +53,7 @@ pytest
 
 ## Later phases
 
-Phases 2–9 follow `BRIEF.md` section 13 (RSS pipeline, Jinja2/CSS rendering, persistence, API fetchers, scholars/media, curated features + site feed, GitHub Actions + Pages deploy, polish). Build one phase at a time and pause for approval before the next.
+Phases 3–9 follow `BRIEF.md` section 13 (Jinja2/CSS rendering, persistence, API fetchers, scholars/media, curated features + site feed, GitHub Actions + Pages deploy, polish). Build one phase at a time and pause for approval before the next.
 
 ## License / attribution
 
