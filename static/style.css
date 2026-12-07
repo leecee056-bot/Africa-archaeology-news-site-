@@ -75,6 +75,11 @@ html[data-theme="dark"] {
   box-sizing: border-box;
 }
 
+/* Ensure native hidden wins over component display rules. */
+[hidden] {
+  display: none !important;
+}
+
 html {
   scroll-behavior: smooth;
 }
@@ -129,7 +134,7 @@ a:focus-visible,
 .skip-link {
   position: absolute;
   left: 1rem;
-  top: -4rem;
+  top: 0;
   padding: 0.55rem 0.9rem;
   min-height: 44px;
   background: var(--ochre);
@@ -139,18 +144,23 @@ a:focus-visible,
   text-decoration: none;
   display: inline-flex;
   align-items: center;
+  transform: translateY(-120%);
+  z-index: 200;
 }
 
-.skip-link:focus {
-  top: 1rem;
+.skip-link:focus,
+.skip-link:focus-visible {
+  transform: translateY(1rem);
 }
 
-.skip-link + .skip-link:focus {
-  top: 3.4rem;
+.skip-links .skip-link:nth-child(2):focus,
+.skip-links .skip-link:nth-child(2):focus-visible {
+  transform: translateY(3.4rem);
 }
 
-.skip-link + .skip-link + .skip-link:focus {
-  top: 5.8rem;
+.skip-links .skip-link:nth-child(3):focus,
+.skip-links .skip-link:nth-child(3):focus-visible {
+  transform: translateY(5.8rem);
 }
 
 .visually-hidden {
