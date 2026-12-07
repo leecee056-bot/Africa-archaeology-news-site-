@@ -75,6 +75,35 @@ def test_load_sources_scholars_curated():
         "British Museum blog" in str(entry.get("name") or "") for entry in source_list
     )
 
+    # Broad / query feeds must require Africa + archaeology (defense in depth).
+    strict_names = {
+        "BBC Africa",
+        "BBC Science",
+        "British Museum blog",
+        "Penn Museum blog",
+        "GDELT African archaeology",
+    }
+    for entry in source_list:
+        name = str(entry.get("name") or "")
+        if name in strict_names or "Google News" in name:
+            assert entry.get("filter") == "africa_and_archaeology", name
+
+    media = [entry for entry in source_list if entry.get("section") == "media"]
+    africa_dedicated_media = {"Leakey Foundation", "AfricaMuseum", "ONLAAH Podcast"}
+    assert not any(
+        entry.get("name") == "ISAC lectures" for entry in media
+    ), "Near East-heavy ISAC channel should be dropped"
+    assert any(
+        entry.get("name") == "Egypt Exploration Society" for entry in media
+    ), "Prefer Egypt/Africa-focused lecture channel"
+    for entry in media:
+        name = str(entry.get("name") or "")
+        mode = entry.get("filter")
+        if name in africa_dedicated_media:
+            assert mode in {"archaeology_only", "none"}, name
+        else:
+            assert mode == "africa_and_archaeology", name
+
     scholar_list = scholars.get("scholars") or []
     assert isinstance(scholar_list, list)
     assert len(scholar_list) >= 1

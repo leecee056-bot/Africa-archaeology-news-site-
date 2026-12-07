@@ -8,66 +8,98 @@ africa:
   - African
   - Egypt
   - Egyptian
+  - Egyptology
   - Nubia
   - Nubian
   - Sudan
+  - Sudanese
   - Ethiopia
+  - Ethiopian
   - Kenya
+  - Kenyan
   - Tanzania
+  - Tanzanian
   - Zimbabwe
+  - Zimbabwean
   - Mali
   - Sahara
   - Sahel
   - Nile
   - Great Zimbabwe
   - Meroe
+  - Meroë
   - Aksum
+  - Axum
   - Timbuktu
   - Olduvai
   - Swahili
   - Algeria
+  - Algerian
   - Angola
+  - Angolan
   - Benin
   - Botswana
   - Burkina Faso
   - Burundi
   - Cameroon
   - Cape Verde
+  - Cabo Verde
   - Central African Republic
   - Chad
   - Comoros
   - Congo
+  - Congolese
+  - Democratic Republic of the Congo
+  - Republic of the Congo
+  - DRC
   - Djibouti
+  - Equatorial Guinea
   - Eritrea
   - Eswatini
   - Gabon
   - Gambia
   - Ghana
+  - Ghanaian
   - Guinea
+  - Guinea-Bissau
   - Ivory Coast
   - Côte d'Ivoire
   - Lesotho
   - Liberia
   - Libya
+  - Libyan
   - Madagascar
   - Malawi
   - Mauritania
   - Mauritius
   - Morocco
+  - Moroccan
   - Mozambique
   - Namibia
+  - Namibian
   - Niger
   - Nigeria
+  - Nigerian
   - Rwanda
+  - Rwandan
   - Senegal
+  - Senegalese
   - Seychelles
   - Sierra Leone
   - Somalia
+  - Somali
   - South Africa
+  - South African
   - South Sudan
+  - São Tomé
+  - Sao Tome
   - Tunisia
+  - Tunisian
   - Uganda
+  - Ugandan
   - Zambia
+  - Zambian
+  - Western Sahara
   - Maghreb
   - Horn of Africa
   - West Africa
@@ -75,14 +107,25 @@ africa:
   - Southern Africa
   - Central Africa
   - North Africa
+  - sub-Saharan
+  - Sub-Saharan
   - Congo Basin
   - Carthage
   - Kush
+  - Kushite
+  - Kerma
+  - Napata
+  - Napatan
+  - El Kurru
   - Mapungubwe
   - Lalibela
   - Luxor
   - Thebes
   - Giza
+  - Saqqara
+  - Sakkara
+  - Abydos
+  - Amarna
   - Valley of the Kings
   - Laetoli
   - Sterkfontein
@@ -105,85 +148,195 @@ africa:
   - Afar
   - Taung
   - Cradle of Humankind
+  - Zanzibar
+  - Serengeti
+  - Gobero
+  - Qustul
+  - Faras
+  - Sedeinga
+  - Musawwarat
+  - Naqa
+  - Yeha
+  - Adulis
+  - Jenne-Jeno
+  - Igbo-Ukwu
+  - Great Enclosure
 
 archaeology:
   - archaeology
   - archaeological
   - archaeologist
+  - archaeologists
+  - archaeometry
+  - egyptology
+  - egyptologist
   - excavation
+  - excavations
   - excavating
+  - excavated
   - artifact
-  - artefact
+  - artefacts
+  - artifacts
   - tomb
+  - tombs
   - burial
+  - burials
   - fossil
   - fossils
+  - fossilised
+  - fossilized
   - hominin
   - hominins
   - palaeoanthropology
   - paleoanthropology
   - palaeoanthropologist
   - paleoanthropologist
+  - palaeoanthropologists
+  - paleoanthropologists
   - human origins
   - geoarchaeology
   - geoarchaeological
   - geological archaeology
+  - zooarchaeology
+  - zooarchaeological
+  - bioarchaeology
+  - bioarchaeological
+  - underwater archaeology
+  - archaeobotany
+  - archaeobotanical
   - stratigraphy
   - stratigraphic
   - rock art
   - ancient
   - prehistoric
+  - prehistory
   - stone age
   - heritage site
+  - cultural heritage
+  - world heritage
+  - archaeological heritage
   - heritage
   - paleolithic
   - palaeolithic
+  - mesolithic
   - neolithic
   - bronze age
   - iron age
   - pottery
   - ceramics
   - inscription
+  - inscriptions
   - hieroglyph
+  - hieroglyphs
+  - hieroglyphic
   - mummy
+  - mummies
   - mummification
   - pyramid
+  - pyramids
   - temple
+  - temples
   - ruin
   - ruins
   - dig site
+  - dig sites
   - radiocarbon
   - osteology
-  - bioarchaeology
-  - archaeobotany
   - lithic
   - lithics
   - petroglyph
+  - petroglyphs
+  - pictograph
   - sarcophagus
   - funerary
   - cemetery
-  - settlement
+  - necropolis
+  - tumulus
+  - megalith
+  - megalithic
+  - stele
+  - stela
+  - stelae
+  - ancient settlement
+  - settlement archaeology
   - material culture
   - Australopithecus
   - Homo naledi
+  - Homo erectus
+  - Homo habilis
   - Paranthropus
   - Acheulean
+  - Acheulian
   - Middle Stone Age
   - Later Stone Age
+  - Early Stone Age
   - taphonomy
   - micromorphology
   - paleoecology
   - palaeoecology
+  - ancient DNA
+  - aDNA
+  - pharaoh
+  - pharaohs
+  - cartonnage
+  - papyrology
+  - papyrus
+  - obelisk
+  - mastaba
+  - tell site
+  - prehistoric site
 
 exclusions:
   - football
   - soccer
-  - election
-  - elections
-  - stock market
+  - rugby
   - cricket
   - basketball
+  - tennis
+  - athletics
+  - olympics
+  - olympic
   - premier league
   - transfer window
+  - transfer fee
   - box office
   - celebrity gossip
+  - celebrity
+  - red carpet
+  - grammy
+  - oscar
+  - election
+  - elections
+  - electoral
+  - parliament
+  - parliamentary
+  - coalition
+  - presidential
+  - campaign trail
+  - stock market
+  - stock prices
+  - share price
+  - wall street
+  - cryptocurrency
+  - bitcoin
+  - inflation
+  - gdp growth
+  - interest rate
+  - banknote
+  - banknotes
+  - heritage notes
+  - heritage series
+  - fashion week
+  - reality tv
+  - soap opera
+  - box-office
+  - transfer rumours
+  - transfer rumors
+  - matchday
+  - goalkeeper
+  - midfielder
+  - cabinet reshuffle
+  - by-election
+  - byelection
+  - poll numbers
+  - opinion poll
