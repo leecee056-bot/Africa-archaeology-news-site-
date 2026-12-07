@@ -1,4 +1,4 @@
-"""Entry point for Archaeology News Africa (Phase 5: RSS + API fetchers)."""
+"""Entry point for Archaeology News Africa (Phase 6: scholars + media)."""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ from typing import Any, Callable
 
 from src.config import load_all_configs
 from src.dedupe import dedupe_items
+from src.fetchers.bluesky import fetch_bluesky
 from src.fetchers.common import FetchError
 from src.fetchers.crossref import fetch_crossref
 from src.fetchers.gdelt import fetch_gdelt
@@ -18,6 +19,7 @@ from src.fetchers.guardian import GuardianSkipped, fetch_guardian
 from src.fetchers.internet_archive import fetch_internet_archive
 from src.fetchers.openalex import fetch_openalex
 from src.fetchers.rss import fetch_rss
+from src.fetchers.scholars import fetch_scholar_entry
 from src.fetchers.zenodo import fetch_zenodo
 from src.filters import matches_keywords
 from src.models import Item
@@ -81,6 +83,18 @@ def _fetch_source_items(entry: dict[str, Any]) -> list[Item]:
         if not url:
             raise FetchError(f"Source {name!r} has no url")
         return fetch_rss(url, source=name, section=section, kind=kind)
+
+    if source_type == "bluesky":
+        handle = str(entry.get("handle") or entry.get("actor") or url).strip()
+        if not handle:
+            raise FetchError(f"Source {name!r} has no Bluesky handle")
+        return fetch_bluesky(
+            handle,
+            source=name,
+            section=section,
+            kind=kind or "post",
+            limit=int(entry.get("limit") or 30),
+        )
 
     if source_type == "gdelt":
         if not query:
@@ -157,13 +171,36 @@ def _fetch_source_items(entry: dict[str, Any]) -> list[Item]:
             page_size=int(entry.get("page_size") or 25),
         )
 
-    # Phase 6+ placeholders (Bluesky, YouTube, …) stay skipped.
     raise FetchError(f"Unsupported source type {source_type!r} for {name}")
+
+
+def _process_entry(
+    name: str,
+    filter_mode: str,
+    fetched_items: list[Item],
+    africa: list[str],
+    archaeology: list[str],
+    exclusions: list[str],
+) -> SourceStats:
+    row = SourceStats(name=name)
+    row.fetched = len(fetched_items)
+    kept_items: list[Item] = []
+    for item in fetched_items:
+        if matches_keywords(item, africa, archaeology, exclusions, filter_mode):
+            kept_items.append(item)
+        else:
+            row.removed += 1
+    row.kept = len(kept_items)
+    row.items = kept_items
+    if row.fetched == 0:
+        logging.info("Source %s returned 0 entries", name)
+    return row
 
 
 def run_pipeline(configs: dict, sections: list[str]) -> tuple[list[SourceStats], list[Item]]:
     """Fetch, filter and dedupe configured sources for the requested sections."""
     sources_doc = configs.get("sources") or {}
+    scholars_doc = configs.get("scholars") or {}
     keywords = configs.get("keywords") or {}
     africa = list(keywords.get("africa") or [])
     archaeology = list(keywords.get("archaeology") or [])
@@ -181,39 +218,57 @@ def run_pipeline(configs: dict, sections: list[str]) -> tuple[list[SourceStats],
     for entry in source_entries:
         name = str(entry.get("name") or entry.get("url") or entry.get("query") or "unknown")
         filter_mode = str(entry.get("filter") or "africa_and_archaeology")
-        row = SourceStats(name=name)
 
         try:
             fetched_items = _fetch_source_items(entry)
         except GuardianSkipped as exc:
             logging.info("Source %s skipped: %s", name, exc)
-            row.skipped = True
+            row = SourceStats(name=name, skipped=True)
             stats.append(row)
             continue
         except FetchError as exc:
             logging.warning("Source %s failed: %s", name, exc)
-            row.failed = True
+            row = SourceStats(name=name, failed=True)
             stats.append(row)
             continue
         except Exception as exc:  # noqa: BLE001 — never crash the run on one source
             logging.warning("Source %s failed unexpectedly: %s", name, exc)
-            row.failed = True
+            row = SourceStats(name=name, failed=True)
             stats.append(row)
             continue
 
-        row.fetched = len(fetched_items)
-        kept_items: list[Item] = []
-        for item in fetched_items:
-            if matches_keywords(item, africa, archaeology, exclusions, filter_mode):
-                kept_items.append(item)
-            else:
-                row.removed += 1
-        row.kept = len(kept_items)
-        row.items = kept_items
-        if row.fetched == 0:
-            logging.info("Source %s returned 0 entries", name)
+        row = _process_entry(
+            name, filter_mode, fetched_items, africa, archaeology, exclusions
+        )
         stats.append(row)
-        collected.extend(kept_items)
+        collected.extend(row.items or [])
+
+    # Field scholars live in scholars.yaml (Bluesky / Mastodon / blogs).
+    if "field" in sections:
+        scholar_entries = [
+            entry
+            for entry in (scholars_doc.get("scholars") or [])
+            if isinstance(entry, dict)
+        ]
+        for entry in scholar_entries:
+            name = str(entry.get("name") or "Scholar")
+            filter_mode = str(entry.get("filter") or "archaeology_only")
+            try:
+                fetched_items = fetch_scholar_entry(entry)
+            except FetchError as exc:
+                logging.warning("Scholar %s failed: %s", name, exc)
+                stats.append(SourceStats(name=name, failed=True))
+                continue
+            except Exception as exc:  # noqa: BLE001
+                logging.warning("Scholar %s failed unexpectedly: %s", name, exc)
+                stats.append(SourceStats(name=name, failed=True))
+                continue
+
+            row = _process_entry(
+                name, filter_mode, fetched_items, africa, archaeology, exclusions
+            )
+            stats.append(row)
+            collected.extend(row.items or [])
 
     deduped = dedupe_items(collected)
     return stats, deduped
@@ -243,7 +298,7 @@ def format_summary(
     duplicates_removed = max(0, before_dedupe_count - len(deduped))
 
     lines = [
-        "Archaeology News Africa — Phase 5 fetch + persist + render",
+        "Archaeology News Africa — Phase 6 scholars + media",
         f"Requested sections: {', '.join(sections)}",
         f"Sources attempted: {attempted} (failed: {failed}, skipped: {skipped})",
         f"Items fetched: {fetched_total}, kept after filter: {kept_total}, "
@@ -291,7 +346,7 @@ def format_summary(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Archaeology News Africa aggregator (Phase 5: RSS + API fetchers)"
+        description="Archaeology News Africa aggregator (Phase 6: scholars + media)"
     )
     parser.add_argument(
         "--sections",

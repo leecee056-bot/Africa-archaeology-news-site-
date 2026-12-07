@@ -32,7 +32,21 @@ def test_load_sources_scholars_curated():
             assert "url" in entry
         else:
             assert "query" in entry or "url" in entry
-    assert scholars.get("scholars") == []
+    media = [entry for entry in source_list if entry.get("section") == "media"]
+    assert media, "Phase 6 expects media sources in sources.yaml"
+    assert all(entry.get("kind") in {"video", "podcast"} for entry in media)
+
+    scholar_list = scholars.get("scholars") or []
+    assert isinstance(scholar_list, list)
+    assert len(scholar_list) >= 1
+    for entry in scholar_list:
+        assert entry.get("name")
+        assert entry.get("filter") in {
+            "none",
+            "archaeology_only",
+            "africa_and_archaeology",
+        }
+        assert entry.get("bluesky") or entry.get("mastodon") or entry.get("blog_rss")
     assert curated.get("on_this_day") == []
     assert curated.get("site_of_the_week") == []
 

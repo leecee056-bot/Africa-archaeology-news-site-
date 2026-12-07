@@ -22,14 +22,15 @@ Bold, discovery-led, earthy high-contrast UI:
 - Display: Bebas Neue · Body: Manrope · Labels: IBM Plex Mono
 - Dark header, featured discovery hero, Latest Discoveries grid, Discovery Brief footer band
 
-## Phase 5 — API fetchers (current)
+## Phase 6 — Scholars and media (current)
 
-This repository currently implements **Phase 5** from `BRIEF.md` section 13:
+This repository currently implements **Phase 6** from `BRIEF.md` section 13:
 
-- API fetchers: GDELT DOC 2.0, OpenAlex, Crossref, Zenodo, Internet Archive (plus optional Guardian when `GUARDIAN_API_KEY` is set)
-- Shared HTTP helpers in `src/fetchers/common.py` (User-Agent, timeouts, retries, mailto via `CONTACT_EMAIL`)
-- Config entries in `config/sources.yaml` for news / research / archive APIs
-- Persistence + Jinja2 rendering from Phases 3–4; RSS pipeline from Phase 2
+- Field scholars from `config/scholars.yaml` (Bluesky public author-feed API, Mastodon profile `.rss`, blog/Substack RSS)
+- Per-scholar filter mode (`none` / `archaeology_only` / `africa_and_archaeology`)
+- Watch & Listen media from YouTube channel feeds and archaeology podcast RSS in `config/sources.yaml`
+- Video thumbnails hotlinked; items link out (no autoplay embeds)
+- Persistence + Jinja2 rendering from Phases 3–4; RSS + API fetchers from Phases 2 and 5
 
 ### Local setup
 
@@ -47,15 +48,15 @@ Optional env:
 ### Fetch, persist and render
 
 ```bash
-python -m src.main --sections news,research,archive
+python -m src.main --sections news,research,field,media,archive
 ```
 
 Open `output/index.html` in a browser. Useful flags:
 
 ```bash
-python -m src.main --sections news --output-dir output
+python -m src.main --sections field,media --output-dir output
 python -m src.main --skip-fetch --items-path data/items.json   # retention + render store only
-python -m src.main --sections research,archive --no-render    # fetch + persist, no HTML
+python -m src.main --sections field,media --no-render         # fetch + persist, no HTML
 ```
 
 ### Tests
@@ -66,7 +67,7 @@ pytest
 
 ## Later phases
 
-Phases 6–9 follow `BRIEF.md` section 13 (scholars/media, curated features + site feed, GitHub Actions + Pages deploy, polish).
+Phases 7–9 follow `BRIEF.md` section 13 (curated features + site feed, GitHub Actions + Pages deploy, polish).
 
 ## License / attribution
 
