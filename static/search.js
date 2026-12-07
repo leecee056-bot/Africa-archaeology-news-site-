@@ -17,17 +17,53 @@
     return Array.prototype.slice.call((ctx || document).querySelectorAll(sel));
   }
 
-  /* —— Theme (light / dark / system) —— */
+  /* —— Theme + reading mode —— */
+  var THEME_VALUES = { light: 1, dark: 1, system: 1, "dig-lamp": 1 };
+  var READING_KEY = "ana-reading";
+  var READING_VALUES = { screen: 1, paper: 1, eink: 1 };
+  var READING_LABELS = {
+    screen: "Screen (full color)",
+    paper: "Paper",
+    eink: "E-ink (low distraction)",
+  };
+  var THEME_LABELS = {
+    system: "Match device",
+    light: "Light",
+    dark: "Dark",
+    "dig-lamp": "Dig lamp",
+  };
+
+  function announcePrefs(message) {
+    var live = $("[data-prefs-status]");
+    if (live) live.textContent = message || "";
+  }
+
   function applyTheme(mode) {
-    var value =
-      mode === "light" || mode === "dark" || mode === "system" || mode === "dig-lamp"
-        ? mode
-        : "system";
+    var value = THEME_VALUES[mode] ? mode : "system";
     root.setAttribute("data-theme", value);
     try {
       localStorage.setItem(THEME_KEY, value);
     } catch (e) {}
     var select = $("[data-theme-select]");
+    if (select && select.value !== value) {
+      select.value = value;
+    }
+    var meta = $('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute(
+        "content",
+        value === "light" ? "#E1E0DA" : "#1E1A17"
+      );
+    }
+  }
+
+  function applyReading(mode) {
+    var value = READING_VALUES[mode] ? mode : "screen";
+    root.setAttribute("data-reading", value);
+    try {
+      localStorage.setItem(READING_KEY, value);
+    } catch (e) {}
+    var select = $("[data-reading-select]");
     if (select && select.value !== value) {
       select.value = value;
     }
@@ -37,6 +73,11 @@
     var stored = null;
     try {
       stored = localStorage.getItem(THEME_KEY);
+      if (stored === "epaper") {
+        localStorage.setItem(READING_KEY, "eink");
+        stored = "system";
+        localStorage.setItem(THEME_KEY, stored);
+      }
     } catch (e) {}
     applyTheme(stored || "system");
     var select = $("[data-theme-select]");
@@ -44,8 +85,100 @@
       select.value = root.getAttribute("data-theme") || "system";
       select.addEventListener("change", function () {
         applyTheme(select.value);
+        announcePrefs("Theme: " + (THEME_LABELS[select.value] || select.value));
       });
     }
+  })();
+
+  (function initReading() {
+    var stored = null;
+    try {
+      stored = localStorage.getItem(READING_KEY);
+      if (stored === "newspaper") stored = "paper";
+      if (stored === "auto" || stored === "standard") stored = "screen";
+    } catch (e) {}
+    applyReading(stored || "screen");
+    var select = $("[data-reading-select]");
+    if (select) {
+      select.value = root.getAttribute("data-reading") || "screen";
+      select.addEventListener("change", function () {
+        applyReading(select.value);
+        announcePrefs("Reading mode: " + (READING_LABELS[select.value] || select.value));
+      });
+    }
+  })();
+
+  /* —— Relative times (absolute remains in HTML for no-JS) —— */
+  (function initRelativeTimes() {
+    function relLabel(date) {
+      var diff = Date.now() - date.getTime();
+      if (isNaN(diff)) return null;
+      var mins = Math.round(diff / 60000);
+      if (mins < 1) return "just now";
+      if (mins < 60) return mins + "m ago";
+      var hours = Math.round(mins / 60);
+      if (hours < 48) return hours + "h ago";
+      var days = Math.round(hours / 24);
+      if (days < 14) return days + "d ago";
+      return null;
+    }
+    $all(".item-meta time[datetime], .hero-kicker time[datetime], .rail-meta time[datetime]").forEach(
+      function (el) {
+        var raw = el.getAttribute("datetime");
+        if (!raw) return;
+        var date = new Date(raw);
+        var label = relLabel(date);
+        if (!label) return;
+        if (!el.getAttribute("title")) {
+          el.setAttribute("title", el.textContent.trim());
+        }
+        el.textContent = label;
+      }
+    );
+  })();
+
+  /* —— Keyboard shortcuts: / search, ? help —— */
+  (function initShortcuts() {
+    var panel = $("[data-shortcuts-panel]");
+    var closeBtn = $("[data-shortcuts-close]");
+    function openPanel() {
+      if (!panel) return;
+      panel.hidden = false;
+    }
+    function closePanel() {
+      if (!panel) return;
+      panel.hidden = true;
+    }
+    if (closeBtn) closeBtn.addEventListener("click", closePanel);
+    if (panel) {
+      panel.addEventListener("click", function (event) {
+        if (event.target === panel) closePanel();
+      });
+    }
+    document.addEventListener("keydown", function (event) {
+      var tag = (event.target && event.target.tagName) || "";
+      var typing =
+        tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || event.target.isContentEditable;
+      if (event.key === "Escape") {
+        closePanel();
+        return;
+      }
+      if (typing) return;
+      if (event.key === "/") {
+        event.preventDefault();
+        var searchToggle = $("[data-search-toggle]");
+        var searchPanel = $("[data-search-panel]");
+        if (searchToggle && searchPanel) {
+          searchToggle.setAttribute("aria-expanded", "true");
+          searchPanel.hidden = false;
+        }
+        var input = $("#site-search-q");
+        if (input) input.focus();
+      } else if (event.key === "?" || (event.shiftKey && event.key === "/")) {
+        event.preventDefault();
+        openPanel();
+      }
+    });
   })();
 
   /* —— Search panel + sticky compact header —— */
@@ -110,11 +243,21 @@
     return;
   }
 
-  // Open search panel if URL has ?q= or focus hash.
+  // Open search panel if URL has ?q= or restore session query.
   try {
     var params = new URLSearchParams(window.location.search);
     var qParam = params.get("q");
     var sectionParam = params.get("section");
+    if (!qParam) {
+      try {
+        qParam = sessionStorage.getItem("ana-search-q") || "";
+      } catch (err) {}
+    }
+    if (!sectionParam) {
+      try {
+        sectionParam = sessionStorage.getItem("ana-search-section") || "";
+      } catch (err) {}
+    }
     if (qParam) input.value = qParam;
     if (sectionParam && select) select.value = sectionParam;
     if ((qParam || sectionParam) && searchToggle && searchPanel) {
@@ -222,6 +365,12 @@
         if (section) url.searchParams.set("section", section);
         else url.searchParams.delete("section");
         history.replaceState(null, "", url.pathname + url.search + url.hash);
+      } catch (e) {}
+      try {
+        if (query) sessionStorage.setItem("ana-search-q", input.value.trim());
+        else sessionStorage.removeItem("ana-search-q");
+        if (section) sessionStorage.setItem("ana-search-section", section);
+        else sessionStorage.removeItem("ana-search-section");
       } catch (e) {}
     }
   }

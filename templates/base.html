@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="system" data-density="comfortable">
+<html lang="en" data-theme="system" data-density="comfortable" data-reading="screen">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,6 +7,9 @@
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#1E1A17">
   <title>{% block title %}{{ page_title | default(site_name) }}{% endblock %}</title>
+  <link rel="icon" href="{{ static_prefix | default('static') }}/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="{{ static_prefix | default('static') }}/favicon.png" sizes="48x48" type="image/png">
+  <link rel="apple-touch-icon" href="{{ static_prefix | default('static') }}/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -17,13 +20,29 @@
   <script>
     (function () {
       try {
+        var themes = { light: 1, dark: 1, system: 1, "dig-lamp": 1 };
         var stored = localStorage.getItem("ana-theme");
-        if (stored === "light" || stored === "dark" || stored === "system" || stored === "dig-lamp") {
+        // Migrate legacy epaper theme → reading mode e-ink
+        if (stored === "epaper") {
+          localStorage.setItem("ana-reading", "eink");
+          stored = "system";
+          localStorage.setItem("ana-theme", stored);
+        }
+        if (themes[stored]) {
           document.documentElement.setAttribute("data-theme", stored);
         }
         var density = localStorage.getItem("ana-density");
         if (density === "comfortable" || density === "compact") {
           document.documentElement.setAttribute("data-density", density);
+        }
+        var reading = localStorage.getItem("ana-reading");
+        // Migrate legacy layout keys
+        if (reading === "newspaper" || reading === "auto" || reading === "standard") {
+          reading = reading === "newspaper" ? "paper" : "screen";
+          localStorage.setItem("ana-reading", reading);
+        }
+        if (reading === "screen" || reading === "paper" || reading === "eink") {
+          document.documentElement.setAttribute("data-reading", reading);
         }
       } catch (e) {}
     })();
@@ -35,14 +54,25 @@
     <a class="skip-link" href="#latest">Skip to Latest</a>
     <a class="skip-link" href="#site-search-q">Skip to Search</a>
   </div>
+  <p class="visually-hidden" data-prefs-status aria-live="polite"></p>
 
   <header class="site-header" data-site-header>
     <div class="header-inner">
       <a class="brand" href="{{ home_href | default('index.html') }}">
-        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-mark" aria-hidden="true">
+          <svg class="brand-mark-svg" viewBox="0 0 64 64" width="44" height="44" focusable="false">
+            <rect class="brand-plate" x="2" y="2" width="60" height="60" rx="8"/>
+            <path
+              class="brand-africa brand-africa-draw"
+              pathLength="1"
+              d="M28.5 7.5 C31 6.8 34.2 6.6 37 7.8 C39.5 8.9 41.2 11 42.2 13.5 C43.5 16.8 44.2 20.2 46.5 22.5 C48.2 24.2 51 24.8 53.2 23.8 C53.8 25.5 53.5 27.4 52.2 28.6 C50.2 30.4 47.2 30.8 44.8 32 C43.2 32.8 42.2 34.4 41.8 36.2 C41 39.8 40.5 43.5 39.2 46.8 C38.2 49.5 36.2 51.8 33.5 53.2 C31.2 54.4 28.5 54.8 26 54 C24.2 53.4 23 51.8 22.5 50 C21.8 47.2 21.8 44.2 20.5 41.5 C19.2 38.5 16.5 36.2 13.5 34.5 C11.2 33.2 8.8 31.5 7.5 29 C6.5 27 6.8 24.5 8.2 22.8 C10 20.5 13 19.8 15.8 19.2 C18.2 18.7 20.2 17.2 21.2 14.8 C22.5 11.8 24 9.2 26.5 7.8 C27.2 7.5 27.8 7.5 28.5 7.5 Z"
+            />
+            <ellipse class="brand-madagascar" cx="47.8" cy="44" rx="2.1" ry="3.8" transform="rotate(12 47.8 44)"/>
+          </svg>
+        </span>
         <span class="brand-text">
           <span class="brand-name">Archaeology News Africa</span>
-          <span class="brand-tag">Africa's archaeology news</span>
+          <span class="brand-tag">Discoveries · Research · Field notes</span>
         </span>
       </a>
       <div class="header-actions">
@@ -52,7 +82,7 @@
           data-search-toggle
           aria-expanded="false"
           aria-controls="header-search-panel"
-          title="Search"
+          title="Search (/)"
         >
           <span class="visually-hidden">Open search</span>
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -62,11 +92,25 @@
         </button>
         <div class="theme-toggle" data-theme-toggle>
           <label class="visually-hidden" for="theme-select">Color theme</label>
-          <select id="theme-select" class="theme-select" data-theme-select>
-            <option value="system">System</option>
+          <select id="theme-select" class="theme-select" data-theme-select aria-label="Color theme" title="Match device · Light · Dark · Dig lamp">
+            <option value="system">Match device</option>
             <option value="light">Light</option>
             <option value="dark">Dark</option>
             <option value="dig-lamp">Dig lamp</option>
+          </select>
+        </div>
+        <div class="reading-toggle" data-reading-toggle>
+          <label class="visually-hidden" for="reading-select">Reading mode</label>
+          <select
+            id="reading-select"
+            class="theme-select reading-select"
+            data-reading-select
+            aria-label="Reading mode"
+            title="Screen (full color) · Paper · E-ink (low distraction)"
+          >
+            <option value="screen">Screen</option>
+            <option value="paper">Paper</option>
+            <option value="eink">E-ink</option>
           </select>
         </div>
         <button type="button" class="icon-btn" data-hide-snippets title="Toggle snippets" aria-pressed="false">
@@ -87,12 +131,13 @@
       </div>
       <nav class="site-nav" aria-label="Primary" data-site-nav>
         {% for section in nav_sections %}
-          {% if section.has_items %}
-            <a href="{{ section.slug }}.html">{{ section.nav }}</a>
-          {% endif %}
+          <a href="{{ section.slug }}.html"{% if not section.has_items %} class="is-quiet"{% endif %}>{{ section.nav }}</a>
         {% endfor %}
         {% if regions_href %}
           <a href="{{ regions_href }}">Regions</a>
+        {% endif %}
+        {% if sources_href %}
+          <a href="{{ sources_href }}">Sources</a>
         {% endif %}
       </nav>
     </div>
@@ -127,9 +172,7 @@
           >
             <option value="">All sections</option>
             {% for section in nav_sections %}
-              {% if section.has_items %}
-                <option value="{{ section.slug }}">{{ section.label }}</option>
-              {% endif %}
+              <option value="{{ section.slug }}">{{ section.label }}</option>
             {% endfor %}
           </select>
           <button class="btn btn-search" type="submit">Filter</button>
@@ -153,15 +196,18 @@
       <nav aria-label="Sections and regions">
         <p class="drawer-label">Sections</p>
         {% for section in nav_sections %}
-          {% if section.has_items %}
-            <a href="{{ section.slug }}.html">{{ section.label }}</a>
-          {% endif %}
+          <a href="{{ section.slug }}.html">{{ section.label }}</a>
         {% endfor %}
         {% if region_nav %}
           <p class="drawer-label">Regions</p>
           {% for region in region_nav %}
             <a href="{{ region.slug }}">{{ region.label }}</a>
           {% endfor %}
+        {% endif %}
+        {% if sources_href %}
+          <p class="drawer-label">More</p>
+          <a href="{{ sources_href }}">Sources</a>
+          {% if regions_href %}<a href="{{ regions_href }}">Regions</a>{% endif %}
         {% endif %}
       </nav>
     </div>
@@ -175,6 +221,10 @@
   <footer class="site-footer">
     <div class="footer-inner">
       <section class="discovery-brief" aria-labelledby="discovery-brief-heading">
+        <div class="footer-brand">
+          <img class="brand-logo brand-logo-footer" src="{{ static_prefix | default('static') }}/logo-africa.svg" width="40" height="40" alt="" decoding="async">
+          <p class="footer-wordmark">Archaeology News Africa</p>
+        </div>
         <p class="eyebrow">The Discovery Brief</p>
         <h2 id="discovery-brief-heading">Stay close to the dig</h2>
         <p>
@@ -195,6 +245,13 @@
           Last updated
           <time datetime="{{ generated_at.isoformat() }}">{{ generated_at | format_date }} {{ generated_at.strftime('%H:%M') }} UTC</time>
         </p>
+        {% if sitemap_links %}
+          <nav class="footer-sitemap" aria-label="Sitemap">
+            {% for link in sitemap_links %}
+              <a href="{{ link.href }}">{{ link.label }}</a>{% if not loop.last %}<span class="meta-sep" aria-hidden="true">·</span>{% endif %}
+            {% endfor %}
+          </nav>
+        {% endif %}
         <p class="about-note">
           About: a free static hub for African archaeology news, research, field notes and media.
           We show headlines, sources, dates and short source-supplied snippets only — never full articles.
@@ -217,12 +274,26 @@
           {% if contact_is_placeholder %}
             set <code>CONTACT_EMAIL</code> in the site environment to publish a public address.
           {% else %}
-            <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>
+            <a href="mailto:{{ contact_email }}?subject=Removal%20request%20%E2%80%94%20Archaeology%20News%20Africa">{{ contact_email }}</a>
           {% endif %}
         </p>
+        <p class="shortcuts-hint">Press <kbd>?</kbd> for keyboard shortcuts · <kbd>/</kbd> to search</p>
       </div>
     </div>
   </footer>
+
+  <div id="shortcuts-panel" class="shortcuts-panel" hidden data-shortcuts-panel>
+    <div class="shortcuts-panel-inner" role="dialog" aria-labelledby="shortcuts-heading">
+      <button type="button" class="icon-btn" data-shortcuts-close aria-label="Close shortcuts">×</button>
+      <h2 id="shortcuts-heading">Keyboard shortcuts</h2>
+      <ul class="shortcuts-list">
+        <li><kbd>/</kbd> Focus search</li>
+        <li><kbd>?</kbd> Open this panel</li>
+        <li><kbd>Esc</kbd> Close panel / clear search</li>
+      </ul>
+    </div>
+  </div>
+
   <button type="button" class="filter-sheet-open" data-filter-sheet-open hidden>Filters</button>
   <div class="filter-sheet" data-filter-sheet hidden>
     <div class="filter-sheet-panel" role="dialog" aria-label="Search filters">
