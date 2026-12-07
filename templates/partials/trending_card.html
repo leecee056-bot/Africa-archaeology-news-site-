@@ -17,11 +17,11 @@
     {% endif %}
     <span class="trending-body">
       <span class="trending-meta">
-        <span class="kind-label">{{ item.kind | kind_label }}</span>
+        <span class="kind-label kind-{{ item.kind | kind_class }}">{{ item.kind | kind_label }}</span>
         <span class="meta-sep" aria-hidden="true">·</span>
-        <span class="source-name">{{ item.source }}</span>
+        <span class="source-name">{{ item.source | display_source }}</span>
       </span>
-      <span class="trending-title">{{ item.title }}</span>
+      <span class="trending-title">{{ item.title | display_title }}</span>
     </span>
   </a>
 </article>

@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="system">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="{{ site_tagline }}">
   <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#1E1A17">
   <title>{% block title %}{{ page_title | default(site_name) }}{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,11 +14,25 @@
   {% if feed_href %}
   <link rel="alternate" type="application/rss+xml" title="{{ site_name }} RSS" href="{{ feed_href }}">
   {% endif %}
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem("ana-theme");
+        if (stored === "light" || stored === "dark" || stored === "system") {
+          document.documentElement.setAttribute("data-theme", stored);
+        }
+      } catch (e) {}
+    })();
+  </script>
 </head>
-<body>
-  <a class="skip-link" href="#main">Skip to content</a>
+<body{% if updated_fresh %} class="is-fresh-update"{% endif %}>
+  <div class="skip-links">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <a class="skip-link" href="#latest">Skip to Latest</a>
+    <a class="skip-link" href="#site-search-q">Skip to Search</a>
+  </div>
 
-  <header class="site-header">
+  <header class="site-header" data-site-header>
     <div class="header-inner">
       <a class="brand" href="{{ home_href | default('index.html') }}">
         <span class="brand-mark" aria-hidden="true"></span>
@@ -26,28 +41,74 @@
           <span class="brand-tag">Africa's archaeology news</span>
         </span>
       </a>
-      <nav class="site-nav" aria-label="Primary">
+      <div class="header-actions">
+        <button
+          type="button"
+          class="icon-btn search-toggle"
+          data-search-toggle
+          aria-expanded="false"
+          aria-controls="header-search-panel"
+          title="Search"
+        >
+          <span class="visually-hidden">Open search</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/>
+            <path d="M16.5 16.5L21 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <div class="theme-toggle" data-theme-toggle>
+          <label class="visually-hidden" for="theme-select">Color theme</label>
+          <select id="theme-select" class="theme-select" data-theme-select>
+            <option value="system">System</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+        </div>
+        <button
+          type="button"
+          class="icon-btn nav-toggle"
+          data-nav-toggle
+          aria-expanded="false"
+          aria-controls="site-nav-drawer"
+          title="Menu"
+        >
+          <span class="visually-hidden">Open menu</span>
+          <span class="nav-toggle-bars" aria-hidden="true"></span>
+        </button>
+      </div>
+      <nav class="site-nav" aria-label="Primary" data-site-nav>
         {% for section in nav_sections %}
           {% if section.has_items %}
             <a href="{{ section.slug }}.html">{{ section.nav }}</a>
           {% endif %}
         {% endfor %}
+        {% if regions_href %}
+          <a href="{{ regions_href }}">Regions</a>
+        {% endif %}
       </nav>
     </div>
 
-    <div class="header-tools">
+    <div
+      id="header-search-panel"
+      class="header-tools"
+      data-search-panel
+      hidden
+    >
       <form class="site-search" role="search" data-site-search action="#" method="get">
         <div class="search-fields">
           <label class="search-label" for="site-search-q">Search</label>
-          <input
-            id="site-search-q"
-            class="search-input"
-            type="search"
-            name="q"
-            placeholder="Keyword search"
-            autocomplete="off"
-            spellcheck="false"
-          >
+          <div class="search-input-wrap">
+            <input
+              id="site-search-q"
+              class="search-input"
+              type="search"
+              name="q"
+              placeholder="Keyword search"
+              autocomplete="off"
+              spellcheck="false"
+            >
+            <button type="button" class="search-clear" data-search-clear hidden aria-label="Clear search">×</button>
+          </div>
           <label class="search-label" for="site-search-section">Section</label>
           <select
             id="site-search-section"
@@ -65,10 +126,35 @@
           <button class="btn btn-search" type="submit">Filter</button>
         </div>
         <p class="search-status" data-search-status aria-live="polite"></p>
+        <div class="search-empty-suggestions" data-search-suggestions hidden>
+          <p>No matches. Try:</p>
+          <div class="chip-row">
+            {% for tip in search_suggestions %}
+              <button type="button" class="chip" data-suggest="{{ tip }}">{{ tip }}</button>
+            {% endfor %}
+          </div>
+        </div>
         <noscript>
-          <p class="search-noscript">Keyword search and section filter need JavaScript. Every item below stays readable without it.</p>
+          <p class="search-noscript">Search needs JavaScript; section pages and RSS still work.</p>
         </noscript>
       </form>
+    </div>
+
+    <div id="site-nav-drawer" class="nav-drawer" data-nav-drawer hidden>
+      <nav aria-label="Sections and regions">
+        <p class="drawer-label">Sections</p>
+        {% for section in nav_sections %}
+          {% if section.has_items %}
+            <a href="{{ section.slug }}.html">{{ section.label }}</a>
+          {% endif %}
+        {% endfor %}
+        {% if region_nav %}
+          <p class="drawer-label">Regions</p>
+          {% for region in region_nav %}
+            <a href="{{ region.slug }}">{{ region.label }}</a>
+          {% endfor %}
+        {% endif %}
+      </nav>
     </div>
     <div class="header-strata" aria-hidden="true"></div>
   </header>
@@ -84,16 +170,19 @@
         <h2 id="discovery-brief-heading">Stay close to the dig</h2>
         <p>
           Archaeology News Africa updates automatically from public feeds and open APIs.
-          Newsletter signup arrives in a later release — for now, bookmark this page.
+          Newsletter signup arrives in a later release — for now, follow the RSS feed.
         </p>
         <p class="brief-note">Fully automatic publish · No AI summaries · Link-out aggregator</p>
         {% if feed_href %}
-          <p class="feed-link"><a href="{{ feed_href }}">Subscribe via RSS</a></p>
+          <p class="feed-link">
+            <a class="btn btn-primary btn-rss" href="{{ feed_href }}">Subscribe via RSS</a>
+          </p>
         {% endif %}
       </section>
 
       <div class="footer-meta">
-        <p class="last-updated">
+        <p class="trust-chip">Link-out aggregator · No AI summaries</p>
+        <p class="last-updated{% if updated_fresh %} is-fresh{% endif %}">
           Last updated
           <time datetime="{{ generated_at.isoformat() }}">{{ generated_at | format_date }} {{ generated_at.strftime('%H:%M') }} UTC</time>
         </p>
@@ -106,15 +195,21 @@
             <h3 id="sources-heading">Sources</h3>
             <ul>
               {% for name in source_names %}
-                <li>{{ name }}</li>
+                <li>{{ name | display_source }}</li>
               {% endfor %}
             </ul>
+            {% if sources_href %}
+              <p class="sources-dir-link"><a href="{{ sources_href }}">Full source directory</a></p>
+            {% endif %}
           </section>
         {% endif %}
         <p class="contact-note">
           Contact / removal requests:
-          <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>
-          (placeholder — replace via the CONTACT_EMAIL secret or variable)
+          {% if contact_is_placeholder %}
+            set <code>CONTACT_EMAIL</code> in the site environment to publish a public address.
+          {% else %}
+            <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>
+          {% endif %}
         </p>
       </div>
     </div>

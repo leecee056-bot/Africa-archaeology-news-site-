@@ -5,30 +5,28 @@
 <section class="hero{% if featured_thumb %} hero-has-image{% endif %}" aria-labelledby="hero-heading">
   <div class="hero-copy">
     <p class="eyebrow">Featured discovery</p>
-    <h1 id="hero-heading" class="brand-hero">Archaeology News Africa</h1>
     {% if featured %}
       <p class="hero-kicker">
-        <span class="kind-label">{{ featured.kind | kind_label }}</span>
+        <span class="kind-label kind-{{ featured.kind | kind_class }}">{{ featured.kind | kind_label }}</span>
         <span class="meta-sep" aria-hidden="true">·</span>
         <time datetime="{{ featured.published.isoformat() }}">{{ featured.published | format_date }}</time>
         <span class="meta-sep" aria-hidden="true">·</span>
-        <span class="source-name">{{ featured.source }}</span>
+        <span class="source-name">{{ featured.source | display_source }}</span>
       </p>
-      <p class="hero-headline">
-        <a href="{{ featured.url }}" rel="noopener noreferrer" target="_blank">{{ featured.title }}</a>
-      </p>
+      <h1 id="hero-heading" class="hero-headline">
+        <a href="{{ featured.url }}" rel="noopener noreferrer" target="_blank">{{ featured.title | display_title }}</a>
+      </h1>
       {% if featured.snippet %}
-        <p class="hero-support">{{ featured.snippet }}</p>
+        <p class="hero-support"{% if featured.snippet | snippet_lang %} lang="{{ featured.snippet | snippet_lang }}"{% endif %}>{{ featured.snippet | card_snippet(featured.title, 220) or featured.snippet }}</p>
       {% else %}
         <p class="hero-support">{{ intro }}</p>
       {% endif %}
       <p class="hero-cta">
         <a class="btn btn-primary" href="{{ featured.url }}" rel="noopener noreferrer" target="_blank">Read the original</a>
-        {% if nav_sections and nav_sections[0].has_items %}
-          <a class="btn btn-ghost" href="#latest">Browse discoveries</a>
-        {% endif %}
+        <a class="btn btn-ghost" href="#latest">Browse discoveries</a>
       </p>
     {% else %}
+      <h1 id="hero-heading" class="hero-headline hero-headline-fallback">Discoveries across Africa</h1>
       <p class="hero-support">{{ intro }}</p>
       <p class="hero-cta">
         <a class="btn btn-ghost" href="#sections">Browse sections</a>
@@ -40,12 +38,11 @@
       <img
         class="hero-image"
         src="{{ featured_thumb }}"
-        alt="Image for featured story: {{ featured.title }}"
+        alt=""
         decoding="async"
         referrerpolicy="no-referrer"
         onerror="this.removeAttribute('src'); this.classList.add('hero-image-failed'); this.alt='';"
       >
-
     {% else %}
       <div class="hero-placeholder" aria-hidden="true">
         <span class="dot-grid"></span>
@@ -56,21 +53,42 @@
 </section>
 
 {% if trending_strip %}
-<section id="trending" class="trending-strip-section" aria-labelledby="trending-heading">
+<section id="trending" class="trending-strip-section" aria-labelledby="trending-heading" data-rail>
   <div class="section-head trending-head">
     <h2 id="trending-heading">Latest / Trending</h2>
-    <p>A continent-wide mix across news, research, field notes and video — scroll sideways for more.</p>
+    <p class="section-deck">A continent-wide mix across news, research, field notes and video — scroll sideways for more.</p>
   </div>
-  <div class="trending-strip" tabindex="0" role="region" aria-label="Latest and trending stories">
-    <ul class="trending-track">
-      {% for item in trending_strip %}
-        <li class="trending-item">
-          {% include "partials/trending_card.html" %}
-        </li>
-      {% endfor %}
-    </ul>
+  <div class="rail trending-rail">
+    <div class="rail-controls">
+      <button type="button" data-rail-prev aria-label="Scroll trending left">‹</button>
+      <button type="button" data-rail-next aria-label="Scroll trending right">›</button>
+    </div>
+    <div
+      class="trending-strip rail-scroller"
+      tabindex="0"
+      role="region"
+      aria-label="Latest and trending stories"
+      data-rail-scroller
+    >
+      <ul class="trending-track">
+        {% for item in trending_strip %}
+          <li class="trending-item">
+            {% include "partials/trending_card.html" %}
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
   </div>
 </section>
+{% endif %}
+
+{% if coverage_callout %}
+<aside class="coverage-callout" aria-label="Continent coverage">
+  <p>
+    Egypt leads today’s mix —
+    <span class="coverage-also">Also today: {{ coverage_callout.also | join(', ') }}</span>
+  </p>
+</aside>
 {% endif %}
 
 {% if on_this_day or site_of_the_week %}
@@ -106,22 +124,30 @@
 </section>
 {% endif %}
 
-{% if latest_grid %}
 <section id="latest" class="latest-discoveries" aria-labelledby="latest-heading">
   <div class="section-head">
     <h2 id="latest-heading">Latest Discoveries</h2>
-    <p>Newest items across the hub, attributed to their original sources.</p>
+    <p class="section-deck">
+      {{ item_count }} item{% if item_count != 1 %}s{% endif %} in the hub · pipeline
+      <time datetime="{{ generated_at.isoformat() }}">{{ generated_at | format_date }} {{ generated_at.strftime('%H:%M') }} UTC</time>
+    </p>
   </div>
-  <ul class="discovery-grid">
-    {% for item in latest_grid %}
-      <li>
-        {% include "partials/item_card.html" %}
-      </li>
-    {% endfor %}
-  </ul>
-  <p class="empty-filter-note" hidden>No discoveries match this search.</p>
+  {% if latest_grid %}
+    <ul class="discovery-grid stagger-in">
+      {% for item in latest_grid %}
+        <li style="--stagger: {{ loop.index0 }}">
+          {% include "partials/item_card.html" %}
+        </li>
+      {% endfor %}
+    </ul>
+    <p class="see-all-wrap">
+      <a class="see-all" href="news.html">See all discoveries →</a>
+    </p>
+    <p class="empty-filter-note" hidden>No discoveries match this search.</p>
+  {% else %}
+    <p class="quiet-day">Quiet dig day — browse <a href="archive.html">Archive</a> / <a href="media.html">Watch</a>.</p>
+  {% endif %}
 </section>
-{% endif %}
 
 <section id="sections" class="home-sections" aria-label="Sections">
   <div class="intro-block">
@@ -133,42 +159,40 @@
     <section class="section-block" aria-labelledby="section-{{ block.slug }}-heading">
       <div class="section-head">
         <h2 id="section-{{ block.slug }}-heading">{{ block.label }}</h2>
-        <p>{{ block.blurb }}</p>
+        <p class="section-deck">{{ block.blurb }}</p>
         <a class="see-all" href="{{ block.slug }}.html">See all {{ block.label }} →</a>
       </div>
-      {% if block.slug == 'media' and block.video_entries %}
-        <h3 class="subsection-heading">Videos</h3>
-        <ul class="item-list media-video-list">
-          {% for item in block.video_entries %}
-            <li>
-              {% include "partials/item_card.html" %}
-            </li>
-          {% endfor %}
-        </ul>
-        {% set non_video = block.entries | rejectattr('kind', 'equalto', 'video') | list %}
-        {% if non_video %}
-          <h3 class="subsection-heading">Listen</h3>
-          <ul class="item-list">
-            {% for item in non_video %}
-              <li>
-                {% include "partials/item_card.html" %}
-              </li>
+
+      {% if block.slug == 'media' and (block.split_media or block.video_entries) %}
+        {% if block.watch_entries or block.video_entries %}
+          <h3 class="media-subhead subsection-heading">Watch</h3>
+          <ul class="item-list media-video-list">
+            {% for item in block.watch_entries or block.video_entries %}
+              <li>{% include "partials/item_card.html" %}</li>
             {% endfor %}
           </ul>
         {% endif %}
-      {% else %}
+        {% if block.listen_entries %}
+          <h3 class="media-subhead subsection-heading">Listen</h3>
+          <ul class="item-list">
+            {% for item in block.listen_entries %}
+              <li>{% include "partials/item_card.html" %}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      {% elif block.entries %}
         <ul class="item-list">
           {% for item in block.entries %}
-            <li>
-              {% include "partials/item_card.html" %}
-            </li>
+            <li>{% include "partials/item_card.html" %}</li>
           {% endfor %}
         </ul>
+      {% else %}
+        <p class="quiet-day">Quiet dig day — browse <a href="archive.html">Archive</a> / <a href="media.html">Watch</a>.</p>
       {% endif %}
       <p class="empty-filter-note" hidden>No items in this section match the current filter.</p>
     </section>
   {% else %}
-    <p class="empty-state">No items yet. Run the fetch pipeline to populate the site.</p>
+    <p class="quiet-day">Quiet dig day — browse <a href="archive.html">Archive</a> once the pipeline fills in, or open the <a href="feed.xml">RSS feed</a>.</p>
   {% endfor %}
 </section>
 {% endblock %}
