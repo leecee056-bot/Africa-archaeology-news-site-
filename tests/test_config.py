@@ -26,7 +26,12 @@ def test_load_sources_scholars_curated():
     source_list = sources.get("sources") or []
     assert isinstance(source_list, list)
     assert len(source_list) >= 1
-    assert all("name" in entry and "url" in entry for entry in source_list)
+    assert all("name" in entry and "type" in entry for entry in source_list)
+    for entry in source_list:
+        if entry.get("type") == "rss":
+            assert "url" in entry
+        else:
+            assert "query" in entry or "url" in entry
     assert scholars.get("scholars") == []
     assert curated.get("on_this_day") == []
     assert curated.get("site_of_the_week") == []

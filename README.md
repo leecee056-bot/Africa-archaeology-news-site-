@@ -22,13 +22,14 @@ Bold, discovery-led, earthy high-contrast UI:
 - Display: Bebas Neue · Body: Manrope · Labels: IBM Plex Mono
 - Dark header, featured discovery hero, Latest Discoveries grid, Discovery Brief footer band
 
-## Phase 4 — Persistence (current)
+## Phase 5 — API fetchers (current)
 
-This repository currently implements **Phase 4** from `BRIEF.md` section 13:
+This repository currently implements **Phase 5** from `BRIEF.md` section 13:
 
-- `src/store.py` loads and saves `data/items.json`, merges by id / canonical URL, and applies retention (news/field 90d, media 180d, research 365d, archive indefinite)
-- Every successful `python -m src.main` run merges fetched items into the store, then renders from the merged set
-- Jinja2 + Concept B CSS from Phase 3; RSS pipeline from Phase 2
+- API fetchers: GDELT DOC 2.0, OpenAlex, Crossref, Zenodo, Internet Archive (plus optional Guardian when `GUARDIAN_API_KEY` is set)
+- Shared HTTP helpers in `src/fetchers/common.py` (User-Agent, timeouts, retries, mailto via `CONTACT_EMAIL`)
+- Config entries in `config/sources.yaml` for news / research / archive APIs
+- Persistence + Jinja2 rendering from Phases 3–4; RSS pipeline from Phase 2
 
 ### Local setup
 
@@ -38,10 +39,15 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
+Optional env:
+
+- `CONTACT_EMAIL` — polite contact for OpenAlex/Crossref mailto (default placeholder)
+- `GUARDIAN_API_KEY` — enables The Guardian source; skipped cleanly when unset
+
 ### Fetch, persist and render
 
 ```bash
-python -m src.main --sections news
+python -m src.main --sections news,research,archive
 ```
 
 Open `output/index.html` in a browser. Useful flags:
@@ -49,7 +55,7 @@ Open `output/index.html` in a browser. Useful flags:
 ```bash
 python -m src.main --sections news --output-dir output
 python -m src.main --skip-fetch --items-path data/items.json   # retention + render store only
-python -m src.main --sections news --no-render                # fetch + persist, no HTML
+python -m src.main --sections research,archive --no-render    # fetch + persist, no HTML
 ```
 
 ### Tests
@@ -60,7 +66,7 @@ pytest
 
 ## Later phases
 
-Phases 5–9 follow `BRIEF.md` section 13 (API fetchers, scholars/media, curated features + site feed, GitHub Actions + Pages deploy, polish).
+Phases 6–9 follow `BRIEF.md` section 13 (scholars/media, curated features + site feed, GitHub Actions + Pages deploy, polish).
 
 ## License / attribution
 
