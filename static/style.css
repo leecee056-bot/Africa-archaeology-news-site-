@@ -2086,8 +2086,12 @@ html[data-density="compact"] .section-page .item-title {
   inset: 0;
   z-index: 70;
   background: rgba(20, 18, 16, 0.55);
-  display: grid;
+  display: none;
   align-items: end;
+}
+
+.filter-sheet:not([hidden]) {
+  display: grid;
 }
 
 .filter-sheet-panel {
