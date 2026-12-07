@@ -79,6 +79,10 @@ def test_render_site_writes_index_and_section(tmp_path: Path) -> None:
     assert "Example Archaeology" in index
     assert "ARTICLE" in index
     assert css.is_file()
+    assert (out / "feed.xml").is_file()
+    feed = (out / "feed.xml").read_text(encoding="utf-8")
+    assert "Kerma layers revealed" in feed
+    assert "Open access paper on Aksum" in feed
     assert "Kerma layers revealed" in news
     assert "Open access paper on Aksum" in research
     assert "PAPER" in research
@@ -90,6 +94,8 @@ def test_render_empty_site(tmp_path: Path) -> None:
     assert "Archaeology News Africa" in index
     assert "No items yet" in index
     assert not (out / "news.html").exists()
+    assert (out / "feed.xml").is_file()
+    assert "<channel>" in (out / "feed.xml").read_text(encoding="utf-8")
 
 
 def test_load_items_empty_file(tmp_path: Path) -> None:

@@ -1,4 +1,4 @@
-"""Entry point for Archaeology News Africa (Phase 6: scholars + media)."""
+"""Entry point for Archaeology News Africa (Phase 7: curated + feed)."""
 
 from __future__ import annotations
 
@@ -10,7 +10,9 @@ from pathlib import Path
 from typing import Any, Callable
 
 from src.config import load_all_configs
+from src.curated import select_curated_features
 from src.dedupe import dedupe_items
+from src.feed import DEFAULT_SITE_LINK
 from src.fetchers.bluesky import fetch_bluesky
 from src.fetchers.common import FetchError
 from src.fetchers.crossref import fetch_crossref
@@ -298,7 +300,7 @@ def format_summary(
     duplicates_removed = max(0, before_dedupe_count - len(deduped))
 
     lines = [
-        "Archaeology News Africa — Phase 6 scholars + media",
+        "Archaeology News Africa — Phase 7 curated features + feed",
         f"Requested sections: {', '.join(sections)}",
         f"Sources attempted: {attempted} (failed: {failed}, skipped: {skipped})",
         f"Items fetched: {fetched_total}, kept after filter: {kept_total}, "
@@ -341,12 +343,13 @@ def format_summary(
         lines.append(f"Items after merge + retention: {stored_count}")
     if output_dir is not None:
         lines.append(f"Wrote site to: {output_dir / 'index.html'}")
+        lines.append(f"Wrote feed to: {output_dir / 'feed.xml'}")
     return "\n".join(lines)
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Archaeology News Africa aggregator (Phase 6: scholars + media)"
+        description="Archaeology News Africa aggregator (Phase 7: curated + feed)"
     )
     parser.add_argument(
         "--sections",
@@ -407,9 +410,27 @@ def main(argv: list[str] | None = None) -> int:
         else f"retention-only update of {args.items_path}"
     )
 
+    curated = select_curated_features(configs.get("curated") or {})
+    on_this_day = curated.get("on_this_day")
+    site_of_the_week = curated.get("site_of_the_week")
+    if on_this_day is not None:
+        logging.info("On this day: %s", on_this_day.text[:80])
+    if site_of_the_week is not None:
+        logging.info(
+            "Site of the week: %s (%s)",
+            site_of_the_week.name,
+            site_of_the_week.country,
+        )
+
     output_dir: Path | None = None
     if not args.no_render:
-        output_dir = render_site(stored, args.output_dir)
+        output_dir = render_site(
+            stored,
+            args.output_dir,
+            on_this_day=on_this_day,
+            site_of_the_week=site_of_the_week,
+            site_link=DEFAULT_SITE_LINK,
+        )
 
     print(
         format_summary(

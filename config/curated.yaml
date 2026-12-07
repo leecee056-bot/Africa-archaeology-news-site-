@@ -1,19 +1,207 @@
 # Hand-written curated features (BRIEF.md section 6.6).
-# Phase 1: empty placeholders so config loading works.
-# Rotation by date is implemented in a later phase.
-#
-# on_this_day example:
-# - month: 11
-#   day: 4
-#   text: Example discovery note.
-#   url: https://example.com
-#
-# site_of_the_week example:
-# - name: Example Site
-#   country: Egypt
-#   description: Short description of the site.
-#   url: https://example.com
-#   image_credit: Wikimedia Commons / CC BY-SA
+# Rotation: On this day prefers exact month/day matches, otherwise day-of-year
+# index into this list. Site of the week rotates by ISO week number.
 
-on_this_day: []
-site_of_the_week: []
+on_this_day:
+  - month: 1
+    day: 3
+    year: 1898
+    text: "Flinders Petrie began recording rock inscriptions at Aswan, opening a season of survey that shaped early Egyptian archaeology."
+    url: https://en.wikipedia.org/wiki/Flinders_Petrie
+  - month: 1
+    day: 15
+    year: 1907
+    text: "Theodore Davis's team uncovered KV55 in the Valley of the Kings, a cache still debated for its Amarna-period royal remains."
+    url: https://en.wikipedia.org/wiki/KV55
+  - month: 2
+    day: 7
+    year: 1925
+    text: "Raymond Dart published the Taung Child (Australopithecus africanus) in Nature, announcing a landmark southern African fossil."
+    url: https://en.wikipedia.org/wiki/Taung_Child
+  - month: 2
+    day: 16
+    year: 1923
+    text: "Howard Carter opened the sealed doorway to Tutankhamun's burial chamber, revealing the intact sarcophagus."
+    url: https://en.wikipedia.org/wiki/Tutankhamun
+  - month: 3
+    day: 6
+    year: 1912
+    text: "Ludwig Borchardt's German expedition uncovered the painted limestone bust of Nefertiti at Amarna (Tell el-Amarna)."
+    url: https://en.wikipedia.org/wiki/Nefertiti_Bust
+  - month: 3
+    day: 19
+    year: 1999
+    text: "Reports highlighted engraved ochre from Blombos Cave, South Africa — early evidence of symbolic behaviour in Middle Stone Age Africa."
+    url: https://en.wikipedia.org/wiki/Blombos_Cave
+  - month: 4
+    day: 12
+    year: 1967
+    text: "UNESCO's International Campaign to Save the Monuments of Nubia accelerated as Abu Simbel temples were moved above Lake Nasser."
+    url: https://en.wikipedia.org/wiki/Abu_Simbel_temples
+  - month: 4
+    day: 26
+    year: 1922
+    text: "Work resumed that season in the Valley of the Kings leading toward Carter's discovery of Tutankhamun's tomb later that year."
+    url: https://en.wikipedia.org/wiki/Howard_Carter
+  - month: 5
+    day: 1
+    year: 1933
+    text: "Gold objects from Mapungubwe Hill, South Africa, entered wider scholarly discussion after excavations of the early state capital."
+    url: https://en.wikipedia.org/wiki/Mapungubwe
+  - month: 5
+    day: 18
+    year: 1871
+    text: "Karl Mauch sighted the stone ruins of Great Zimbabwe, drawing European attention to the medieval African city."
+    url: https://en.wikipedia.org/wiki/Great_Zimbabwe
+  - month: 6
+    day: 9
+    year: 2003
+    text: "Homo sapiens idaltu fossils from Herto, Ethiopia (Middle Awash) were formally described, documenting early modern humans in East Africa."
+    url: https://en.wikipedia.org/wiki/Homo_sapiens_idaltu
+  - month: 6
+    day: 21
+    year: 1960
+    text: "Mary and Louis Leakey's Olduvai research programme was in full swing, transforming knowledge of early stone-tool cultures in East Africa."
+    url: https://en.wikipedia.org/wiki/Olduvai_Gorge
+  - month: 7
+    day: 17
+    year: 1959
+    text: "Mary Leakey found OH 5 (Zinjanthropus / Paranthropus boisei) at Olduvai Gorge, Tanzania — a defining East African fossil discovery."
+    url: https://en.wikipedia.org/wiki/Paranthropus_boisei
+  - month: 7
+    day: 30
+    year: 1976
+    text: "Mary Leakey's team documented Laetoli footprint trails in Tanzania, preserving bipedal gait from about 3.6 million years ago."
+    url: https://en.wikipedia.org/wiki/Laetoli
+  - month: 8
+    day: 11
+    year: 2002
+    text: "Sahelanthropus tchadensis (Toumaï) from Chad was formally announced, pushing the African hominin record deeper into the late Miocene."
+    url: https://en.wikipedia.org/wiki/Sahelanthropus
+  - month: 8
+    day: 24
+    year: 1922
+    text: "Carter's workmen uncovered the first step of Tutankhamun's tomb staircase in the Valley of the Kings."
+    url: https://en.wikipedia.org/wiki/KV62
+  - month: 9
+    day: 12
+    year: 1991
+    text: "The UNESCO World Heritage listing for the Island of Gorée (Senegal) kept West African heritage archaeology and memory landscapes in global focus."
+    url: https://en.wikipedia.org/wiki/Gor%C3%A9e
+  - month: 9
+    day: 28
+    year: 1994
+    text: "Tim White's team announced Ardipithecus ramidus from the Middle Awash, Ethiopia, reshaping early hominin phylogeny."
+    url: https://en.wikipedia.org/wiki/Ardipithecus_ramidus
+  - month: 10
+    day: 10
+    year: 1975
+    text: "Further Hadar fieldwork after Lucy deepened the A. afarensis sample that anchors East African Pliocene human evolution."
+    url: https://en.wikipedia.org/wiki/Australopithecus_afarensis
+  - month: 10
+    day: 29
+    year: 1922
+    text: "Carter cleared debris to Tutankhamun's sealed doorway — the season that made Egyptian archaeology a global public story."
+    url: https://en.wikipedia.org/wiki/Tutankhamun%27s_mummy
+  - month: 11
+    day: 4
+    year: 1922
+    text: "Howard Carter made a tiny breach in Tutankhamun's tomb doorway and saw 'wonderful things' — the most famous Egyptian discovery of the century."
+    url: https://en.wikipedia.org/wiki/Tutankhamun
+  - month: 11
+    day: 24
+    year: 1974
+    text: "Donald Johanson and Tom Gray discovered Lucy (AL 288-1) at Hadar, Ethiopia — Australopithecus afarensis that transformed human-origins research."
+    url: https://en.wikipedia.org/wiki/Lucy_(Australopithecus)
+  - month: 12
+    day: 2
+    year: 1824
+    text: "Jean-François Champollion presented progress on Egyptian hieroglyphs after the Rosetta Stone, unlocking pharaonic texts for archaeology."
+    url: https://en.wikipedia.org/wiki/Jean-Fran%C3%A7ois_Champollion
+  - month: 12
+    day: 18
+    year: 1912
+    text: "Amarna finds, including Nefertiti's bust from that year's German season, reframed Akhenaten's capital in archaeological debate."
+    url: https://en.wikipedia.org/wiki/Amarna
+
+site_of_the_week:
+  - name: Great Zimbabwe
+    country: Zimbabwe
+    description: "A medieval stone city of dry-stone walls and enclosures that was a political and trade centre in southern Africa."
+    url: https://en.wikipedia.org/wiki/Great_Zimbabwe
+    image_credit: "Wikimedia Commons contributors / CC BY-SA"
+  - name: Olduvai Gorge
+    country: Tanzania
+    description: "A canyon in the eastern Serengeti with deep sequences of early stone tools and fossil hominins central to human-origins research."
+    url: https://en.wikipedia.org/wiki/Olduvai_Gorge
+    image_credit: "Wikimedia Commons contributors / CC BY-SA"
+  - name: Karnak Temple Complex
+    country: Egypt
+    description: "Vast Theban temples on the east bank of Luxor, expanded over centuries of pharaonic building and ritual."
+    url: https://en.wikipedia.org/wiki/Karnak
+    image_credit: "Wikimedia Commons contributors / CC BY-SA"
+  - name: Rock-Hewn Churches of Lalibela
+    country: Ethiopia
+    description: "Medieval churches carved from living rock, a UNESCO World Heritage pilgrimage landscape in the Ethiopian highlands."
+    url: https://en.wikipedia.org/wiki/Lalibela
+    image_credit: "Wikimedia Commons contributors / CC BY-SA"
+  - name: Jebel Barkal
+    country: Sudan
+    description: "A sacred Napatan mountain and temple complex near ancient Napata, heartland of Kushite kingship."
+    url: https://en.wikipedia.org/wiki/Jebel_Barkal
+    image_credit: "Wikimedia Commons contributors / CC BY-SA"
+  - name: Kerma
+    country: Sudan
+    description: "Capital of the Kerma culture on the Nile, with monumental mudbrick architecture and rich cemetery archaeology."
+    url: https://en.wikipedia.org/wiki/Kerma
+    image_credit: "Wikimedia Commons contributors / CC BY-SA"
+  - name: Aksum
+    country: Ethiopia
+    description: "Capital of the Aksumite kingdom, known for towering stelae, coinage and Red Sea trade networks."
+    url: https://en.wikipedia.org/wiki/Aksum
+    image_credit: "Wikimedia Commons contributors / CC BY-SA"
+  - name: Mapungubwe
+    country: South Africa
+    description: "An early southern African state capital at the Limpopo confluence, famous for goldwork and long-distance trade."
+    url: https://en.wikipedia.org/wiki/Mapungubwe
+    image_credit: "Wikimedia Commons contributors / CC BY-SA"
+  - name: Timbuktu
+    country: Mali
+    description: "Saharan trading city renowned for mudbrick mosques and manuscript libraries linking West Africa to wider Islamic scholarship."
+    url: https://en.wikipedia.org/wiki/Timbuktu
+    image_credit: "Wikimedia Commons contributors / CC BY-SA"
+  - name: Djenné-Djenno
+    country: Mali
+    description: "An early urban centre on the Inland Niger Delta with deep occupation sequences and terracotta traditions."
+    url: https://en.wikipedia.org/wiki/Djenn%C3%A9-Djenno
+    image_credit: "Wikimedia Commons contributors / CC BY-SA"
+  - name: Kilwa Kisiwani
+    country: Tanzania
+    description: "Swahili port city ruins on an island off southern Tanzania, once a major Indian Ocean trading entrepôt."
+    url: https://en.wikipedia.org/wiki/Kilwa_Kisiwani
+    image_credit: "Wikimedia Commons contributors / CC BY-SA"
+  - name: Leptis Magna
+    country: Libya
+    description: "A monumental Roman African city on the Mediterranean coast with theatres, basilicas and harbour works."
+    url: https://en.wikipedia.org/wiki/Leptis_Magna
+    image_credit: "Wikimedia Commons contributors / CC BY-SA"
+  - name: Volubilis
+    country: Morocco
+    description: "A Roman municipal site near Meknes with mosaics, arches and olive-oil presses at Africa's northwest edge."
+    url: https://en.wikipedia.org/wiki/Volubilis
+    image_credit: "Wikimedia Commons contributors / CC BY-SA"
+  - name: Carthage
+    country: Tunisia
+    description: "Phoenician then Roman metropolis on the Tunis gulf; cemeteries, harbours and urban strata document long Mediterranean ties."
+    url: https://en.wikipedia.org/wiki/Carthage
+    image_credit: "Wikimedia Commons contributors / CC BY-SA"
+  - name: Thimlich Ohinga
+    country: Kenya
+    description: "Dry-stone fortifications in western Kenya reflecting late Holocene settlement and community defence."
+    url: https://en.wikipedia.org/wiki/Thimlich_Ohinga
+    image_credit: "Wikimedia Commons contributors / CC BY-SA"
+  - name: Blombos Cave
+    country: South Africa
+    description: "Coastal Middle Stone Age site with ochre engravings, shell beads and early evidence of complex behaviour."
+    url: https://en.wikipedia.org/wiki/Blombos_Cave
+    image_credit: "Wikimedia Commons contributors / CC BY-SA"

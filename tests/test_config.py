@@ -47,8 +47,16 @@ def test_load_sources_scholars_curated():
             "africa_and_archaeology",
         }
         assert entry.get("bluesky") or entry.get("mastodon") or entry.get("blog_rss")
-    assert curated.get("on_this_day") == []
-    assert curated.get("site_of_the_week") == []
+    on_this_day = curated.get("on_this_day") or []
+    sites = curated.get("site_of_the_week") or []
+    assert isinstance(on_this_day, list) and len(on_this_day) >= 12
+    assert isinstance(sites, list) and len(sites) >= 8
+    for entry in on_this_day:
+        assert entry.get("month") and entry.get("day")
+        assert entry.get("text") and entry.get("url")
+    for entry in sites:
+        assert entry.get("name") and entry.get("country")
+        assert entry.get("description") and entry.get("url")
 
 
 def test_load_all_configs():

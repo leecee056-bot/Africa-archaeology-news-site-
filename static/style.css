@@ -502,6 +502,98 @@ a:focus-visible,
   letter-spacing: 0.04em;
 }
 
+/* —— Curated features (On this day / Site of the week) —— */
+.curated-features {
+  padding: clamp(1.75rem, 4vw, 2.75rem) 0 0;
+  border-top: 1px solid var(--border);
+  background:
+    linear-gradient(180deg, rgba(107, 116, 82, 0.08), transparent 70%);
+}
+
+.curated-grid {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 0 var(--space);
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+@media (min-width: 800px) {
+  .curated-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 2.5rem;
+  }
+}
+
+.curated-feature {
+  padding: 0 0 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.curated-feature .eyebrow {
+  color: var(--terracotta);
+}
+
+.curated-title {
+  margin: 0 0 0.65rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 3.5vw, 2.35rem);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.curated-meta {
+  margin: 0 0 0.65rem;
+}
+
+.curated-text {
+  margin: 0 0 0.85rem;
+  color: var(--muted);
+  max-width: 36rem;
+}
+
+.curated-credit {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.curated-cta {
+  margin: 0;
+}
+
+.curated-cta a {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--terracotta);
+  border-bottom: 1px solid transparent;
+}
+
+.curated-cta a:hover {
+  color: var(--ochre);
+  border-bottom-color: var(--ochre);
+}
+
+.feed-link {
+  margin: 0.85rem 0 0;
+}
+
+.feed-link a {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
 /* —— Latest discoveries —— */
 .latest-discoveries {
   padding: clamp(2.5rem, 6vw, 4rem) 0 1rem;

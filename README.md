@@ -11,7 +11,7 @@ A free, config-driven static aggregator for African archaeology: news, research,
 - No AI — plain fetching, keyword matching and sorting only
 - Free to run — free tiers or keyless APIs only
 - Static output — HTML files on GitHub Pages
-- Config-driven — sources, keywords and scholars live under `config/`
+- Config-driven — sources, keywords, scholars and curated features live under `config/`
 - Resilient and respectful — broken sources are skipped; link out; rate-limit
 
 ## Design (Concept B)
@@ -20,17 +20,17 @@ Bold, discovery-led, earthy high-contrast UI:
 
 - Palette: Earth `#1E1A17`, Bone `#E1E0DA`, Ochre `#C58A2B`, Terracotta `#9F4D2E`, Olive `#6B7452`, Rust `#8C3B2A`
 - Display: Bebas Neue · Body: Manrope · Labels: IBM Plex Mono
-- Dark header, featured discovery hero, Latest Discoveries grid, Discovery Brief footer band
+- Dark header, featured discovery hero, curated On this day / Site of the week, Latest Discoveries grid, Discovery Brief footer band
 
-## Phase 6 — Scholars and media (current)
+## Phase 7 — Curated features and feed (current)
 
-This repository currently implements **Phase 6** from `BRIEF.md` section 13:
+This repository currently implements **Phase 7** from `BRIEF.md` section 13:
 
-- Field scholars from `config/scholars.yaml` (Bluesky public author-feed API, Mastodon profile `.rss`, blog/Substack RSS)
-- Per-scholar filter mode (`none` / `archaeology_only` / `africa_and_archaeology`)
-- Watch & Listen media from YouTube channel feeds and archaeology podcast RSS in `config/sources.yaml`
-- Video thumbnails hotlinked; items link out (no autoplay embeds)
-- Persistence + Jinja2 rendering from Phases 3–4; RSS + API fetchers from Phases 2 and 5
+- Hand-written `config/curated.yaml` with On this day and Site of the week entries
+- Automatic rotation: On this day by month/day (day-of-year fallback); Site of the week by ISO week
+- Home page shows both curated blocks near the top (after the hero)
+- `output/feed.xml` RSS of the latest site items across sections
+- Persistence + Jinja2 rendering; RSS + API + scholars/media fetchers from earlier phases
 
 ### Local setup
 
@@ -51,7 +51,7 @@ Optional env:
 python -m src.main --sections news,research,field,media,archive
 ```
 
-Open `output/index.html` in a browser. Useful flags:
+Open `output/index.html` in a browser. Subscribe via `output/feed.xml`. Useful flags:
 
 ```bash
 python -m src.main --sections field,media --output-dir output
@@ -67,8 +67,8 @@ pytest
 
 ## Later phases
 
-Phases 7–9 follow `BRIEF.md` section 13 (curated features + site feed, GitHub Actions + Pages deploy, polish).
+Phases 8–9 follow `BRIEF.md` section 13 (GitHub Actions + Pages deploy, polish).
 
 ## License / attribution
 
-Aggregator only: headlines, sources, dates and source-supplied snippets with outbound links. See `BRIEF.md` for legal and ethical notes.
+Aggregator only: headlines, sources, dates and source-supplied snippets with outbound links. Curated On this day / Site of the week notes are short hand-written pointers with links. See `BRIEF.md` for legal and ethical notes.

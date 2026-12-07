@@ -44,6 +44,39 @@
   </div>
 </section>
 
+{% if on_this_day or site_of_the_week %}
+<section id="curated" class="curated-features" aria-label="Curated features">
+  <div class="curated-grid">
+    {% if on_this_day %}
+      <article class="curated-feature curated-on-this-day">
+        <p class="eyebrow">{{ on_this_day.heading }}</p>
+        <h2 class="curated-title">On this day</h2>
+        <p class="curated-text">{{ on_this_day.text }}</p>
+        <p class="curated-cta">
+          <a href="{{ on_this_day.url }}" rel="noopener noreferrer" target="_blank">Read more</a>
+        </p>
+      </article>
+    {% endif %}
+    {% if site_of_the_week %}
+      <article class="curated-feature curated-site-of-week">
+        <p class="eyebrow">{{ site_of_the_week.heading }}</p>
+        <h2 class="curated-title">{{ site_of_the_week.name }}</h2>
+        <p class="curated-meta">
+          <span class="source-name">{{ site_of_the_week.country }}</span>
+        </p>
+        <p class="curated-text">{{ site_of_the_week.description }}</p>
+        {% if site_of_the_week.image_credit %}
+          <p class="curated-credit">Image credit: {{ site_of_the_week.image_credit }}</p>
+        {% endif %}
+        <p class="curated-cta">
+          <a href="{{ site_of_the_week.url }}" rel="noopener noreferrer" target="_blank">Explore the site</a>
+        </p>
+      </article>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
 {% if latest_grid %}
 <section id="latest" class="latest-discoveries" aria-labelledby="latest-heading">
   <div class="section-head">

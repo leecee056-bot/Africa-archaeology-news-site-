@@ -9,6 +9,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ static_prefix | default('static') }}/style.css">
+  {% if feed_href %}
+  <link rel="alternate" type="application/rss+xml" title="{{ site_name }} RSS" href="{{ feed_href }}">
+  {% endif %}
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -47,6 +50,9 @@
           Newsletter signup arrives in a later release — for now, bookmark this page.
         </p>
         <p class="brief-note">Fully automatic publish · No AI summaries · Link-out aggregator</p>
+        {% if feed_href %}
+          <p class="feed-link"><a href="{{ feed_href }}">Subscribe via RSS</a></p>
+        {% endif %}
       </section>
 
       <div class="footer-meta">
