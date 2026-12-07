@@ -205,3 +205,38 @@ site_of_the_week:
     description: "Coastal Middle Stone Age site with ochre engravings, shell beads and early evidence of complex behaviour."
     url: https://en.wikipedia.org/wiki/Blombos_Cave
     image_credit: "Wikimedia Commons contributors / CC BY-SA"
+  - name: Khami Ruins
+    country: Zimbabwe
+    description: "Stone-walled capital of the Torwa state near Bulawayo, a successor landscape to Great Zimbabwe."
+    url: https://en.wikipedia.org/wiki/Khami
+    image_credit: "Wikimedia Commons contributors / CC BY-SA"
+  - name: Gedi
+    country: Kenya
+    description: "Swahili stone town ruins inland from Watamu, with mosques, houses and a deep Indian Ocean trade sequence."
+    url: https://en.wikipedia.org/wiki/Ruins_of_Gedi
+    image_credit: "Wikimedia Commons contributors / CC BY-SA"
+  - name: Stone Circles of Senegambia
+    country: Senegal
+    description: "Laterite megalithic burial monuments along the Gambia River, among West Africa's densest prehistoric landscapes."
+    url: https://en.wikipedia.org/wiki/Senegambian_stone_circles
+    image_credit: "Wikimedia Commons contributors / CC BY-SA"
+  - name: Meroë
+    country: Sudan
+    description: "Royal city of Kush with pyramid cemeteries, temples and ironworking evidence on the Nile's Island of Meroe."
+    url: https://en.wikipedia.org/wiki/Mero%C3%AB
+    image_credit: "Wikimedia Commons contributors / CC BY-SA"
+  - name: Melka Kunture
+    country: Ethiopia
+    description: "Highland Acheulean and later Palaeolithic localities near Addis Ababa with long stone-tool sequences."
+    url: https://en.wikipedia.org/wiki/Melka_Kunture
+    image_credit: "Wikimedia Commons contributors / CC BY-SA"
+  - name: Ruins of Loropéni
+    country: Burkina Faso
+    description: "Large laterite stone enclosure linked to West African gold-trade networks south of the Niger Bend."
+    url: https://en.wikipedia.org/wiki/Ruins_of_Lorop%C3%A9ni
+    image_credit: "Wikimedia Commons contributors / CC BY-SA"
+  - name: Jebel Irhoud
+    country: Morocco
+    description: "North African cave locality central to early Homo sapiens fossil and Middle Stone Age research."
+    url: https://en.wikipedia.org/wiki/Jebel_Irhoud
+    image_credit: "Wikimedia Commons contributors / CC BY-SA"

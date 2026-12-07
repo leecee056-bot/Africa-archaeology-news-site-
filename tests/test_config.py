@@ -35,6 +35,15 @@ def test_load_keywords():
         "Togo",
         "Mauritania",
         "Gabon",
+        "Khami",
+        "Gedi",
+        "Thimlich Ohinga",
+        "Twyfelfontein",
+        "Loropéni",
+        "Mbanza Kongo",
+        "Melka Kunture",
+        "Wassu",
+        "Leptis Magna",
     ):
         assert term in africa, f"Missing coverage keyword: {term}"
     archaeology = set(keywords["archaeology"])
@@ -167,8 +176,10 @@ def test_load_sources_scholars_curated():
     assert not soft_heritage, f"Google News queries must not use soft heritage: {soft_heritage}"
     openalex = [entry for entry in source_list if entry.get("type") == "openalex"]
     crossref = [entry for entry in source_list if entry.get("type") == "crossref"]
-    assert len(openalex) >= 6, "Expect core OpenAlex plus Sub-Saharan field + diaspora queries"
-    assert len(crossref) >= 5, "Expect core Crossref plus Sub-Saharan / East / Southern queries"
+    assert len(openalex) >= 7, "Expect core OpenAlex plus dig sites + Sub-Saharan field + diaspora"
+    assert len(crossref) >= 6, "Expect core Crossref plus dig sites + Sub-Saharan / East / Southern"
+    assert any("dig sites" in entry.get("name", "").lower() for entry in openalex)
+    assert any("dig sites" in entry.get("name", "").lower() for entry in crossref)
     assert any("Sub-Saharan field" in entry.get("name", "") for entry in openalex)
     assert any("diaspora" in entry.get("name", "").lower() for entry in openalex)
     assert any("Sub-Saharan excavation" in entry.get("name", "") for entry in crossref)
@@ -283,7 +294,10 @@ def test_load_sources_scholars_curated():
     on_this_day = curated.get("on_this_day") or []
     sites = curated.get("site_of_the_week") or []
     assert isinstance(on_this_day, list) and len(on_this_day) >= 12
-    assert isinstance(sites, list) and len(sites) >= 8
+    assert isinstance(sites, list) and len(sites) >= 20
+    site_names = " ".join(entry.get("name", "") for entry in sites)
+    for place in ("Great Zimbabwe", "Gedi", "Meroë", "Khami Ruins", "Jebel Irhoud"):
+        assert place in site_names, f"Missing curated site rotation entry: {place}"
     for entry in on_this_day:
         assert entry.get("month") and entry.get("day")
         assert entry.get("text") and entry.get("url")
@@ -291,7 +305,18 @@ def test_load_sources_scholars_curated():
         assert entry.get("name") and entry.get("country")
         assert entry.get("description") and entry.get("url")
 
+    heritage = load_config("heritage_sites")
+    heritage_sites = heritage.get("sites") or []
+    assert len(heritage_sites) >= 30
+    assert heritage.get("extra_queries"), "Expect museum/journal extra auto queries"
+
 
 def test_load_all_configs():
     configs = load_all_configs()
-    assert set(configs) == {"sources", "keywords", "scholars", "curated"}
+    assert set(configs) == {
+        "sources",
+        "keywords",
+        "scholars",
+        "curated",
+        "heritage_sites",
+    }

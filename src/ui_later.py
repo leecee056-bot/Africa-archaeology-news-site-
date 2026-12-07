@@ -34,14 +34,24 @@ def _place_helpers():
 ATLAS_PINS: tuple[dict[str, Any], ...] = (
     {"name": "Giza", "country": "Egypt", "lat": 29.9792, "lon": 31.1342},
     {"name": "Kerma", "country": "Sudan", "lat": 19.6006, "lon": 30.4097},
+    {"name": "Meroë", "country": "Sudan", "lat": 16.9360, "lon": 33.7490},
     {"name": "Aksum", "country": "Ethiopia", "lat": 14.1323, "lon": 38.7192},
+    {"name": "Lalibela", "country": "Ethiopia", "lat": 12.0310, "lon": 39.0470},
     {"name": "Olduvai", "country": "Tanzania", "lat": -2.9958, "lon": 35.3500},
+    {"name": "Kilwa Kisiwani", "country": "Tanzania", "lat": -8.9578, "lon": 39.5128},
     {"name": "Blombos Cave", "country": "South Africa", "lat": -34.4147, "lon": 21.2225},
+    {"name": "Mapungubwe", "country": "South Africa", "lat": -22.2117, "lon": 29.3889},
     {"name": "Timbuktu", "country": "Mali", "lat": 16.7666, "lon": -3.0026},
+    {"name": "Djenné", "country": "Mali", "lat": 13.9061, "lon": -4.5533},
     {"name": "Great Zimbabwe", "country": "Zimbabwe", "lat": -20.2682, "lon": 30.9335},
+    {"name": "Khami", "country": "Zimbabwe", "lat": -20.1580, "lon": 28.4230},
     {"name": "Carthage", "country": "Tunisia", "lat": 36.8528, "lon": 10.3233},
     {"name": "Volubilis", "country": "Morocco", "lat": 34.0706, "lon": -5.5550},
+    {"name": "Jebel Irhoud", "country": "Morocco", "lat": 31.8540, "lon": -8.8730},
     {"name": "Thimlich Ohinga", "country": "Kenya", "lat": -0.8880, "lon": 34.3250},
+    {"name": "Gedi", "country": "Kenya", "lat": -3.3097, "lon": 40.0172},
+    {"name": "Leptis Magna", "country": "Libya", "lat": 32.6394, "lon": 14.2903},
+    {"name": "Igbo-Ukwu", "country": "Nigeria", "lat": 6.0186, "lon": 7.0200},
 )
 
 # Simplified country id → path fragment for SVG choropleth lite (subset).

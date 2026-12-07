@@ -30,6 +30,7 @@ from src.filters import (
     matches_keywords,
     merged_exclusions,
 )
+from src.heritage_sites import merge_sources_with_heritage
 from src.models import Item
 from src.render import DEFAULT_OUTPUT_DIR, collect_source_names, render_site
 from src.store import update_store
@@ -208,9 +209,17 @@ def _process_entry(
     return row
 
 
+def _sources_doc_with_heritage(configs: dict) -> dict:
+    """Merge static sources.yaml with generated heritage-site feeds."""
+    return merge_sources_with_heritage(
+        configs.get("sources") or {},
+        configs.get("heritage_sites") or {},
+    )
+
+
 def run_pipeline(configs: dict, sections: list[str]) -> tuple[list[SourceStats], list[Item]]:
     """Fetch, filter and dedupe configured sources for the requested sections."""
-    sources_doc = configs.get("sources") or {}
+    sources_doc = _sources_doc_with_heritage(configs)
     scholars_doc = configs.get("scholars") or {}
     keywords = configs.get("keywords") or {}
     africa = list(keywords.get("africa") or [])
@@ -440,12 +449,13 @@ def main(argv: list[str] | None = None) -> int:
     africa = list(keywords.get("africa") or [])
     archaeology = list(keywords.get("archaeology") or [])
     exclusions = list(keywords.get("exclusions") or [])
+    sources_doc = _sources_doc_with_heritage(configs)
     source_modes = build_source_filter_modes(
-        configs.get("sources") or {},
+        sources_doc,
         configs.get("scholars") or {},
     )
     exclusion_overlays = build_source_exclusion_overlays(
-        configs.get("sources") or {},
+        sources_doc,
         configs.get("scholars") or {},
     )
     stored = update_store(
@@ -479,7 +489,7 @@ def main(argv: list[str] | None = None) -> int:
     output_dir: Path | None = None
     if not args.no_render:
         source_names = collect_source_names(
-            configs.get("sources") or {},
+            sources_doc,
             configs.get("scholars") or {},
         )
         output_dir = render_site(

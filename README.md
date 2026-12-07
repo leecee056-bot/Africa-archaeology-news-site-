@@ -62,6 +62,10 @@ pytest
 
 Edit only `config/sources.yaml` (no AI, no paid APIs, free RSS or keyless APIs only). Verify the feed returns XML before opening a PR. Prefer dig / fossil / excavation / artefact queries over soft “heritage” wording. Near East–only channels need hard Africa co-match (`africa_and_archaeology`) or should not be added.
 
+### Tracked archaeological / historical places
+
+Add places to `config/heritage_sites.yaml`. Each enabled site expands automatically into a dig-focused Google News RSS query (`Google News site · …`) at pipeline runtime. Optional `extra_queries` cover museum and journal link-out searches. Queries must never use soft “heritage” / tourism wording — site proper names + archaeology/excavation/fossil terms only. On this day, Site of the week, calendar, and hero rotation stay fully automatic.
+
 Each entry needs:
 
 | Field | Notes |
