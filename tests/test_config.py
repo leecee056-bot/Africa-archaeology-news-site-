@@ -167,8 +167,17 @@ def test_load_sources_scholars_curated():
     assert not soft_heritage, f"Google News queries must not use soft heritage: {soft_heritage}"
     openalex = [entry for entry in source_list if entry.get("type") == "openalex"]
     crossref = [entry for entry in source_list if entry.get("type") == "crossref"]
-    assert len(openalex) >= 4, "Expect archaeology + paleontology + anthropology + palaeoanthropology OpenAlex"
-    assert len(crossref) >= 3, "Expect archaeology + paleontology + West Africa Crossref queries"
+    assert len(openalex) >= 6, "Expect core OpenAlex plus Sub-Saharan field + diaspora queries"
+    assert len(crossref) >= 5, "Expect core Crossref plus Sub-Saharan / East / Southern queries"
+    assert any("Sub-Saharan field" in entry.get("name", "") for entry in openalex)
+    assert any("diaspora" in entry.get("name", "").lower() for entry in openalex)
+    assert any("Sub-Saharan excavation" in entry.get("name", "") for entry in crossref)
+    assert any(
+        "Sub-Saharan field digs" in entry.get("name", "") for entry in google_news
+    )
+    assert any(
+        "African diaspora archaeology" in entry.get("name", "") for entry in google_news
+    )
     assert any(entry.get("weight", 0) >= 10 for entry in source_list), "Primary outlets need weights"
     ancient = next(entry for entry in source_list if entry.get("name") == "Ancient Origins")
     assert "Atlantis" in (ancient.get("exclusions") or [])
@@ -253,7 +262,16 @@ def test_load_sources_scholars_curated():
 
     scholar_list = scholars.get("scholars") or []
     assert isinstance(scholar_list, list)
-    assert len(scholar_list) >= 1
+    assert len(scholar_list) >= 16, "Expect expanded Sub-Saharan + diaspora scholar feeds"
+    scholar_names = " ".join(entry.get("name", "") for entry in scholar_list)
+    for name in (
+        "Peter R. Coutros",
+        "Deg Zed",
+        "Robert Patalano",
+        "African Paleosciences Student Society",
+        "Society of Africanist Archaeologists",
+    ):
+        assert name in scholar_names, f"Missing scholar feed: {name}"
     for entry in scholar_list:
         assert entry.get("name")
         assert entry.get("filter") in {

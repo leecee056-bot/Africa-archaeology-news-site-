@@ -218,10 +218,21 @@
   }
 
   if (header) {
-    var onScroll = function () {
-      header.classList.toggle("is-compact", window.scrollY > 48);
+    var compact = false;
+    var compactPending = false;
+    var syncCompact = function () {
+      compactPending = false;
+      var next = window.scrollY > 64;
+      if (next === compact) return;
+      compact = next;
+      header.classList.toggle("is-compact", compact);
     };
-    onScroll();
+    var onScroll = function () {
+      if (compactPending) return;
+      compactPending = true;
+      window.requestAnimationFrame(syncCompact);
+    };
+    syncCompact();
     window.addEventListener("scroll", onScroll, { passive: true });
   }
 

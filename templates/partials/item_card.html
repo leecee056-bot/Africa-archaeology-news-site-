@@ -20,19 +20,12 @@
         loading="lazy"
         decoding="async"
         referrerpolicy="no-referrer"
-        onerror="this.closest('.item-thumb')?.remove()"
+        onerror="this.closest('.item-thumb')?.remove(); this.closest('.item-card')?.classList.add('no-thumb');"
       >
       {% if is_av %}
         <span class="play-overlay" aria-hidden="true"></span>
       {% endif %}
     </a>
-  {% else %}
-    <div class="item-thumb item-thumb-fallback" aria-hidden="true">
-      <span class="kind-glyph kind-glyph-{{ item.kind | kind_class }}"></span>
-      {% if is_av %}
-        <span class="play-overlay" aria-hidden="true"></span>
-      {% endif %}
-    </div>
   {% endif %}
   <div class="item-body">
     <p class="item-meta">

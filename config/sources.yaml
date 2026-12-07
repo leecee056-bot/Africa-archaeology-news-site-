@@ -536,6 +536,27 @@ sources:
   kind: article
   weight: 8
   type: rss
+- name: Google News Sub-Saharan field digs
+  url: https://news.google.com/rss/search?q=%22Sub-Saharan%22+OR+%22sub-Saharan+Africa%22+(excavation+OR+%22field+archaeology%22+OR+%22archaeological+survey%22+OR+%22dig+season%22+OR+%22excavation+report%22)&hl=en-US&gl=US&ceid=US:en
+  section: news
+  filter: africa_and_archaeology
+  kind: article
+  weight: 9
+  type: rss
+- name: Google News African diaspora archaeology
+  url: https://news.google.com/rss/search?q=(%22African+diaspora%22+OR+%22Black+Atlantic%22+OR+%22Africanist+archaeology%22)+(archaeology+OR+excavation+OR+artifact+OR+artefact)&hl=en-US&gl=US&ceid=US:en
+  section: news
+  filter: africa_and_archaeology
+  kind: article
+  weight: 8
+  type: rss
+- name: Google News Southern Africa field archaeology
+  url: https://news.google.com/rss/search?q=(%22South+Africa%22+OR+Zimbabwe+OR+Namibia+OR+Botswana+OR+Lesotho)+(excavation+OR+%22field+school%22+OR+%22archaeological+site%22+OR+Blombos+OR+Mapungubwe)+(archaeology+OR+fossil)&hl=en-US&gl=US&ceid=US:en
+  section: news
+  filter: africa_and_archaeology
+  kind: article
+  weight: 8
+  type: rss
 - name: GDELT African archaeology
   type: gdelt
   query: "(Africa OR African OR Kenya OR Tanzania OR Uganda OR Nigeria OR Ghana OR Senegal OR Mali OR\
@@ -577,7 +598,7 @@ sources:
   section: research
   filter: africa_and_archaeology
   kind: paper
-  per_page: 25
+  per_page: 35
   weight: 8
 - name: OpenAlex African paleontology
   type: openalex
@@ -608,7 +629,7 @@ sources:
   section: research
   filter: africa_and_archaeology
   kind: paper
-  rows: 25
+  rows: 35
   weight: 8
 - name: Crossref African paleontology
   type: crossref
@@ -646,8 +667,57 @@ sources:
   section: research
   filter: africa_and_archaeology
   kind: paper
-  rows: 25
+  rows: 30
   weight: 9
+- name: OpenAlex Sub-Saharan field archaeology
+  type: openalex
+  query: '"field archaeology" Africa OR excavation Africa OR "excavation report" Africa OR "archaeological
+    survey" Africa OR "rescue archaeology" Africa OR "heritage management" Africa archaeology OR "community
+    archaeology" Kenya OR "community archaeology" Ghana OR "community archaeology" Nigeria OR "community
+    archaeology" "South Africa" OR "field school" archaeology Africa'
+  section: research
+  filter: africa_and_archaeology
+  kind: paper
+  per_page: 30
+  weight: 9
+- name: OpenAlex diaspora African archaeology
+  type: openalex
+  query: '"African diaspora" archaeology OR "African American" archaeology Africa OR "Black Atlantic"
+    archaeology OR "transatlantic" archaeology Africa OR "Africanist archaeology" OR "African archaeology"
+    diaspora'
+  section: research
+  filter: africa_and_archaeology
+  kind: paper
+  per_page: 25
+  weight: 8
+- name: Crossref Sub-Saharan excavation
+  type: crossref
+  query: 'excavation Africa OR "field archaeology" Africa OR "archaeological survey" "West Africa" OR
+    "excavation report" Kenya OR "excavation report" Nigeria OR "excavation report" "South Africa" OR
+    "rescue archaeology" Africa'
+  section: research
+  filter: africa_and_archaeology
+  kind: paper
+  rows: 30
+  weight: 9
+- name: Crossref East African archaeology
+  type: crossref
+  query: '"East African archaeology" OR Olduvai OR "Koobi Fora" OR Aksum OR "Great Lakes" archaeology
+    Africa OR "rift valley" archaeology OR "Swahili archaeology"'
+  section: research
+  filter: africa_and_archaeology
+  kind: paper
+  rows: 25
+  weight: 8
+- name: Crossref Southern African archaeology
+  type: crossref
+  query: '"Southern African archaeology" OR Blombos OR Sterkfontein OR Mapungubwe OR "Rising Star" OR
+    "Howiesons Poort" OR "Middle Stone Age" "South Africa"'
+  section: research
+  filter: africa_and_archaeology
+  kind: paper
+  rows: 25
+  weight: 8
 - name: Internet Archive African archaeology
   type: internet_archive
   query: (title:("African archaeology" OR "archaeology of Africa" OR "Egyptian archaeology" OR Egyptology

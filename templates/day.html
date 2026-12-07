@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section-page day-page" aria-labelledby="day-heading">
+  <header class="section-page-head">
+    <p class="eyebrow">Day log</p>
+    <h1 id="day-heading">{{ day_label }}</h1>
+    <p class="section-deck">
+      Stories captured for this calendar day.
+      {% if item_count %}{{ item_count }} item{{ '' if item_count == 1 else 's' }}.{% endif %}
+    </p>
+    <p class="day-nav-links">
+      <a class="back-home" href="calendar.html">← All days</a>
+      {% if prev_day_href %}
+        <a href="{{ prev_day_href }}">← {{ prev_day_label }}</a>
+      {% endif %}
+      {% if next_day_href %}
+        <a href="{{ next_day_href }}">{{ next_day_label }} →</a>
+      {% endif %}
+      <a class="back-home" href="index.html">Home</a>
+    </p>
+  </header>
+
+  {% if items %}
+    <ul class="item-list">
+      {% for item in items %}
+        <li>{% include "partials/item_card.html" %}</li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="quiet-day">
+      Quiet dig day — browse <a href="calendar.html">other days</a>
+      or the <a href="archive.html">Archive</a>.
+    </p>
+  {% endif %}
+</section>
+{% endblock %}

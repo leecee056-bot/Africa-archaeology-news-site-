@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section-page calendar-page" aria-labelledby="calendar-heading">
+  <header class="section-page-head">
+    <p class="eyebrow">Day log</p>
+    <h1 id="calendar-heading">Browse by day</h1>
+    <p class="section-deck">
+      A revisitable calendar of hub editions starting {{ calendar_start_label }}.
+      Each scheduled update grows that day’s log.
+    </p>
+    <p><a class="back-home" href="index.html">← Back to home</a></p>
+  </header>
+
+  {% if calendar_days %}
+    <ol class="calendar-day-list">
+      {% for day in calendar_days %}
+        <li class="calendar-day-row{% if not day.has_log %} is-empty{% endif %}">
+          <a class="calendar-day-link" href="{{ day.href }}">
+            <time datetime="{{ day.iso }}">{{ day.label }}</time>
+            <span class="calendar-day-count">
+              {% if day.count %}{{ day.count }} stor{{ 'y' if day.count == 1 else 'ies' }}{% else %}Quiet dig day{% endif %}
+            </span>
+          </a>
+        </li>
+      {% endfor %}
+    </ol>
+  {% else %}
+    <p class="quiet-day">The day calendar begins on {{ calendar_start_label }}.</p>
+  {% endif %}
+</section>
+{% endblock %}

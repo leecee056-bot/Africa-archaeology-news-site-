@@ -244,12 +244,12 @@ def pick_carousel(items: Sequence[Item], *, limit: int = HERO_CAROUSEL_LIMIT) ->
                 ):
                     deferred.append(candidate)
                     continue
-                # Prefer HQ images for the hero: defer low/no-thumb when better
-                # pictured candidates remain in any queue.
+                # Prefer ≥720p-class images for the hero: defer low/no-thumb when
+                # better pictured candidates remain in any queue.
                 quality = thumbnail_quality(candidate.thumbnail)
-                if quality < 50:
+                if quality < 72:
                     better_exists = any(
-                        thumbnail_quality(item.thumbnail) >= 50
+                        thumbnail_quality(item.thumbnail) >= 72
                         for pool in queues.values()
                         for item in pool
                         if item.id not in seen and _source_key(item) not in seen_sources

@@ -68,6 +68,13 @@ def test_usable_thumbnail_skips_google_news_logo() -> None:
         == "https://i.ytimg.com/vi/abc/maxresdefault.jpg"
     )
     assert thumbnail_quality("https://i.ytimg.com/vi/abc/maxresdefault.jpg") >= 80
+    assert thumbnail_quality("https://i.ytimg.com/vi/abc/hq720.jpg") >= 90
+    # Tiny YouTube tokens are upgraded toward maxres (≥720p-class preference).
+    assert (
+        usable_thumbnail("https://i.ytimg.com/vi/abc/mqdefault.jpg")
+        == "https://i.ytimg.com/vi/abc/maxresdefault.jpg"
+    )
+    assert usable_thumbnail("https://cdn.example.org/photo=w256.jpg") is None
     assert (
         usable_thumbnail(
             "https://lh3.googleusercontent.com/-DR60l-K8vnyi99NZovm9HlXyZwQ85GMDxiwJWzoasZYCUrPuUM_P_4Rb7ei03j-0nRs0c4F=w256"
@@ -572,6 +579,12 @@ def test_render_site_writes_index_and_section(tmp_path: Path) -> None:
     assert "PAPER" in research
     assert 'data-section="research"' in research
     # Regions + country escape hatches
+    assert (out / "calendar.html").is_file()
+    assert "Browse by day" in (out / "calendar.html").read_text(encoding="utf-8")
+    assert "isolation: isolate" in css.read_text(encoding="utf-8")
+    assert "will-change: auto" in css.read_text(encoding="utf-8")
+    assert "item-thumb-fallback" in css.read_text(encoding="utf-8")
+    assert "display: none" in css.read_text(encoding="utf-8")
     assert (out / "regions.html").is_file()
     assert (out / "region-east.html").is_file()
     assert (out / "region-west.html").is_file()

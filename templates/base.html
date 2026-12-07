@@ -135,6 +135,9 @@
         {% if regions_href %}
           <a href="{{ regions_href }}">Regions</a>
         {% endif %}
+        {% if calendar_href %}
+          <a href="{{ calendar_href }}">Days</a>
+        {% endif %}
         {% if sources_href %}
           <a href="{{ sources_href }}">Sources</a>
         {% endif %}
@@ -208,6 +211,7 @@
         {% if about_href %}<a href="{{ about_href }}">About</a>{% endif %}
         {% if faq_href %}<a href="{{ faq_href }}">FAQ</a>{% endif %}
         {% if contact_href %}<a href="{{ contact_href }}">Contact</a>{% endif %}
+        {% if calendar_href %}<a href="{{ calendar_href }}">Days</a>{% endif %}
         {% if sources_href %}<a href="{{ sources_href }}">Sources</a>{% endif %}
       </nav>
     </div>

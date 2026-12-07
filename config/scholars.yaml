@@ -55,3 +55,36 @@ scholars:
   - name: Sudan Archaeological Research Society
     blog_rss: https://www.sudarchrs.org.uk/feed/
     filter: none
+
+  # Sub-Saharan + diaspora field archaeologists (public feeds only).
+  - name: Peter R. Coutros
+    bluesky: pete-cout.bsky.social
+    filter: archaeology_only
+
+  - name: Deg Zed
+    bluesky: degzed.bsky.social
+    filter: archaeology_only
+
+  - name: Guilhem Mauran
+    bluesky: guilhemmauran.bsky.social
+    filter: archaeology_only
+
+  - name: Robert Patalano
+    bluesky: robertpatalano.bsky.social
+    filter: archaeology_only
+
+  - name: African Paleosciences Student Society
+    bluesky: apssc.bsky.social
+    filter: none
+
+  - name: Christian Schepers
+    mastodon: schepers_cj@archaeo.social
+    filter: archaeology_only
+
+  - name: Society of Africanist Archaeologists
+    blog_rss: https://safarchaeology.org/feed/
+    filter: none
+
+  - name: British Institute in Eastern Africa
+    blog_rss: https://www.biea.ac.uk/feed/
+    filter: archaeology_only
