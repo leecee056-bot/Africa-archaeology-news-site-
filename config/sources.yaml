@@ -1,10 +1,11 @@
 # RSS and API sources grouped by section (BRIEF.md section 6).
-# Phase 2: a verified handful of working news RSS feeds only.
-# Full source directory comes in later phases.
+# Phase 5 adds research/archive/news API entries alongside Phase 2 RSS.
 #
 # filter modes: none | archaeology_only | africa_and_archaeology
+# API sources use `query` (and optional type-specific knobs) instead of `url`.
 
 sources:
+  # --- News: RSS (Phase 2) ---
   # General archaeology outlets — need Africa + archaeology filter.
   - name: Archaeology Magazine
     url: https://www.archaeology.org/rss
@@ -63,3 +64,67 @@ sources:
     section: news
     filter: none
     kind: article
+
+  # --- News: APIs (Phase 5) ---
+  - name: GDELT African archaeology
+    type: gdelt
+    query: >-
+      (Africa OR African OR Egypt OR Nubia OR Sudan OR Ethiopia OR Kenya OR
+      Zimbabwe OR Mali) (archaeology OR archaeological OR excavation OR tomb OR
+      "rock art" OR heritage)
+    section: news
+    filter: africa_and_archaeology
+    kind: article
+    timespan: 1d
+    maxrecords: 50
+
+  - name: The Guardian archaeology
+    type: guardian
+    query: >-
+      Africa archaeology OR Egyptian archaeology OR Nubia OR Great Zimbabwe
+    section: news
+    filter: africa_and_archaeology
+    kind: article
+
+  # --- Research: APIs (Phase 5) ---
+  - name: OpenAlex African archaeology
+    type: openalex
+    query: >-
+      "African archaeology" OR Egyptology OR Nubia OR "Great Zimbabwe" OR
+      "rock art" Africa
+    section: research
+    filter: africa_and_archaeology
+    kind: paper
+    per_page: 25
+
+  - name: Crossref African archaeology
+    type: crossref
+    query: >-
+      "African archaeology" OR Egyptology OR Nubia OR "Great Zimbabwe"
+    section: research
+    filter: africa_and_archaeology
+    kind: paper
+    rows: 25
+
+  - name: Zenodo African archaeology
+    type: zenodo
+    query: >-
+      "African archaeology" OR Egyptology OR Nubia OR "rock art" Africa
+    section: research
+    filter: africa_and_archaeology
+    kind: paper
+    size: 25
+
+  # --- Archive: APIs (Phase 5) ---
+  - name: Internet Archive African archaeology
+    type: internet_archive
+    query: >-
+      (title:("African archaeology" OR "archaeology of Africa" OR
+      "Egyptian archaeology" OR Egyptology OR Nubia OR "Great Zimbabwe") OR
+      subject:("African archaeology" OR Egyptology OR Nubia)) AND
+      mediatype:(texts) AND -collection:(opensource_media) AND
+      -mediatype:(movies) AND -subject:(comic OR fiction OR manga)
+    section: archive
+    filter: none
+    kind: book
+    rows: 25

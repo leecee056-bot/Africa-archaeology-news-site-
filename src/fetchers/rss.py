@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-import hashlib
 import logging
-import re
 import time
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
@@ -16,60 +14,26 @@ import requests
 from dateutil import parser as date_parser
 
 from src.dedupe import canonicalize_url
+from src.fetchers.common import (
+    BACKOFF_SECONDS,
+    DEFAULT_TIMEOUT,
+    MAX_ATTEMPTS,
+    USER_AGENT,
+    FetchError,
+    make_item_id,
+    strip_html,
+    truncate_snippet,
+)
 from src.models import Item
 
 logger = logging.getLogger(__name__)
 
-
-class FetchError(Exception):
-    """Raised when an RSS feed cannot be downloaded after retries."""
-
-
-USER_AGENT = (
-    "ArchaeologyNewsAfrica/0.1 "
-    "(+https://github.com/leecee056-bot/Africa-archaeology-news-site-; "
-    "news aggregator; contact via GitHub issues)"
-)
-DEFAULT_TIMEOUT = 20
-MAX_ATTEMPTS = 3  # initial try + 2 retries
-BACKOFF_SECONDS = (1.0, 2.0)
-SNIPPET_MAX_CHARS = 280
-_HTML_TAG_RE = re.compile(r"<[^>]+>")
-_WHITESPACE_RE = re.compile(r"\s+")
+# Re-export for callers/tests that import from this module.
+__all__ = ["FetchError", "fetch_rss", "make_item_id", "truncate_snippet"]
 
 
 def _strip_html(value: str) -> str:
-    text = _HTML_TAG_RE.sub(" ", value or "")
-    # Decode a few common entities without pulling in html.parser for speed.
-    text = (
-        text.replace("&amp;", "&")
-        .replace("&lt;", "<")
-        .replace("&gt;", ">")
-        .replace("&quot;", '"')
-        .replace("&#39;", "'")
-        .replace("&apos;", "'")
-        .replace("&nbsp;", " ")
-    )
-    return _WHITESPACE_RE.sub(" ", text).strip()
-
-
-def truncate_snippet(text: str, max_chars: int = SNIPPET_MAX_CHARS) -> str:
-    """Trim plain text to about max_chars on a word boundary."""
-    cleaned = _WHITESPACE_RE.sub(" ", (text or "").strip())
-    if len(cleaned) <= max_chars:
-        return cleaned
-    cut = cleaned[: max_chars + 1]
-    if " " in cut:
-        cut = cut.rsplit(" ", 1)[0]
-    else:
-        cut = cleaned[:max_chars]
-    return cut.rstrip(",;:- ") + "…"
-
-
-def make_item_id(url: str) -> str:
-    """Stable id from the canonical URL."""
-    canonical = canonicalize_url(url) or url.strip()
-    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:16]
+    return strip_html(value)
 
 
 def _entry_link(entry: dict[str, Any]) -> str:
