@@ -75,7 +75,7 @@ html[data-theme="dark"] {
   box-sizing: border-box;
 }
 
-/* Ensure native hidden wins over component display rules. */
+/* Ensure native hidden wins over component display rules (lightbox/sheet). */
 [hidden] {
   display: none !important;
 }
@@ -2244,6 +2244,13 @@ html.hide-snippets .item-snippet {
   color: var(--muted);
 }
 
+.back-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.65rem;
+  align-items: center;
+}
+
 .africa-map-lite {
   margin-top: 1rem;
   max-width: 16rem;
@@ -2305,9 +2312,13 @@ html.hide-snippets .item-snippet {
   inset: 0;
   z-index: 80;
   background: rgba(10, 8, 6, 0.72);
-  display: grid;
+  display: none;
   place-items: center;
   padding: 1rem;
+}
+
+.media-lightbox:not([hidden]) {
+  display: grid;
 }
 
 .media-lightbox-panel {

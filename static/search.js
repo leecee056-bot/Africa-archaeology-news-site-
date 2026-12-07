@@ -422,7 +422,7 @@
   }
   var lightbox = document.createElement("div");
   lightbox.className = "media-lightbox";
-  lightbox.hidden = true;
+  lightbox.setAttribute("hidden", "");
   lightbox.innerHTML =
     '<div class="media-lightbox-panel" role="dialog" aria-modal="true" aria-label="Video">' +
     '<button type="button" class="icon-btn" data-lightbox-close aria-label="Close">×</button>' +
