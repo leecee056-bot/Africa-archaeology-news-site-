@@ -4,7 +4,7 @@ A free, config-driven static aggregator for African archaeology: news, research,
 
 **Brand name:** Archaeology News Africa (not Unearthed).
 
-**Hosting target:** static [GitHub Pages](https://pages.github.com/) (no server, no database). A Python pipeline will generate HTML; GitHub Actions will deploy it in a later phase.
+**Hosting target:** static [GitHub Pages](https://pages.github.com/) (no server, no database). A Python pipeline generates HTML into `output/`; GitHub Actions will deploy it in a later phase.
 
 ## Hard constraints
 
@@ -14,22 +14,23 @@ A free, config-driven static aggregator for African archaeology: news, research,
 - Config-driven — sources, keywords and scholars live under `config/`
 - Resilient and respectful — broken sources are skipped; link out; rate-limit
 
-## Design direction (later phases)
+## Design (Concept B)
 
-UI follows Concept B / Option B: bold, discovery-led, earthy high-contrast. Planned palette includes Earth, Bone, Ochre, Terracotta, Olive and Rust; display type Bebas Neue; body Manrope; labels IBM Plex Mono. Full design notes live in the Project store (`internal/design-concept-b.md` and `media/design/`). CSS is not part of Phase 2.
+Bold, discovery-led, earthy high-contrast UI:
 
-## Phase 2 — Generic RSS pipeline (current)
+- Palette: Earth `#1E1A17`, Bone `#E1E0DA`, Ochre `#C58A2B`, Terracotta `#9F4D2E`, Olive `#6B7452`, Rust `#8C3B2A`
+- Display: Bebas Neue · Body: Manrope · Labels: IBM Plex Mono
+- Dark header, featured discovery hero, Latest Discoveries grid, Discovery Brief footer band
 
-This repository currently implements **Phase 2** from `BRIEF.md` section 13:
+## Phase 3 — Rendering (current)
 
-- Real RSS/Atom fetcher (`src/fetchers/rss.py`) with timeout, retries/backoff and a descriptive User-Agent
-- Whole-word keyword filters (`src/filters.py`) with modes `none`, `archaeology_only`, `africa_and_archaeology`
-- URL/title dedupe (`src/dedupe.py`)
-- A handful of verified news feeds in `config/sources.yaml`
-- `python -m src.main --sections news` fetches, filters, dedupes and prints a console summary
-- Unit tests for filters, dedupe and broken-feed resilience
+This repository currently implements **Phase 3** from `BRIEF.md` section 13:
 
-HTML rendering, `items.json` merge/retention, API fetchers and GitHub Actions land in later phases.
+- Jinja2 templates (`templates/base.html`, `index.html`, `section.html`) and item cards
+- Concept B CSS in `static/style.css` (mobile-first, works without JS, `prefers-color-scheme` foundations)
+- `src/render.py` writes `output/index.html`, section pages, and copies `static/`
+- `python -m src.main --sections news` fetches RSS (Phase 2 pipeline) and renders HTML
+- If `data/items.json` is empty, freshly fetched items are used for the render (merge/retention is Phase 4)
 
 ### Local setup
 
@@ -39,10 +40,18 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### Run the Phase 2 RSS pipeline
+### Fetch and render
 
 ```bash
 python -m src.main --sections news
+```
+
+Open `output/index.html` in a browser. Useful flags:
+
+```bash
+python -m src.main --sections news --output-dir output
+python -m src.main --skip-fetch --items-path data/items.json   # render store only
+python -m src.main --sections news --no-render                # console summary only
 ```
 
 ### Tests
@@ -53,7 +62,7 @@ pytest
 
 ## Later phases
 
-Phases 3–9 follow `BRIEF.md` section 13 (Jinja2/CSS rendering, persistence, API fetchers, scholars/media, curated features + site feed, GitHub Actions + Pages deploy, polish). Build one phase at a time and pause for approval before the next.
+Phases 4–9 follow `BRIEF.md` section 13 (persistence/retention, API fetchers, scholars/media, curated features + site feed, GitHub Actions + Pages deploy, polish).
 
 ## License / attribution
 
