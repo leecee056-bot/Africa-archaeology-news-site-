@@ -1,24 +1,52 @@
 {% extends "base.html" %}
 
 {% block content %}
-<section class="section-page" aria-labelledby="section-page-heading">
+<section class="section-page" aria-labelledby="section-page-heading" data-section-scope="{{ section.slug }}">
   <header class="section-page-head">
     <p class="eyebrow">Section</p>
     <h1 id="section-page-heading">{{ section.label }}</h1>
-    <p>{{ section.blurb }}</p>
+    <p class="section-deck">{{ section.blurb }}</p>
     <p class="section-count">{{ items | length }} item{% if items | length != 1 %}s{% endif %}</p>
     <p><a class="back-home" href="index.html">← Back to home</a></p>
   </header>
 
-  <ul class="item-list section-full-list">
-    {% for item in items %}
-      <li>
-        {% include "partials/item_card.html" %}
-      </li>
-    {% else %}
-      <li class="empty-state">No items in this section yet.</li>
-    {% endfor %}
-  </ul>
+  {% if on_this_day or site_of_the_week %}
+  <section class="curated-features curated-inline" aria-label="Curated features">
+    <div class="curated-grid">
+      {% if on_this_day %}
+        <article class="curated-feature">
+          <p class="eyebrow">{{ on_this_day.heading }}</p>
+          <h2 class="curated-title">On this day</h2>
+          <p class="curated-text">{{ on_this_day.text }}</p>
+          <p class="curated-cta"><a href="{{ on_this_day.url }}" rel="noopener noreferrer" target="_blank">Read more</a></p>
+        </article>
+      {% endif %}
+      {% if site_of_the_week %}
+        <article class="curated-feature">
+          <p class="eyebrow">{{ site_of_the_week.heading }}</p>
+          <h2 class="curated-title">{{ site_of_the_week.name }}</h2>
+          <p class="curated-text">{{ site_of_the_week.description }}</p>
+          {% if site_of_the_week.image_credit %}
+            <p class="curated-credit">Image credit: {{ site_of_the_week.image_credit }}</p>
+          {% endif %}
+          <p class="curated-cta"><a href="{{ site_of_the_week.url }}" rel="noopener noreferrer" target="_blank">Explore the site</a></p>
+        </article>
+      {% endif %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if items %}
+    <ul class="item-list section-full-list list-mode">
+      {% for item in items %}
+        <li>
+          {% include "partials/item_card.html" %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="quiet-day">Quiet dig day — browse <a href="archive.html">Archive</a> / <a href="media.html">Watch</a>.</p>
+  {% endif %}
   <p class="empty-filter-note" hidden>No items match this search.</p>
 </section>
 {% endblock %}

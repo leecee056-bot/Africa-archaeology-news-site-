@@ -125,19 +125,26 @@ def test_render_site_writes_index_and_section(tmp_path: Path) -> None:
     assert "Unearthed" not in index
     assert "Kerma layers revealed" in index
     assert "Latest Discoveries" in index
+    assert "See all discoveries" in index
     assert "See all Latest News" in index
     assert "removal@example.com" in index
     assert "Last updated" in index
+    assert "Link-out aggregator" in index
     assert "HeritageDaily" in index
     assert "Justin Pargeter (scholar)" in index
     assert 'data-site-search' in index
     assert 'data-section-filter' in index
+    assert 'data-theme-select' in index
+    assert 'id="hero-heading"' in index
+    assert "brand-hero" not in index
     assert 'class="hero-image"' in index
     assert 'src="https://example.org/thumb.jpg"' in index
     assert 'data-section="research"' in index
     assert 'href="https://example.org/kerma"' in index
     assert "Example Archaeology" in index
     assert "ARTICLE" in index
+    assert "Skip to Latest" in index
+    assert "Search needs JavaScript" in index
     assert css.is_file()
     assert search_js.is_file()
     assert "data-site-search" in search_js.read_text(encoding="utf-8")
@@ -156,10 +163,38 @@ def test_render_empty_site(tmp_path: Path) -> None:
     out = render_site([], tmp_path)
     index = (out / "index.html").read_text(encoding="utf-8")
     assert "Archaeology News Africa" in index
-    assert "No items yet" in index
+    assert "Quiet dig day" in index
     assert not (out / "news.html").exists()
     assert (out / "feed.xml").is_file()
     assert "<channel>" in (out / "feed.xml").read_text(encoding="utf-8")
+
+
+def test_display_helpers() -> None:
+    from src.render import (
+        card_snippet,
+        coverage_callout,
+        display_source,
+        display_title,
+        place_tag,
+    )
+
+    assert display_source("Google News Egypt archaeology") == "Google News · Egypt"
+    assert display_title("THIS IS ALL CAPS TITLE") == "This is all caps title"
+    assert display_title("Mixed Case Title") == "Mixed Case Title"
+    assert card_snippet("Same title", "Same title") is None
+    assert card_snippet("A longer unique snippet about Kerma layers in Sudan digs.") is not None
+    assert place_tag("Kerma layers in Sudan", "") == "Sudan"
+
+    egypt_heavy = [
+        _item(id=f"e{i}", title=f"Egypt tomb find {i}", snippet="Egyptian archaeology")
+        for i in range(8)
+    ] + [
+        _item(id="k1", title="Kenya fossil bed", snippet="Kenyan rift research", section="research", kind="paper"),
+        _item(id="m1", title="Mali manuscript", snippet="Timbuktu archive", section="archive", kind="book"),
+    ]
+    callout = coverage_callout(egypt_heavy)
+    assert callout is not None
+    assert "Kenya" in callout["also"] or "Mali" in callout["also"]
 
 
 def test_load_items_empty_file(tmp_path: Path) -> None:

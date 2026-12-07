@@ -1,7 +1,13 @@
 {% set card_thumb = item.thumbnail | usable_thumbnail %}
+{% set snip_limit = snippet_limit_section if card_context == 'section' else snippet_limit_grid %}
+{% set shown_snippet = item.snippet | card_snippet(item.title, snip_limit) %}
+{% set place = item.title | place_tag(item.snippet) %}
+{% set snip_lang = item.snippet | snippet_lang %}
+{% set is_av = (item.kind or '') in ['video', 'podcast'] %}
 <article
-  class="item-card"
+  class="item-card kind-{{ item.kind | kind_class }}{% if not card_thumb %} no-thumb{% endif %}{% if is_av %} has-play{% endif %}"
   data-section="{{ item.section }}"
+  data-kind="{{ item.kind }}"
   data-search="{{ item.title }} {{ item.source }} {{ item.kind }} {{ item.snippet }}"
 >
   {% if card_thumb %}
@@ -13,25 +19,37 @@
         decoding="async"
         referrerpolicy="no-referrer"
       >
+      {% if is_av %}
+        <span class="play-overlay" aria-hidden="true"></span>
+      {% endif %}
     </a>
+  {% else %}
+    <div class="item-thumb item-thumb-fallback" aria-hidden="true">
+      <span class="kind-glyph kind-glyph-{{ item.kind | kind_class }}"></span>
+      {% if is_av %}
+        <span class="play-overlay" aria-hidden="true"></span>
+      {% endif %}
+    </div>
   {% endif %}
   <div class="item-body">
     <p class="item-meta">
-      <span class="kind-label">{{ item.kind | kind_label }}</span>
+      <span class="kind-label kind-{{ item.kind | kind_class }}">{{ item.kind | kind_label }}</span>
+      {% if place %}
+        <span class="place-tag">{{ place }}</span>
+      {% endif %}
       <span class="meta-sep" aria-hidden="true">·</span>
-      <span class="source-name">{{ item.source }}</span>
+      <span class="source-name">{{ item.source | display_source }}</span>
       <span class="meta-sep" aria-hidden="true">·</span>
       <time datetime="{{ item.published.isoformat() }}">{{ item.published | format_date }}</time>
     </p>
     <h3 class="item-title">
-      <a href="{{ item.url }}" rel="noopener noreferrer" target="_blank">{{ item.title }}</a>
+      <a href="{{ item.url }}" rel="noopener noreferrer" target="_blank">{{ item.title | display_title }}</a>
     </h3>
-    {% if item.snippet %}
-      <p class="item-snippet">{{ item.snippet }}</p>
+    {% if shown_snippet %}
+      <p class="item-snippet"{% if snip_lang %} lang="{{ snip_lang }}"{% endif %}>{{ shown_snippet }}</p>
     {% endif %}
     <p class="item-attribution">
-      Source: <a href="{{ item.url }}" rel="noopener noreferrer" target="_blank">{{ item.source }}</a>
-      (outbound link)
+      <a class="source-open" href="{{ item.url }}" rel="noopener noreferrer" target="_blank">Open on {{ item.source | display_source }} ↗</a>
     </p>
   </div>
 </article>
