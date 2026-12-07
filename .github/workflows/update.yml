@@ -1,0 +1,111 @@
+# Archaeology News Africa — scheduled fetch, commit-back, and Pages deploy (Phase 8)
+name: Update and deploy
+
+on:
+  schedule:
+    # Hourly: Latest News
+    - cron: "5 * * * *"
+    # Every 3 hours: From the Field + Watch & Listen
+    - cron: "20 */3 * * *"
+    # Daily (~05:40 UTC): New Research + From the Archive
+    # Curated On this day / Site of the week rotate on every render.
+    - cron: "40 5 * * *"
+  workflow_dispatch:
+    inputs:
+      sections:
+        description: "Comma-separated sections to fetch (news,research,field,media,archive)"
+        required: false
+        default: "news,research,field,media,archive"
+
+# Commit data/items.json back; deploy the built site from output/ to Pages.
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+# Never let two runs commit or deploy at once.
+concurrency:
+  group: update-and-deploy
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Resolve sections for this run
+        id: sections
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          SCHEDULE_CRON: ${{ github.event.schedule }}
+          DISPATCH_SECTIONS: ${{ inputs.sections }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            SECTIONS="${DISPATCH_SECTIONS:-news,research,field,media,archive}"
+          elif [ "$SCHEDULE_CRON" = "5 * * * *" ]; then
+            SECTIONS="news"
+          elif [ "$SCHEDULE_CRON" = "20 */3 * * *" ]; then
+            SECTIONS="field,media"
+          elif [ "$SCHEDULE_CRON" = "40 5 * * *" ]; then
+            SECTIONS="research,archive"
+          else
+            echo "Unknown schedule cron: ${SCHEDULE_CRON:-<empty>}; fetching all sections"
+            SECTIONS="news,research,field,media,archive"
+          fi
+          echo "sections=$SECTIONS" >> "$GITHUB_OUTPUT"
+          echo "Fetching sections: $SECTIONS"
+
+      - name: Fetch, persist, and render site
+        env:
+          GUARDIAN_API_KEY: ${{ secrets.GUARDIAN_API_KEY }}
+          CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL || secrets.CONTACT_EMAIL }}
+        run: |
+          set -euo pipefail
+          python -m src.main \
+            --sections "${{ steps.sections.outputs.sections }}" \
+            --output-dir output \
+            --items-path data/items.json
+
+      - name: Commit data/items.json when changed
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/items.json
+          if git diff --staged --quiet; then
+            echo "No changes to data/items.json"
+          else
+            git commit -m "chore(data): update items.json"
+            git push
+          fi
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: output
+
+  deploy:
+    needs: update
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
