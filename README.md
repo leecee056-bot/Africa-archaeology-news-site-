@@ -4,7 +4,7 @@ A free, config-driven static aggregator for African archaeology: news, research,
 
 **Brand name:** Archaeology News Africa (not Unearthed).
 
-**Hosting target:** static [GitHub Pages](https://pages.github.com/) (no server, no database). A Python pipeline generates HTML into `output/`; GitHub Actions will deploy it in a later phase.
+**Hosting target:** static [GitHub Pages](https://pages.github.com/) (no server, no database). The Python pipeline writes HTML into `output/`; GitHub Actions deploys that folder via the official Pages artifact actions.
 
 ## Hard constraints
 
@@ -22,15 +22,32 @@ Bold, discovery-led, earthy high-contrast UI:
 - Display: Bebas Neue · Body: Manrope · Labels: IBM Plex Mono
 - Dark header, featured discovery hero, curated On this day / Site of the week, Latest Discoveries grid, Discovery Brief footer band
 
-## Phase 7 — Curated features and feed (current)
+## Phase 8 — Automation (current)
 
-This repository currently implements **Phase 7** from `BRIEF.md` section 13:
+This repository currently implements **Phase 8** from `BRIEF.md` section 13:
 
-- Hand-written `config/curated.yaml` with On this day and Site of the week entries
-- Automatic rotation: On this day by month/day (day-of-year fallback); Site of the week by ISO week
-- Home page shows both curated blocks near the top (after the hero)
-- `output/feed.xml` RSS of the latest site items across sections
-- Persistence + Jinja2 rendering; RSS + API + scholars/media fetchers from earlier phases
+- `.github/workflows/update.yml` with schedule + `workflow_dispatch`
+- Hourly `news`; every 3 hours `field,media`; daily `research,archive` (curated rotation runs on every render)
+- Concurrency group so two runs never commit or deploy at once
+- Commits `data/items.json` back only when it changed (github-actions[bot])
+- Builds `output/` and deploys it to GitHub Pages (`upload-pages-artifact` + `deploy-pages`)
+
+### Enable GitHub Pages (required once)
+
+Lee has not turned Pages on yet. Until this is done, the deploy job will fail even though the fetch/render/commit steps can succeed.
+
+1. Open the repository on GitHub: `leecee056-bot/Africa-archaeology-news-site-`
+2. Go to **Settings** → **Pages** (left sidebar under “Code and automation”)
+3. Under **Build and deployment** → **Source**, choose **GitHub Actions** (not “Deploy from a branch”)
+4. Save if prompted. GitHub may create a `github-pages` environment automatically on the first successful deploy
+5. Optional: open **Settings** → **Environments** → **github-pages** and confirm there is no unexpected required reviewer blocking deploys
+6. Trigger a manual run: **Actions** → **Update and deploy** → **Run workflow** (use the default sections, or leave blank for all)
+7. When the workflow is green, open the site URL from the workflow’s deploy job / environment (typically `https://leecee056-bot.github.io/Africa-archaeology-news-site-/`)
+
+Optional secrets / variables (Settings → Secrets and variables → Actions):
+
+- Secret `GUARDIAN_API_KEY` — enables The Guardian source; omitted cleanly when unset
+- Variable or secret `CONTACT_EMAIL` — polite contact for OpenAlex/Crossref mailto
 
 ### Local setup
 
@@ -59,6 +76,8 @@ python -m src.main --skip-fetch --items-path data/items.json   # retention + ren
 python -m src.main --sections field,media --no-render         # fetch + persist, no HTML
 ```
 
+`output/` is gitignored; Pages serves the uploaded artifact from that directory, not a committed branch folder.
+
 ### Tests
 
 ```bash
@@ -67,7 +86,7 @@ pytest
 
 ## Later phases
 
-Phases 8–9 follow `BRIEF.md` section 13 (GitHub Actions + Pages deploy, polish).
+Phase 9 (polish: search box a11y, dark mode pass, README source/scholar how-to) follows `BRIEF.md` section 13.
 
 ## License / attribution
 
