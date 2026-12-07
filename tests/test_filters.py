@@ -206,6 +206,26 @@ def test_true_african_archaeology_titles_pass_with_live_keywords():
         ), item.title
 
 
+def test_tracked_dig_sites_still_pass_with_live_keywords():
+    """UNESCO / historical place digs must publish; tourism fluff still fails."""
+    keywords = load_config("keywords")
+    keepers = [
+        _item("Excavation renews research at Great Zimbabwe stone enclosures"),
+        _item("Fossil hominin finds reported from Sterkfontein Cave dig"),
+        _item("Archaeologists survey Gedi Swahili ruins after monsoon damage"),
+        _item("Rock art documentation project advances at Twyfelfontein"),
+        _item("Kerma cemetery excavation yields new Kerma-period burials"),
+    ]
+    for item in keepers:
+        assert matches_keywords(
+            item,
+            keywords["africa"],
+            keywords["archaeology"],
+            keywords["exclusions"],
+            "africa_and_archaeology",
+        ), item.title
+
+
 def test_off_topic_heritage_junk_fails_with_live_keywords():
     """Lee screenshot / feedback: bare heritage and lifestyle noise must not pass."""
     africa, archaeology, exclusions = _live_lists()

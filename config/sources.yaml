@@ -564,11 +564,13 @@ sources:
     \ Zimbabwe OR Ethiopia OR Sudan OR Nubia OR Congo OR DRC OR Morocco OR Egypt OR Sahara OR Sahel OR\
     \ Olduvai OR Blombos OR Sterkfontein OR \"Great Zimbabwe\" OR Aksum OR Laetoli OR Djenné OR Nok OR\
     \ \"Igbo-Ukwu\" OR \"Ile-Ife\" OR Timbuktu OR Gao OR Gobero OR Tendaguru OR \"Kem Kem\" OR Bahariya\
-    \ OR Madagascar) (archaeology OR archaeological OR excavation OR tomb OR fossil OR hominin OR palaeoanthropology\
-    \ OR paleoanthropology OR \"rock art\" OR geoarchaeology OR \"human origins\" OR artifact OR artefact\
-    \ OR stratigraphy OR metallurgy OR \"iron smelting\" OR \"stone tools\" OR paleontology OR palaeontology\
-    \ OR dinosaur OR \"Islamic archaeology\" OR \"community archaeology\")\n      OR Songhai OR \"Ghana\
-    \ Empire\" OR \"Kanem-Bornu\" OR Hausa OR \"Mali Empire\""
+    \ OR Madagascar OR Khami OR Mapungubwe OR \"Kilwa Kisiwani\" OR Gedi OR \"Thimlich Ohinga\" OR Kerma\
+    \ OR Meroë OR Carthage OR Volubilis OR \"Leptis Magna\" OR \"Jebel Irhoud\" OR Loropéni OR Wassu OR\
+    \ \"Melka Kunture\" OR Twyfelfontein OR Tsodilo) (archaeology OR archaeological OR excavation OR tomb\
+    \ OR fossil OR hominin OR palaeoanthropology OR paleoanthropology OR \"rock art\" OR geoarchaeology\
+    \ OR \"human origins\" OR artifact OR artefact OR stratigraphy OR metallurgy OR \"iron smelting\" OR\
+    \ \"stone tools\" OR paleontology OR palaeontology OR dinosaur OR \"Islamic archaeology\" OR \"community\
+    \ archaeology\")\n      OR Songhai OR \"Ghana Empire\" OR \"Kanem-Bornu\" OR Hausa OR \"Mali Empire\""
   section: news
   filter: africa_and_archaeology
   kind: article
@@ -594,11 +596,22 @@ sources:
     \ OR Aksum OR \"Homo naledi\" OR Nok OR Djenné OR \"Igbo-Ukwu\" OR \"West African archaeology\" OR\
     \ \"Islamic archaeology\" Africa OR \"iron smelting\" Africa OR metallurgy Africa OR \"stone tools\"\
     \ Africa OR Acheulean Africa OR medieval Africa archaeology\n      OR Songhai OR \"Ghana Empire\"\
-    \ OR \"Kanem-Bornu\" OR Hausa OR \"Mali Empire\""
+    \ OR \"Kanem-Bornu\" OR Hausa OR \"Mali Empire\" OR Khami OR Mapungubwe OR \"Kilwa Kisiwani\" OR Gedi\
+    \ OR Kerma OR Meroë OR Carthage OR \"Jebel Irhoud\" OR \"Melka Kunture\" OR Loropéni"
   section: research
   filter: africa_and_archaeology
   kind: paper
   per_page: 35
+  weight: 8
+- name: OpenAlex African dig sites
+  type: openalex
+  query: "\"Great Zimbabwe\" OR Mapungubwe OR \"Kilwa Kisiwani\" OR \"Thimlich Ohinga\" OR Gedi OR Kerma\
+    \ OR Meroë OR Aksum OR Lalibela OR Timbuktu OR Djenné OR \"Leptis Magna\" OR Volubilis OR Carthage\
+    \ OR \"Jebel Irhoud\" OR Olduvai OR Blombos OR Sterkfontein OR \"Melka Kunture\" OR Loropéni OR Wassu"
+  section: research
+  filter: africa_and_archaeology
+  kind: paper
+  per_page: 25
   weight: 8
 - name: OpenAlex African paleontology
   type: openalex
@@ -713,6 +726,15 @@ sources:
   type: crossref
   query: '"Southern African archaeology" OR Blombos OR Sterkfontein OR Mapungubwe OR "Rising Star" OR
     "Howiesons Poort" OR "Middle Stone Age" "South Africa"'
+  section: research
+  filter: africa_and_archaeology
+  kind: paper
+  rows: 25
+  weight: 8
+- name: Crossref African dig sites
+  type: crossref
+  query: '"Great Zimbabwe" OR Mapungubwe OR Kerma OR Meroë OR Aksum OR "Kilwa Kisiwani" OR Gedi OR Carthage
+    OR "Jebel Irhoud" OR Loropéni OR "Melka Kunture" OR "Thimlich Ohinga"'
   section: research
   filter: africa_and_archaeology
   kind: paper

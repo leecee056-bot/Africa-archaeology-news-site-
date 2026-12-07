@@ -1,0 +1,467 @@
+# African World Heritage / archaeological / historical places tracked for
+# automatic Google News (and similar) queries.
+#
+# Rules:
+# - Prefer digs, ruins, fossils, rock art, and archaeological monuments.
+# - Skip living-heritage / tourism-only landscapes without archaeology.
+# - Query strings never use soft "heritage" / "World Heritage" wording —
+#   site proper names + archaeology/excavation/fossil terms only.
+# - `expand_heritage_site_sources()` turns each enabled site into an RSS source.
+
+defaults:
+  section: news
+  filter: africa_and_archaeology
+  kind: article
+  weight: 7
+  # Paired with every site name so tourism fluff is less likely to dominate.
+  archaeology_terms:
+    - archaeology
+    - archaeological
+    - excavation
+    - dig
+    - artifact
+    - artefact
+    - fossil
+    - tomb
+    - ruins
+    - "rock art"
+    - palaeoanthropology
+    - paleoanthropology
+
+sites:
+  # —— Southern Africa ——
+  - id: great-zimbabwe
+    name: Great Zimbabwe
+    country: Zimbabwe
+    region: southern
+    kind: unesco_archaeological
+    aliases:
+      - Great Zimbabwe National Monument
+    wiki: https://en.wikipedia.org/wiki/Great_Zimbabwe
+
+  - id: khami
+    name: Khami Ruins
+    country: Zimbabwe
+    region: southern
+    kind: unesco_archaeological
+    aliases:
+      - Khami Ruins National Monument
+    wiki: https://en.wikipedia.org/wiki/Khami
+
+  - id: mapungubwe
+    name: Mapungubwe
+    country: South Africa
+    region: southern
+    kind: unesco_archaeological
+    aliases:
+      - Mapungubwe Cultural Landscape
+    wiki: https://en.wikipedia.org/wiki/Mapungubwe
+
+  - id: cradle-of-humankind
+    name: Cradle of Humankind
+    country: South Africa
+    region: southern
+    kind: unesco_paleontological
+    aliases:
+      - Sterkfontein
+      - Swartkrans
+      - Fossil Hominid Sites of South Africa
+    wiki: https://en.wikipedia.org/wiki/Cradle_of_Humankind
+
+  - id: blombos
+    name: Blombos Cave
+    country: South Africa
+    region: southern
+    kind: archaeological
+    aliases:
+      - Pinnacle Point
+      - Sibudu Cave
+    wiki: https://en.wikipedia.org/wiki/Blombos_Cave
+
+  - id: twyfelfontein
+    name: Twyfelfontein
+    country: Namibia
+    region: southern
+    kind: unesco_rock_art
+    aliases:
+      - /Ui-//aes
+    wiki: https://en.wikipedia.org/wiki/Twyfelfontein
+
+  - id: tsodilo
+    name: Tsodilo
+    country: Botswana
+    region: southern
+    kind: unesco_rock_art
+    wiki: https://en.wikipedia.org/wiki/Tsodilo
+
+  - id: matobo
+    name: Matobo Hills
+    country: Zimbabwe
+    region: southern
+    kind: unesco_rock_art
+    aliases:
+      - Matobo
+    wiki: https://en.wikipedia.org/wiki/Matobo_Hills
+
+  # —— East Africa ——
+  - id: olduvai
+    name: Olduvai Gorge
+    country: Tanzania
+    region: east
+    kind: archaeological
+    aliases:
+      - Oldupai Gorge
+    wiki: https://en.wikipedia.org/wiki/Olduvai_Gorge
+
+  - id: laetoli
+    name: Laetoli
+    country: Tanzania
+    region: east
+    kind: paleontological
+    wiki: https://en.wikipedia.org/wiki/Laetoli
+
+  - id: kilwa
+    name: Kilwa Kisiwani
+    country: Tanzania
+    region: east
+    kind: unesco_archaeological
+    aliases:
+      - Songo Mnara
+      - Ruins of Kilwa Kisiwani
+    wiki: https://en.wikipedia.org/wiki/Kilwa_Kisiwani
+
+  - id: kondoa
+    name: Kondoa Rock-Art Sites
+    country: Tanzania
+    region: east
+    kind: unesco_rock_art
+    aliases:
+      - Kondoa
+    wiki: https://en.wikipedia.org/wiki/Kondoa_Rock-Art_Sites
+
+  - id: thimlich-ohinga
+    name: Thimlich Ohinga
+    country: Kenya
+    region: east
+    kind: unesco_archaeological
+    wiki: https://en.wikipedia.org/wiki/Thimlich_Ohinga
+
+  - id: gedi
+    name: Gedi
+    country: Kenya
+    region: east
+    kind: unesco_archaeological
+    aliases:
+      - Gede
+      - Historic Town and Archaeological Site of Gedi
+    wiki: https://en.wikipedia.org/wiki/Ruins_of_Gedi
+
+  - id: fort-jesus
+    name: Fort Jesus
+    country: Kenya
+    region: east
+    kind: unesco_historical
+    aliases:
+      - Fort Jesus Mombasa
+    wiki: https://en.wikipedia.org/wiki/Fort_Jesus
+
+  - id: aksum
+    name: Aksum
+    country: Ethiopia
+    region: east
+    kind: unesco_archaeological
+    aliases:
+      - Axum
+    wiki: https://en.wikipedia.org/wiki/Aksum
+
+  - id: lalibela
+    name: Lalibela
+    country: Ethiopia
+    region: east
+    kind: unesco_historical
+    aliases:
+      - Rock-Hewn Churches of Lalibela
+    wiki: https://en.wikipedia.org/wiki/Lalibela
+
+  - id: awash
+    name: Lower Valley of the Awash
+    country: Ethiopia
+    region: east
+    kind: unesco_paleontological
+    aliases:
+      - Hadar
+      - Middle Awash
+    wiki: https://en.wikipedia.org/wiki/Lower_Valley_of_the_Awash
+
+  - id: omo
+    name: Lower Valley of the Omo
+    country: Ethiopia
+    region: east
+    kind: unesco_paleontological
+    aliases:
+      - Omo Kibish
+    wiki: https://en.wikipedia.org/wiki/Lower_Valley_of_the_Omo
+
+  - id: melka-kunture
+    name: Melka Kunture
+    country: Ethiopia
+    region: east
+    kind: unesco_archaeological
+    aliases:
+      - Balchit
+    wiki: https://en.wikipedia.org/wiki/Melka_Kunture
+
+  - id: tiya
+    name: Tiya
+    country: Ethiopia
+    region: east
+    kind: unesco_archaeological
+    wiki: https://en.wikipedia.org/wiki/Tiya_(archaeological_site)
+
+  # —— Nile / North Africa ——
+  - id: jebel-barkal
+    name: Jebel Barkal
+    country: Sudan
+    region: north
+    kind: unesco_archaeological
+    aliases:
+      - Gebel Barkal
+      - Napata
+    wiki: https://en.wikipedia.org/wiki/Jebel_Barkal
+
+  - id: meroe
+    name: Meroë
+    country: Sudan
+    region: north
+    kind: unesco_archaeological
+    aliases:
+      - Meroe
+      - Island of Meroe
+      - Musawwarat
+      - Naqa
+    wiki: https://en.wikipedia.org/wiki/Mero%C3%AB
+
+  - id: kerma
+    name: Kerma
+    country: Sudan
+    region: north
+    kind: archaeological
+    wiki: https://en.wikipedia.org/wiki/Kerma
+
+  - id: abu-simbel
+    name: Abu Simbel
+    country: Egypt
+    region: north
+    kind: unesco_archaeological
+    aliases:
+      - Nubian Monuments
+      - Philae
+    wiki: https://en.wikipedia.org/wiki/Abu_Simbel
+
+  - id: memphis-necropolis
+    name: Memphis and its Necropolis
+    country: Egypt
+    region: north
+    kind: unesco_archaeological
+    aliases:
+      - Saqqara
+      - Giza pyramids
+      - Pyramid of Djoser
+    wiki: https://en.wikipedia.org/wiki/Memphis,_Egypt
+
+  - id: ancient-thebes
+    name: Ancient Thebes
+    country: Egypt
+    region: north
+    kind: unesco_archaeological
+    aliases:
+      - Karnak
+      - Valley of the Kings
+      - Luxor Temple
+    wiki: https://en.wikipedia.org/wiki/Thebes,_Egypt
+
+  - id: leptis-magna
+    name: Leptis Magna
+    country: Libya
+    region: north
+    kind: unesco_archaeological
+    wiki: https://en.wikipedia.org/wiki/Leptis_Magna
+
+  - id: cyrene
+    name: Cyrene
+    country: Libya
+    region: north
+    kind: unesco_archaeological
+    wiki: https://en.wikipedia.org/wiki/Cyrene,_Libya
+
+  - id: volubilis
+    name: Volubilis
+    country: Morocco
+    region: north
+    kind: unesco_archaeological
+    wiki: https://en.wikipedia.org/wiki/Volubilis
+
+  - id: carthage
+    name: Carthage
+    country: Tunisia
+    region: north
+    kind: unesco_archaeological
+    aliases:
+      - Archaeological Site of Carthage
+    wiki: https://en.wikipedia.org/wiki/Carthage
+
+  - id: jebel-irhoud
+    name: Jebel Irhoud
+    country: Morocco
+    region: north
+    kind: paleontological
+    wiki: https://en.wikipedia.org/wiki/Jebel_Irhoud
+
+  # —— West Africa ——
+  - id: timbuktu
+    name: Timbuktu
+    country: Mali
+    region: west
+    kind: unesco_historical
+    aliases:
+      - Tombouctou
+    wiki: https://en.wikipedia.org/wiki/Timbuktu
+
+  - id: djenne
+    name: Old Towns of Djenné
+    country: Mali
+    region: west
+    kind: unesco_archaeological
+    aliases:
+      - Djenné
+      - Djenne
+      - Djenné-Djenno
+      - Jenne-Jeno
+    wiki: https://en.wikipedia.org/wiki/Djenn%C3%A9
+
+  - id: tomb-of-askia
+    name: Tomb of Askia
+    country: Mali
+    region: west
+    kind: unesco_historical
+    aliases:
+      - Askia Tomb
+      - Gao Askia
+    wiki: https://en.wikipedia.org/wiki/Tomb_of_Askia
+
+  - id: stone-circles-senegambia
+    name: Stone Circles of Senegambia
+    country: Senegal
+    region: west
+    kind: unesco_archaeological
+    aliases:
+      - Wassu
+      - Senegambian stone circles
+    wiki: https://en.wikipedia.org/wiki/Senegambian_stone_circles
+
+  - id: loropeni
+    name: Ruins of Loropéni
+    country: Burkina Faso
+    region: west
+    kind: unesco_archaeological
+    aliases:
+      - Loropéni
+      - Loropeni
+    wiki: https://en.wikipedia.org/wiki/Ruins_of_Lorop%C3%A9ni
+
+  - id: abomey
+    name: Royal Palaces of Abomey
+    country: Benin
+    region: west
+    kind: unesco_historical
+    aliases:
+      - Abomey
+    wiki: https://en.wikipedia.org/wiki/Royal_Palaces_of_Abomey
+
+  - id: igbo-ukwu
+    name: Igbo-Ukwu
+    country: Nigeria
+    region: west
+    kind: archaeological
+    wiki: https://en.wikipedia.org/wiki/Igbo-Ukwu
+
+  - id: nok
+    name: Nok
+    country: Nigeria
+    region: west
+    kind: archaeological
+    aliases:
+      - Nok culture
+    wiki: https://en.wikipedia.org/wiki/Nok_culture
+
+  - id: ile-ife
+    name: Ile-Ife
+    country: Nigeria
+    region: west
+    kind: archaeological
+    aliases:
+      - Ife
+    wiki: https://en.wikipedia.org/wiki/Ile-Ife
+
+  - id: gobero
+    name: Gobero
+    country: Niger
+    region: west
+    kind: archaeological
+    wiki: https://en.wikipedia.org/wiki/Gobero
+
+  - id: kumbi-saleh
+    name: Kumbi Saleh
+    country: Mauritania
+    region: west
+    kind: archaeological
+    aliases:
+      - Koumbi Saleh
+    wiki: https://en.wikipedia.org/wiki/Koumbi_Saleh
+
+  - id: essouk
+    name: Essouk
+    country: Mali
+    region: west
+    kind: archaeological
+    aliases:
+      - Tadmekka
+      - Essouk-Tadmekka
+    wiki: https://en.wikipedia.org/wiki/Essouk
+
+  # —— Central Africa ——
+  - id: mbanza-kongo
+    name: Mbanza Kongo
+    country: Angola
+    region: central
+    kind: unesco_historical
+    wiki: https://en.wikipedia.org/wiki/M%27banza-Kongo
+
+  - id: lope-okanda
+    name: Lopé-Okanda
+    country: Gabon
+    region: central
+    kind: unesco_archaeological
+    aliases:
+      - Lope-Okanda
+      - Ecosystem and Relict Cultural Landscape of Lopé-Okanda
+    wiki: https://en.wikipedia.org/wiki/Lop%C3%A9-Okanda
+
+# Extra high-signal auto levers (museums + journals) — still dig-focused queries.
+extra_queries:
+  - name: Google News African museums digs
+    query: (museum OR museums) (Africa OR Kenya OR Egypt OR "South Africa" OR Nigeria OR Mali OR Sudan) (archaeology OR excavation OR artefact OR artifact OR fossil OR hominin)
+    weight: 8
+
+  - name: Google News Azania Journal Africa
+    query: site:tandfonline.com Azania (archaeology OR Africa OR excavation)
+    weight: 9
+
+  - name: Google News Journal of African Archaeology
+    query: ("Journal of African Archaeology" OR "J. Afr. Archaeol") (excavation OR artefact OR artifact OR fossil OR site)
+    weight: 9
+
+  - name: Google News tracked African dig sites
+    # Uses place names — never soft "heritage" wording — via an OR-group.
+    query: ("Great Zimbabwe" OR Mapungubwe OR Aksum OR Lalibela OR Timbuktu OR Djenné OR Kerma OR Meroë OR "Kilwa Kisiwani" OR "Thimlich Ohinga" OR Gedi OR Carthage OR Volubilis OR "Leptis Magna" OR "Stone Circles") (archaeology OR excavation OR dig OR artefact OR artifact OR fossil OR ruins)
+    weight: 8
