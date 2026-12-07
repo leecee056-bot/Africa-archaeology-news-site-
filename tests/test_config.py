@@ -27,8 +27,36 @@ def test_load_keywords():
         "West African",
         "Abomey",
         "Gobero",
+        "Tendaguru",
+        "Kem Kem",
+        "Bahariya",
     ):
-        assert term in africa, f"Missing West Africa keyword: {term}"
+        assert term in africa, f"Missing coverage keyword: {term}"
+    archaeology = set(keywords["archaeology"])
+    for term in (
+        "medieval",
+        "early modern",
+        "islamic archaeology",
+        "metallurgy",
+        "iron smelting",
+        "stone tools",
+        "Acheulean",
+        "paleontology",
+        "dinosaur",
+        "Jurassic",
+        "Mesozoic",
+        "anthropology",
+        "oral history",
+        "community archaeology",
+        "museum repatriation",
+    ):
+        assert term in archaeology, f"Missing period/topic keyword: {term}"
+    assert "heritage" not in archaeology, "Bare heritage must not be an archaeology keyword"
+    assert "living heritage" not in archaeology
+    assert "cultural heritage" not in archaeology
+    exclusions = set(keywords["exclusions"])
+    for term in ("living heritage", "game studios", "jamhuri", "metasurface", "heritage targets"):
+        assert term in exclusions, f"Missing junk exclusion: {term}"
 
 
 def test_load_sources_scholars_curated():
@@ -87,6 +115,25 @@ def test_load_sources_scholars_curated():
         or "fossil" in entry.get("name", "").lower()
         for entry in google_news
     )
+    for topic_name in (
+        "medieval Africa archaeology",
+        "metallurgy Africa",
+        "stone tools Africa",
+        "paleontology Africa",
+        "anthropology Africa",
+    ):
+        assert any(
+            topic_name in entry.get("name", "") for entry in google_news
+        ), f"Missing Google News topic query: {topic_name}"
+    openalex = [entry for entry in source_list if entry.get("type") == "openalex"]
+    crossref = [entry for entry in source_list if entry.get("type") == "crossref"]
+    assert len(openalex) >= 3, "Expect archaeology + paleontology + anthropology OpenAlex queries"
+    assert len(crossref) >= 2, "Expect archaeology + paleontology Crossref queries"
+    openalex_blob = " ".join(
+        f"{entry.get('name', '')} {entry.get('query', '')}" for entry in openalex
+    ).lower()
+    for needle in ("paleontology", "dinosaur", "metallurgy", "medieval", "anthropology"):
+        assert needle in openalex_blob, f"OpenAlex queries should cover {needle}"
     assert any(
         entry.get("name") == "BBC Science" for entry in source_list
     ), "BBC Science feed expected"

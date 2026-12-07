@@ -200,6 +200,25 @@ africa:
   - Great Enclosure
   - Sundiata
   - Kirina
+  # Deep-time / paleontology sites (Africa-relevant)
+  - Tendaguru
+  - Bahariya
+  - Kem Kem
+  - Karoo Basin
+  - Clarens Formation
+  - Elliot Formation
+  - Afar Depression
+  - Turkana Basin
+  - Taoudenni
+  - Gadoufaoua
+  - Wadi Al-Hitan
+  - Fayum
+  - Volubilis
+  - Thimlich Ohinga
+  - Sijilmasa
+  - Kilwa Kisiwani
+  - Gedi
+  - Sofala
 
 archaeology:
   - archaeology
@@ -250,11 +269,13 @@ archaeology:
   - prehistoric
   - prehistory
   - stone age
+  # Bare "heritage" is NOT a keyword — it floods tourism/business/holiday noise.
+  # Prefer dig/fossil/site terms; keep only archaeology-qualified heritage phrases.
   - heritage site
-  - cultural heritage
-  - world heritage
+  - heritage sites
   - archaeological heritage
-  - heritage
+  - archaeological site
+  - archaeological sites
   - paleolithic
   - palaeolithic
   - mesolithic
@@ -324,8 +345,137 @@ archaeology:
   - mastaba
   - tell site
   - prehistoric site
+  # Historical periods (archaeological contexts)
+  - medieval
+  - mediaeval
+  - middle ages
+  - early modern
+  - antiquity
+  - classical antiquity
+  - late antiquity
+  - islamic archaeology
+  - Islamic archaeology
+  - medieval archaeology
+  - historical archaeology
+  - colonial archaeology
+  - post-medieval
+  # Early human technology / stone tools / metallurgy
+  - stone tool
+  - stone tools
+  - lithic technology
+  - lithic industry
+  - handaxe
+  - hand axe
+  - handaxes
+  - microlith
+  - microliths
+  - bladelet
+  - knapping
+  - knapped
+  - biface
+  - bifaces
+  - Levallois
+  - metallurgy
+  - metallurgical
+  - iron smelting
+  - copper smelting
+  - bronze casting
+  - lost-wax
+  - lost wax
+  - bloomery
+  - slag heap
+  - ironworking
+  - iron working
+  - copper working
+  - brass casting
+  # Paleontology / deep-time fossils (Africa-relevant filters still require place)
+  - paleontology
+  - palaeontology
+  - paleontologist
+  - palaeontologist
+  - paleontological
+  - palaeontological
+  - dinosaur
+  - dinosaurs
+  - Jurassic
+  - Cretaceous
+  - Mesozoic
+  - Triassic
+  - sauropod
+  - theropod
+  - fossil bed
+  - fossil beds
+  - fossiliferous
+  # Anthropology / human stories beyond dig reports
+  - anthropology
+  - anthropological
+  - anthropologist
+  - anthropologists
+  - ethnography
+  - ethnographic
+  - ethnographer
+  - oral history
+  - oral histories
+  - oral tradition
+  - cultural anthropology
+  - social anthropology
+  - community archaeology
+  - public archaeology
+  - descendant community
+  - descendant communities
+  # Keep early-human / research anthropology signals; lifestyle "heritage"
+  # stories are excluded below and cannot rely on bare heritage alone.
+  - indigenous knowledge
+  - traditional knowledge
+  - museum repatriation
+  - artefact repatriation
+  - artifact repatriation
 
 exclusions:
+  # Modern cultural-heritage / tourism / business / politics noise.
+  # Do NOT exclude bare "world heritage" alone — a dig at a listed site can
+  # still pass via excavation/archaeology. Soft heritage is no longer a
+  # positive archaeology keyword (see archaeology list above).
+  - living heritage
+  - intangible heritage
+  - UNESCO living
+  - gamify
+  - gamifying
+  - game studio
+  - game studios
+  - cultural tourism
+  - heritage tourism
+  - tourism board
+  - tourism ministry
+  - hospitality
+  - jamhuri
+  - community spirit
+  - afro-optimism
+  - woven from heritage
+  - hunting, gathering
+  - hunting and gathering
+  - contractors
+  - production expansion
+  - metasurface
+  - circular dichroism
+  - near-infrared
+  - inspired by rock art
+  - photonic
+  - fashion week
+  - smocks
+  - national day
+  - independence day
+  - celebration of heritage
+  - reaffirming unity
+  - heritage month
+  - heritage day
+  - heritage festival
+  - heritage week
+  - heritage awards
+  - heritage targets
+  - real estate
+  - property development
+  - oil and gas
   - football
   - soccer
   - rugby

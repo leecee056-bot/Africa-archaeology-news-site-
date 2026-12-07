@@ -18,6 +18,50 @@ _AMBIGUOUS_BLOCKING_PHRASES: dict[str, tuple[str, ...]] = {
     "guinea": ("guinea pig",),
 }
 
+# Soft archaeology/culture terms that appear in keywords.yaml but are not enough
+# alone (tourism, lifestyle, business, and generic "ancient X" noise). An item
+# must also match at least one stronger dig/fossil/site/tech term.
+WEAK_ARCHAEOLOGY_TERMS = frozenset(
+    {
+        "ancient",
+        "prehistoric",
+        "prehistory",
+        "medieval",
+        "mediaeval",
+        "middle ages",
+        "early modern",
+        "antiquity",
+        "classical antiquity",
+        "late antiquity",
+        "heritage site",
+        "heritage sites",
+        "ruin",
+        "ruins",
+        "temple",
+        "temples",
+        "anthropology",
+        "anthropological",
+        "anthropologist",
+        "anthropologists",
+        "ethnography",
+        "ethnographic",
+        "ethnographer",
+        "oral history",
+        "oral histories",
+        "oral tradition",
+        "cultural anthropology",
+        "social anthropology",
+        "indigenous knowledge",
+        "traditional knowledge",
+        "museum repatriation",
+        "artefact repatriation",
+        "artifact repatriation",
+        "historical archaeology",
+        "colonial archaeology",
+        "post-medieval",
+    }
+)
+
 
 @lru_cache(maxsize=512)
 def _term_regex(term: str) -> re.Pattern[str]:
@@ -38,6 +82,18 @@ def _contains_term(text: str, term: str) -> bool:
 
 def _matches_any(text: str, terms: list[str]) -> bool:
     return any(_contains_term(text, term) for term in terms)
+
+
+def _matched_terms(text: str, terms: list[str]) -> list[str]:
+    return [term for term in terms if _contains_term(text, term)]
+
+
+def has_strong_archaeology_signal(text: str, archaeology_terms: list[str]) -> bool:
+    """True when at least one non-weak archaeology keyword matches."""
+    matched = _matched_terms(text, archaeology_terms)
+    if not matched:
+        return False
+    return any(term.strip().casefold() not in WEAK_ARCHAEOLOGY_TERMS for term in matched)
 
 
 def _africa_term_matches(text: str, africa_terms: list[str], has_archaeology: bool) -> bool:
@@ -151,7 +207,8 @@ def matches_keywords(
     if mode == "none":
         return True
 
-    has_archaeology = _matches_any(text, archaeology_terms)
+    # Bare soft terms (ancient / anthropology / heritage site / …) are not enough.
+    has_archaeology = has_strong_archaeology_signal(text, archaeology_terms)
 
     if mode == "archaeology_only":
         return has_archaeology
