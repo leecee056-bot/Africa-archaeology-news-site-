@@ -19,7 +19,10 @@
 
   /* —— Theme (light / dark / system) —— */
   function applyTheme(mode) {
-    var value = mode === "light" || mode === "dark" || mode === "system" ? mode : "system";
+    var value =
+      mode === "light" || mode === "dark" || mode === "system" || mode === "dig-lamp"
+        ? mode
+        : "system";
     root.setAttribute("data-theme", value);
     try {
       localStorage.setItem(THEME_KEY, value);
@@ -377,6 +380,102 @@
       sheet.hidden = true;
     });
   }
+
+  /* —— Hide snippets preference —— */
+  var hideSnippetsBtn = $("[data-hide-snippets]");
+  function applyHideSnippets(on) {
+    root.classList.toggle("hide-snippets", !!on);
+    if (hideSnippetsBtn) {
+      hideSnippetsBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    }
+    try {
+      localStorage.setItem("ana-hide-snippets", on ? "1" : "0");
+    } catch (e) {}
+  }
+  try {
+    applyHideSnippets(localStorage.getItem("ana-hide-snippets") === "1");
+  } catch (e) {}
+  if (hideSnippetsBtn) {
+    hideSnippetsBtn.addEventListener("click", function () {
+      applyHideSnippets(!root.classList.contains("hide-snippets"));
+    });
+  }
+
+  /* —— One-time rail swipe hint —— */
+  try {
+    if (!localStorage.getItem("ana-rail-hint") && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      var firstRail = $("[data-rail-scroller]");
+      if (firstRail) {
+        firstRail.classList.add("rail-hint");
+        localStorage.setItem("ana-rail-hint", "1");
+        window.setTimeout(function () {
+          firstRail.classList.remove("rail-hint");
+        }, 1600);
+      }
+    }
+  } catch (e) {}
+
+  /* —— YouTube lightbox (no autoplay) —— */
+  function youtubeId(url) {
+    var match = String(url || "").match(/(?:youtu\.be\/|v=|embed\/)([A-Za-z0-9_-]{6,})/);
+    return match ? match[1] : null;
+  }
+  var lightbox = document.createElement("div");
+  lightbox.className = "media-lightbox";
+  lightbox.hidden = true;
+  lightbox.innerHTML =
+    '<div class="media-lightbox-panel" role="dialog" aria-modal="true" aria-label="Video">' +
+    '<button type="button" class="icon-btn" data-lightbox-close aria-label="Close">×</button>' +
+    '<div class="media-lightbox-frame" data-lightbox-frame></div>' +
+    '<p><a data-lightbox-fallback href="#" rel="noopener noreferrer" target="_blank">Open on YouTube ↗</a></p>' +
+    "</div>";
+  document.body.appendChild(lightbox);
+  var lightboxFrame = lightbox.querySelector("[data-lightbox-frame]");
+  var lightboxFallback = lightbox.querySelector("[data-lightbox-fallback]");
+  function closeLightbox() {
+    lightbox.hidden = true;
+    if (lightboxFrame) lightboxFrame.innerHTML = "";
+  }
+  lightbox.addEventListener("click", function (event) {
+    if (event.target === lightbox || event.target.closest("[data-lightbox-close]")) {
+      closeLightbox();
+    }
+  });
+  document.addEventListener("click", function (event) {
+    var link = event.target.closest('a[href*="youtube.com"], a[href*="youtu.be"]');
+    if (!link) return;
+    var id = youtubeId(link.getAttribute("href"));
+    if (!id) return;
+    event.preventDefault();
+    if (lightboxFallback) lightboxFallback.setAttribute("href", link.getAttribute("href"));
+    if (lightboxFrame) {
+      lightboxFrame.innerHTML =
+        '<iframe title="YouTube video" src="https://www.youtube-nocookie.com/embed/' +
+        id +
+        '?rel=0" allowfullscreen loading="lazy"></iframe>';
+    }
+    lightbox.hidden = false;
+  });
+
+  /* —— Mini fuzzy index for common typos —— */
+  var ALIASES = { nuba: "nubia", nubia: "nubia", axum: "aksum", aksm: "aksum" };
+  fetch("search-index.json")
+    .then(function (res) {
+      return res.ok ? res.json() : null;
+    })
+    .then(function (payload) {
+      if (!payload || !payload.items || !input) return;
+      input.addEventListener("keydown", function (event) {
+        if (event.key !== "Enter") return;
+        var q = normalize(input.value);
+        var alias = ALIASES[q];
+        if (alias && alias !== q) {
+          input.value = alias;
+          applyFilter(true);
+        }
+      });
+    })
+    .catch(function () {});
 
   applyFilter(false);
 })();

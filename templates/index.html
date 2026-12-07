@@ -52,6 +52,33 @@
   </div>
 </section>
 
+{% if carousel and carousel|length > 1 %}
+<section class="hero-carousel" aria-label="Top discoveries carousel">
+  {% for item in carousel %}
+    <input class="carousel-input" type="radio" name="hero-carousel" id="carousel-{{ loop.index }}"{% if loop.first %} checked{% endif %}>
+  {% endfor %}
+  <div class="carousel-slides">
+    {% for item in carousel %}
+      <article class="carousel-slide slide-{{ loop.index }}">
+        <p class="rail-meta">{{ item.kind | kind_label }} · {{ item.source | display_source }}</p>
+        <h2 class="carousel-title">
+          <a href="{{ item.url }}" rel="noopener noreferrer" target="_blank">{{ item.title | display_title }}</a>
+        </h2>
+      </article>
+    {% endfor %}
+  </div>
+  <div class="carousel-nav" aria-label="Carousel controls">
+    {% for item in carousel %}
+      <label for="carousel-{{ loop.index }}">{{ loop.index }}</label>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if edition_label %}
+<p class="edition-chip">Today’s edition: {{ edition_label }}</p>
+{% endif %}
+
 {% if headlines_band %}
 <section class="headlines-band" aria-labelledby="headlines-heading">
   <h2 id="headlines-heading" class="visually-hidden">Headlines</h2>
@@ -202,8 +229,33 @@
       <li><a href="{{ chip.href }}">{{ chip.label }}</a></li>
     {% endfor %}
     <li><a href="regions.html">All regions</a></li>
+    <li><a href="atlas.html">Atlas</a></li>
   </ul>
+  {% if map_active %}
+    <div class="africa-map-lite" aria-label="Countries with recent items">
+      <svg viewBox="0 0 200 200" role="img" aria-label="Simplified Africa outline with active countries">
+        <title>Active countries (14 days)</title>
+        <path class="africa-outline" d="M100 12 L150 40 L170 90 L155 150 L110 188 L70 170 L40 120 L45 60 Z" fill="none" stroke="currentColor" stroke-width="3"/>
+        {% for slug in map_active %}
+          <circle class="map-dot is-active" cx="{{ 60 + (loop.index0 * 13) % 80 }}" cy="{{ 55 + (loop.index0 * 17) % 90 }}" r="6">
+            <title>{{ slug }}</title>
+          </circle>
+        {% endfor %}
+      </svg>
+      <p class="map-note">Lite map: ochre dots mark countries with items in the last 14 days. <a href="atlas.html">Open Research Atlas</a></p>
+    </div>
+  {% endif %}
 </section>
+{% endif %}
+
+{% if photo_break %}
+<figure class="photo-break" aria-label="Photo break">
+  <div class="photo-break-plane" aria-hidden="true"></div>
+  <figcaption>
+    Site of the week visual break — {{ photo_break.name }}, {{ photo_break.country }}
+    {% if photo_break.image_credit %} · {{ photo_break.image_credit }}{% endif %}
+  </figcaption>
+</figure>
 {% endif %}
 
 {% if coverage_callout %}
