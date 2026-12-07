@@ -6,7 +6,8 @@ from datetime import datetime, timezone
 
 import pytest
 
-from src.filters import matches_keywords
+from src.config import load_config
+from src.filters import _contains_term, matches_keywords
 from src.models import Item
 
 
@@ -37,11 +38,6 @@ def test_mali_matches_whole_word():
 
 def test_somalia_does_not_match_mali_term():
     # "Mali" must not match inside "Somalia".
-    item = _item("Archaeological survey begins in Somalia")
-    # Has archaeology + Somalia (listed), so this WOULD pass if Somalia is in africa list.
-    # The regression we care about: matching the term Mali against Somalia text.
-    from src.filters import _contains_term
-
     assert not _contains_term("Archaeological survey begins in Somalia", "Mali")
     assert not _contains_term("somalia", "Mali")
 
@@ -126,3 +122,113 @@ def test_guinea_pig_does_not_count_as_guinea():
 def test_unknown_mode_raises():
     with pytest.raises(ValueError):
         matches_keywords(_item("Egypt tomb"), AFRICA, ARCHAEOLOGY, EXCLUSIONS, "strict")
+
+
+def _live_lists():
+    keywords = load_config("keywords")
+    return (
+        list(keywords["africa"]),
+        list(keywords["archaeology"]),
+        list(keywords["exclusions"]),
+    )
+
+
+def test_unrelated_bbc_style_titles_fail_with_live_keywords():
+    africa, archaeology, exclusions = _live_lists()
+    junk = [
+        _item("Strathclyde University evacuated and exams cancelled after reports of gas leak"),
+        _item(
+            "Eisenkot in talks to broaden coalition ahead of vote that would unseat Netanyahu as Israel PM"
+        ),
+        _item("New stained-glass windows unveiled in Notre-Dame Cathedral"),
+        _item("The safari helping rescue the world's most trafficked mammal"),
+        _item("Stonehenge to hold weddings inside stone circle from 2027"),
+        _item("Historic Glasgow 'steamie' to be reopened as a cultural hub"),
+        _item(
+            "Those found culpable to face sanctions – BoG probes errors in new heritage notes",
+            "Bank of Ghana heritage series banknotes",
+        ),
+        _item(
+            "Trump plans to use $300m TikTok settlement to fund triumphal arch",
+            "Politics and markets coverage from Lagos",
+        ),
+        _item("Climate summit opens in Geneva with new emissions pledge"),
+        _item("Premier League transfer window: African stars on the move"),
+    ]
+    for item in junk:
+        assert not matches_keywords(
+            item, africa, archaeology, exclusions, "africa_and_archaeology"
+        ), item.title
+
+
+def test_true_african_archaeology_titles_pass_with_live_keywords():
+    africa, archaeology, exclusions = _live_lists()
+    keepers = [
+        _item("Excavation in Kenya reveals Middle Stone Age tools at Olorgesailie"),
+        _item("Nubian heritage exhibition opens with Kerma artefacts"),
+        _item("Homo naledi fossils from Rising Star Cave, South Africa, redraw human origins"),
+        _item("Rock art survey documents new Saharan panels in Algeria"),
+        _item(
+            "Geoarchaeology of the Nile floodplain",
+            "Stratigraphy and excavation near Luxor, Egypt",
+        ),
+        _item("Palaeoanthropology fieldwork resumes at Olduvai Gorge, Tanzania"),
+        _item("Great Zimbabwe stonework conservation and archaeological heritage"),
+        _item("Discover Archaeology - The Egyptology Track"),
+        _item(
+            "Azza El Siddique, Salah Elmur, and Dina Nur Satti on Nubian Heritage"
+        ),
+        _item("Redefining West African Ancient History"),
+    ]
+    for item in keepers:
+        assert matches_keywords(
+            item, africa, archaeology, exclusions, "africa_and_archaeology"
+        ), item.title
+
+
+def test_near_east_titles_fail_without_africa_terms():
+    """Media/Near East lectures must not pass africa_and_archaeology alone."""
+    africa, archaeology, exclusions = _live_lists()
+    near_east = [
+        _item(
+            "James Osborne | Great King Hartapu and Beyond: Türkmen-Karahöyük and an Iron Age Ruler"
+        ),
+        _item("Discover Archaeology - The Assyriology Track"),
+        _item(
+            "The Manufacture and Distribution of Pottery at Pompeii",
+            "Lecture on Roman ceramic workshops in Italy",
+        ),
+        _item("The Epic of Gilgamesh, Lecture by Andrew George"),
+        _item("Women and Domestic Spaces at Iron II Tel Halif"),
+        _item("Mesopotamian temples and cuneiform archives in Assyria"),
+        _item("Anatolian hieroglyphs and Hittite royal inscriptions"),
+        _item("Vindolanda Tablets"),
+        _item("How the Bayeux Tapestry was moved"),
+        _item("Stonehenge and Newgrange: Winter Solstice Secrets Revealed"),
+    ]
+    for item in near_east:
+        assert not matches_keywords(
+            item, africa, archaeology, exclusions, "africa_and_archaeology"
+        ), item.title
+
+
+def test_egypt_as_africa_media_titles_still_pass():
+    africa, archaeology, exclusions = _live_lists()
+    item = _item(
+        'The Camera, The Eye, and the Past," Lecture by Charles F. Nims, May 22, 1978',
+        "Nims discusses photography documenting ancient Egyptian sites",
+    )
+    assert matches_keywords(
+        item, africa, archaeology, exclusions, "africa_and_archaeology"
+    )
+
+
+def test_mali_somalia_safeguard_with_live_africa_list():
+    africa, archaeology, exclusions = _live_lists()
+    assert "Mali" in africa
+    assert "Somalia" in africa
+    assert not _contains_term("Archaeological survey begins in Somalia", "Mali")
+    somalia = _item("Archaeological survey begins in Somalia")
+    assert matches_keywords(
+        somalia, africa, archaeology, exclusions, "africa_and_archaeology"
+    )

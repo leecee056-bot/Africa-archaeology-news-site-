@@ -185,7 +185,7 @@ def test_rss_youtube_thumbnail_and_podcast_page(monkeypatch):
     youtube = b"""<?xml version="1.0" encoding="UTF-8"?>
     <feed xmlns="http://www.w3.org/2005/Atom"
           xmlns:media="http://search.yahoo.com/mrss/">
-      <title>ISAC lectures</title>
+      <title>Egypt Exploration Society</title>
       <entry>
         <title>Nubia lecture</title>
         <link rel="alternate" href="https://www.youtube.com/watch?v=abc123"/>
@@ -233,7 +233,7 @@ def test_rss_youtube_thumbnail_and_podcast_page(monkeypatch):
 
     videos = fetch_rss(
         "https://www.youtube.com/feeds/videos.xml?channel_id=UCtest",
-        source="ISAC lectures",
+        source="Egypt Exploration Society",
         section="media",
         kind="video",
     )
@@ -354,7 +354,7 @@ def test_pipeline_field_and_media_resilient(monkeypatch, tmp_path):
                         "kind": "video",
                     },
                     {
-                        "name": "ISAC Stub",
+                        "name": "EES Stub",
                         "url": "https://example.com/yt.xml",
                         "type": "rss",
                         "section": "media",
