@@ -1,4 +1,4 @@
-"""Jinja2 HTML rendering for Archaeology News Africa (Phase 3)."""
+"""Jinja2 HTML rendering for Archaeology News Africa (Phase 7)."""
 
 from __future__ import annotations
 
@@ -7,9 +7,12 @@ import shutil
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
+from src.curated import OnThisDay, SiteOfTheWeek
+from src.feed import DEFAULT_SITE_LINK, write_feed
 from src.models import Item
 
 logger = logging.getLogger(__name__)
@@ -128,10 +131,14 @@ def render_site(
     output_dir: Path | None = None,
     *,
     generated_at: datetime | None = None,
+    on_this_day: OnThisDay | None = None,
+    site_of_the_week: SiteOfTheWeek | None = None,
+    site_link: str = DEFAULT_SITE_LINK,
+    feed_limit: int = 40,
 ) -> Path:
-    """Render static HTML pages from items into output_dir.
+    """Render static HTML pages and feed.xml from items into output_dir.
 
-    Writes index.html, one page per populated section, and copies static/.
+    Writes index.html, one page per populated section, feed.xml, and copies static/.
     """
     out = Path(output_dir) if output_dir is not None else DEFAULT_OUTPUT_DIR
     out.mkdir(parents=True, exist_ok=True)
@@ -145,8 +152,8 @@ def render_site(
     featured = pick_featured(items)
 
     # Home preview blocks in canonical order; skip empty sections.
-    home_sections: list[dict] = []
-    nav_sections: list[dict] = []
+    home_sections: list[dict[str, Any]] = []
+    nav_sections: list[dict[str, Any]] = []
     for key in SECTION_ORDER:
         meta = SECTION_META[key]
         rows = grouped.get(key) or []
@@ -181,6 +188,8 @@ def render_site(
         "nav_sections": nav_sections,
         "section_meta": SECTION_META,
         "contact_email": "contact@example.com",
+        "feed_href": "feed.xml",
+        "site_link": site_link,
     }
 
     index_html = env.get_template("index.html").render(
@@ -191,6 +200,8 @@ def render_site(
             "scholar posts, video and archive material — always linking out to the original."
         ),
         featured=featured,
+        on_this_day=on_this_day,
+        site_of_the_week=site_of_the_week,
         latest_grid=latest_grid,
         home_sections=home_sections,
         item_count=len(items),
@@ -212,9 +223,18 @@ def render_site(
         )
         (out / f"{meta['slug']}.html").write_text(html, encoding="utf-8")
 
+    write_feed(
+        items,
+        out / "feed.xml",
+        site_title=common["site_name"],
+        site_link=site_link,
+        generated_at=stamped,
+        limit=feed_limit,
+    )
+
     _copy_static(out)
     logger.info(
-        "Rendered %s item(s) → %s (index + %s section page(s))",
+        "Rendered %s item(s) → %s (index + %s section page(s) + feed.xml)",
         len(items),
         out,
         sum(1 for key in SECTION_ORDER if grouped.get(key)),
