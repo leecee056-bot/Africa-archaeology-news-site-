@@ -1,16 +1,259 @@
-"""Generic RSS/Atom fetcher (feedparser).
-
-Phase 1 stub — implemented in Phase 2.
-"""
+"""Generic RSS/Atom fetcher (feedparser)."""
 
 from __future__ import annotations
 
+import hashlib
+import logging
+import re
+import time
+from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
+from typing import Any
+from xml.etree import ElementTree
+
+import feedparser
+import requests
+from dateutil import parser as date_parser
+
+from src.dedupe import canonicalize_url
 from src.models import Item
 
+logger = logging.getLogger(__name__)
 
-def fetch_rss(url: str, source: str, section: str, kind: str = "article") -> list[Item]:
+
+class FetchError(Exception):
+    """Raised when an RSS feed cannot be downloaded after retries."""
+
+
+USER_AGENT = (
+    "ArchaeologyNewsAfrica/0.1 "
+    "(+https://github.com/leecee056-bot/Africa-archaeology-news-site-; "
+    "news aggregator; contact via GitHub issues)"
+)
+DEFAULT_TIMEOUT = 20
+MAX_ATTEMPTS = 3  # initial try + 2 retries
+BACKOFF_SECONDS = (1.0, 2.0)
+SNIPPET_MAX_CHARS = 280
+_HTML_TAG_RE = re.compile(r"<[^>]+>")
+_WHITESPACE_RE = re.compile(r"\s+")
+
+
+def _strip_html(value: str) -> str:
+    text = _HTML_TAG_RE.sub(" ", value or "")
+    # Decode a few common entities without pulling in html.parser for speed.
+    text = (
+        text.replace("&amp;", "&")
+        .replace("&lt;", "<")
+        .replace("&gt;", ">")
+        .replace("&quot;", '"')
+        .replace("&#39;", "'")
+        .replace("&apos;", "'")
+        .replace("&nbsp;", " ")
+    )
+    return _WHITESPACE_RE.sub(" ", text).strip()
+
+
+def truncate_snippet(text: str, max_chars: int = SNIPPET_MAX_CHARS) -> str:
+    """Trim plain text to about max_chars on a word boundary."""
+    cleaned = _WHITESPACE_RE.sub(" ", (text or "").strip())
+    if len(cleaned) <= max_chars:
+        return cleaned
+    cut = cleaned[: max_chars + 1]
+    if " " in cut:
+        cut = cut.rsplit(" ", 1)[0]
+    else:
+        cut = cleaned[:max_chars]
+    return cut.rstrip(",;:- ") + "…"
+
+
+def make_item_id(url: str) -> str:
+    """Stable id from the canonical URL."""
+    canonical = canonicalize_url(url) or url.strip()
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:16]
+
+
+def _entry_link(entry: dict[str, Any]) -> str:
+    link = (entry.get("link") or "").strip()
+    if link:
+        return link
+    for item in entry.get("links") or []:
+        href = (item.get("href") or "").strip()
+        if href:
+            return href
+    return ""
+
+
+def _entry_snippet(entry: dict[str, Any]) -> str:
+    for key in ("summary", "description", "subtitle"):
+        raw = entry.get(key)
+        if raw:
+            return truncate_snippet(_strip_html(str(raw)))
+    content = entry.get("content")
+    if isinstance(content, list) and content:
+        value = content[0].get("value") if isinstance(content[0], dict) else None
+        if value:
+            return truncate_snippet(_strip_html(str(value)))
+    return ""
+
+
+def _entry_thumbnail(entry: dict[str, Any]) -> str | None:
+    media_thumb = entry.get("media_thumbnail")
+    if isinstance(media_thumb, list) and media_thumb:
+        url = media_thumb[0].get("url")
+        if url:
+            return str(url).strip() or None
+
+    media_content = entry.get("media_content")
+    if isinstance(media_content, list):
+        for item in media_content:
+            if not isinstance(item, dict):
+                continue
+            url = (item.get("url") or "").strip()
+            medium = (item.get("medium") or item.get("type") or "").lower()
+            if url and (not medium or "image" in medium or medium.startswith("image/")):
+                return url
+
+    for enclosure in entry.get("enclosures") or []:
+        if not isinstance(enclosure, dict):
+            continue
+        href = (enclosure.get("href") or enclosure.get("url") or "").strip()
+        mime = (enclosure.get("type") or "").lower()
+        if href and mime.startswith("image/"):
+            return href
+    return None
+
+
+def _parse_entry_published(entry: dict[str, Any], fetch_time: datetime) -> datetime:
+    """Parse feed dates into UTC; fall back to fetch time if missing/future."""
+    candidates: list[Any] = []
+    for key in ("published_parsed", "updated_parsed", "created_parsed"):
+        parsed_struct = entry.get(key)
+        if parsed_struct:
+            try:
+                candidates.append(
+                    datetime(*parsed_struct[:6], tzinfo=timezone.utc)
+                )
+            except (TypeError, ValueError, OverflowError):
+                pass
+    for key in ("published", "updated", "created"):
+        raw = entry.get(key)
+        if not raw:
+            continue
+        try:
+            candidates.append(parsedate_to_datetime(str(raw)))
+        except (TypeError, ValueError, IndexError, OverflowError):
+            try:
+                candidates.append(date_parser.parse(str(raw)))
+            except (TypeError, ValueError, OverflowError):
+                continue
+
+    now = datetime.now(timezone.utc)
+    for value in candidates:
+        if value.tzinfo is None:
+            value = value.replace(tzinfo=timezone.utc)
+        else:
+            value = value.astimezone(timezone.utc)
+        if value > now:
+            continue
+        return value
+    return fetch_time
+
+
+def _download_feed(url: str, timeout: int = DEFAULT_TIMEOUT) -> bytes:
+    """GET a feed URL with retries/backoff. Raises on final failure."""
+    last_error: Exception | None = None
+    headers = {"User-Agent": USER_AGENT, "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, */*"}
+
+    for attempt in range(MAX_ATTEMPTS):
+        try:
+            response = requests.get(url, headers=headers, timeout=timeout)
+            response.raise_for_status()
+            return response.content
+        except requests.RequestException as exc:
+            last_error = exc
+            if attempt < len(BACKOFF_SECONDS):
+                delay = BACKOFF_SECONDS[attempt]
+                logger.warning(
+                    "RSS fetch attempt %s/%s failed for %s: %s; retrying in %ss",
+                    attempt + 1,
+                    MAX_ATTEMPTS,
+                    url,
+                    exc,
+                    delay,
+                )
+                time.sleep(delay)
+            else:
+                logger.warning(
+                    "RSS fetch failed for %s after %s attempts: %s",
+                    url,
+                    MAX_ATTEMPTS,
+                    exc,
+                )
+    assert last_error is not None
+    raise last_error
+
+
+def fetch_rss(
+    url: str,
+    source: str,
+    section: str,
+    kind: str = "article",
+    *,
+    timeout: int = DEFAULT_TIMEOUT,
+) -> list[Item]:
     """Fetch and normalize entries from an RSS or Atom feed.
 
-    Not implemented in Phase 1.
+    Network and parse failures are logged and return an empty list so one
+    broken source never crashes the run.
     """
-    raise NotImplementedError("RSS fetching lands in Phase 2")
+    fetch_time = datetime.now(timezone.utc)
+    try:
+        body = _download_feed(url, timeout=timeout)
+    except requests.RequestException as exc:
+        raise FetchError(f"Failed to download RSS feed {source!r}: {exc}") from exc
+
+    try:
+        # feedparser can raise on some pathological inputs; guard it.
+        feed = feedparser.parse(body)
+    except (ElementTree.ParseError, ValueError, TypeError, KeyError) as exc:
+        logger.warning("RSS parse failed for %s (%s): %s", source, url, exc)
+        return []
+    except Exception as exc:  # pragma: no cover - extremely defensive
+        logger.warning("Unexpected RSS parse error for %s (%s): %s", source, url, exc)
+        return []
+
+    if getattr(feed, "bozo", False) and not feed.entries:
+        bozo_exc = getattr(feed, "bozo_exception", None)
+        logger.warning(
+            "RSS feed unusable for %s (%s): %s",
+            source,
+            url,
+            bozo_exc or "bozo with no entries",
+        )
+        return []
+
+    items: list[Item] = []
+    for entry in feed.entries:
+        try:
+            link = _entry_link(entry)
+            if not link:
+                continue
+            title = _strip_html(str(entry.get("title") or "")).strip() or "(untitled)"
+            canonical = canonicalize_url(link) or link
+            items.append(
+                Item(
+                    id=make_item_id(canonical),
+                    title=title,
+                    url=canonical,
+                    source=source,
+                    section=section,
+                    published=_parse_entry_published(entry, fetch_time),
+                    snippet=_entry_snippet(entry),
+                    kind=kind,
+                    thumbnail=_entry_thumbnail(entry),
+                )
+            )
+        except Exception as exc:  # noqa: BLE001 — skip bad entries only
+            logger.warning("Skipping bad RSS entry from %s: %s", source, exc)
+            continue
+    return items

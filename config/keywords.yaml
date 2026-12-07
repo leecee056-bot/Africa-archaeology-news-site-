@@ -1,5 +1,7 @@
 # Keyword lists for filtering (BRIEF.md section 7).
-# Whole-word, case-insensitive matching will be implemented in a later phase.
+# Whole-word, case-insensitive matching is implemented in src/filters.py.
+# Ambiguous Africa terms Chad / Guinea / Niger require archaeology context;
+# Georgia is intentionally omitted.
 
 africa:
   - Africa

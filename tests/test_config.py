@@ -23,7 +23,10 @@ def test_load_sources_scholars_curated():
     sources = load_config("sources")
     scholars = load_config("scholars")
     curated = load_config("curated")
-    assert sources.get("sources") == []
+    source_list = sources.get("sources") or []
+    assert isinstance(source_list, list)
+    assert len(source_list) >= 1
+    assert all("name" in entry and "url" in entry for entry in source_list)
     assert scholars.get("scholars") == []
     assert curated.get("on_this_day") == []
     assert curated.get("site_of_the_week") == []
