@@ -22,6 +22,7 @@ africa:
   - Zimbabwe
   - Zimbabwean
   - Mali
+  - Malian
   - Sahara
   - Sahel
   - Nile
@@ -31,6 +32,8 @@ africa:
   - Aksum
   - Axum
   - Timbuktu
+  - Tombouctou
+  - Gao
   - Olduvai
   - Swahili
   - Algeria
@@ -38,8 +41,11 @@ africa:
   - Angola
   - Angolan
   - Benin
+  - Beninese
   - Botswana
   - Burkina Faso
+  - Burkinabe
+  - Burkinabé
   - Burundi
   - Cameroon
   - Cape Verde
@@ -64,6 +70,7 @@ africa:
   - Guinea-Bissau
   - Ivory Coast
   - Côte d'Ivoire
+  - Ivorian
   - Lesotho
   - Liberia
   - Libya
@@ -78,6 +85,7 @@ africa:
   - Namibia
   - Namibian
   - Niger
+  - Nigerien
   - Nigeria
   - Nigerian
   - Rwanda
@@ -103,6 +111,7 @@ africa:
   - Maghreb
   - Horn of Africa
   - West Africa
+  - West African
   - East Africa
   - Southern Africa
   - Central Africa
@@ -136,10 +145,36 @@ africa:
   - Ounjougou
   - Djenné
   - Djenne
+  - Great Mosque of Djenné
   - Ile-Ife
   - Ife
   - Nok
+  - Nok culture
   - Benin City
+  - Kingdom of Benin
+  - Dahomey
+  - Abomey
+  - Ashanti
+  - Asante
+  - Akan
+  - Songhai
+  - Songhay
+  - Mali Empire
+  - Ghana Empire
+  - Kanem-Bornu
+  - Kumbi Saleh
+  - Koumbi Saleh
+  - Begho
+  - Bono Manso
+  - Allada
+  - Ségou
+  - Segou
+  - Walata
+  - Oualata
+  - Awdaghost
+  - Essouk
+  - Bura
+  - Kissi
   - Kilwa
   - Great Lakes
   - Lake Turkana
@@ -159,8 +194,12 @@ africa:
   - Yeha
   - Adulis
   - Jenne-Jeno
+  - Jenné-Jeno
   - Igbo-Ukwu
+  - Igbo Ukwu
   - Great Enclosure
+  - Sundiata
+  - Kirina
 
 archaeology:
   - archaeology

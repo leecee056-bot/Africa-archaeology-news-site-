@@ -21,9 +21,11 @@ from src.render import (
     place_tag,
     prioritize_media_items,
     render_site,
+    thumbnail_quality,
     usable_thumbnail,
 )
 from src.store import load_items
+from src.ui_later import HERO_CAROUSEL_INTERVAL_MS, pick_carousel
 
 
 def _item(**overrides) -> Item:
@@ -55,7 +57,11 @@ def test_group_by_section_sorts_newest_first() -> None:
 
 
 def test_usable_thumbnail_skips_google_news_logo() -> None:
-    assert usable_thumbnail("https://i.ytimg.com/vi/abc/hqdefault.jpg")
+    assert (
+        usable_thumbnail("https://i.ytimg.com/vi/abc/hqdefault.jpg")
+        == "https://i.ytimg.com/vi/abc/maxresdefault.jpg"
+    )
+    assert thumbnail_quality("https://i.ytimg.com/vi/abc/maxresdefault.jpg") >= 80
     assert (
         usable_thumbnail(
             "https://lh3.googleusercontent.com/-DR60l-K8vnyi99NZovm9HlXyZwQ85GMDxiwJWzoasZYCUrPuUM_P_4Rb7ei03j-0nRs0c4F=w256"
@@ -65,6 +71,63 @@ def test_usable_thumbnail_skips_google_news_logo() -> None:
     assert usable_thumbnail("https://www.sciencedaily.com/images/scidaily-logo-rss.png") is None
     assert usable_thumbnail("https://storage.buzzsprout.com/abc?.jpg") is None
     assert usable_thumbnail("https://example.org/site.ico") is None
+
+
+def test_pick_carousel_diverse_pipeline_not_one_source() -> None:
+    items = [
+        _item(
+            id="ht1",
+            title="Sundiata oral history lecture",
+            source="Home Team History",
+            section="media",
+            kind="video",
+            thumbnail="https://i.ytimg.com/vi/aaa/hqdefault.jpg",
+            published=datetime(2026, 8, 10, tzinfo=timezone.utc),
+        ),
+        _item(
+            id="ht2",
+            title="Mali empire sequel",
+            source="Home Team History",
+            section="media",
+            kind="video",
+            thumbnail="https://i.ytimg.com/vi/bbb/hqdefault.jpg",
+            published=datetime(2026, 8, 9, tzinfo=timezone.utc),
+        ),
+        _item(
+            id="n1",
+            title="Kenya excavation opens Iron Age layers",
+            source="Google News Kenya archaeology",
+            section="news",
+            kind="article",
+            thumbnail="https://example.org/kenya-wide.jpg",
+            published=datetime(2026, 8, 8, tzinfo=timezone.utc),
+        ),
+        _item(
+            id="r1",
+            title="Nok culture pottery study",
+            source="OpenAlex African archaeology",
+            section="research",
+            kind="paper",
+            thumbnail="https://example.org/nok.jpg",
+            published=datetime(2026, 8, 7, tzinfo=timezone.utc),
+        ),
+        _item(
+            id="v1",
+            title="Bones and Stones Lesotho archaeology",
+            source="Bones and Stones",
+            section="media",
+            kind="video",
+            thumbnail="https://i.ytimg.com/vi/ccc/hqdefault.jpg",
+            published=datetime(2026, 8, 6, tzinfo=timezone.utc),
+        ),
+    ]
+    slides = pick_carousel(items, limit=4)
+    assert len(slides) >= 3
+    sources = [item.source for item in slides]
+    assert sources.count("Home Team History") <= 1
+    assert any(item.section == "news" for item in slides)
+    assert any(item.section == "media" for item in slides)
+    assert HERO_CAROUSEL_INTERVAL_MS >= 120_000
 
 
 def test_pick_trending_strip_diversifies_sections() -> None:
@@ -250,6 +313,36 @@ def test_render_site_writes_index_and_section(tmp_path: Path) -> None:
             kind="paper",
             thumbnail=None,
         ),
+        _item(
+            id="vid1",
+            title="Leakey lecture on Olduvai",
+            url="https://www.youtube.com/watch?v=abc123",
+            source="Leakey Foundation",
+            section="media",
+            kind="video",
+            thumbnail="https://i.ytimg.com/vi/abc123/hqdefault.jpg",
+            published=datetime(2026, 5, 20, 12, 0, tzinfo=timezone.utc),
+        ),
+        _item(
+            id="n2",
+            title="Senegal heritage survey advances",
+            url="https://example.org/senegal",
+            source="Google News Senegal archaeology",
+            section="news",
+            kind="article",
+            thumbnail="https://example.org/senegal.jpg",
+            published=datetime(2026, 5, 19, 12, 0, tzinfo=timezone.utc),
+        ),
+        _item(
+            id="n3",
+            title="Sudan Kerma follow-up report",
+            url="https://example.org/kerma-2",
+            source="Phys.org Archaeology",
+            section="news",
+            kind="article",
+            thumbnail="https://example.org/kerma2.jpg",
+            published=datetime(2026, 5, 18, 12, 0, tzinfo=timezone.utc),
+        ),
     ]
     out = render_site(
         items,
@@ -264,6 +357,10 @@ def test_render_site_writes_index_and_section(tmp_path: Path) -> None:
     search_js = out / "static" / "search.js"
 
     assert "Archaeology News Africa" in index
+    assert 'data-hero-carousel' in index
+    assert "maxresdefault.jpg" in index
+    assert "data-hero-interval" in index
+    assert "hero-is-carousel" in index or "hero-slide" in index
     assert "Unearthed" not in index
     assert "Kerma layers revealed" in index
     assert "Latest Discoveries" in index

@@ -17,6 +17,18 @@ def test_load_keywords():
     assert "Africa" in keywords["africa"]
     assert "archaeology" in keywords["archaeology"]
     assert isinstance(keywords["exclusions"], list)
+    africa = set(keywords["africa"])
+    for term in (
+        "Djenné",
+        "Nok",
+        "Igbo-Ukwu",
+        "Mali Empire",
+        "Songhai",
+        "West African",
+        "Abomey",
+        "Gobero",
+    ):
+        assert term in africa, f"Missing West Africa keyword: {term}"
 
 
 def test_load_sources_scholars_curated():
@@ -55,6 +67,12 @@ def test_load_sources_scholars_curated():
         "South Africa",
         "Zimbabwe",
         "Senegal",
+        "Mali",
+        "Niger",
+        "Burkina Faso",
+        "Ivory Coast",
+        "Benin",
+        "West Africa",
         "Ethiopia",
         "Sudan",
         "DRC",
@@ -62,6 +80,7 @@ def test_load_sources_scholars_curated():
         "Egypt",
     ):
         assert country in names, f"Missing Google News query for {country}"
+    assert any("West African sites" in entry.get("name", "") for entry in google_news)
     assert any("BBC" in entry.get("name", "") for entry in google_news)
     assert any(
         "human origins" in entry.get("name", "").lower()
@@ -89,13 +108,27 @@ def test_load_sources_scholars_curated():
             assert entry.get("filter") == "africa_and_archaeology", name
 
     media = [entry for entry in source_list if entry.get("section") == "media"]
-    africa_dedicated_media = {"Leakey Foundation", "AfricaMuseum", "ONLAAH Podcast"}
+    africa_dedicated_media = {
+        "Leakey Foundation",
+        "AfricaMuseum",
+        "Bones and Stones",
+        "ONLAAH Podcast",
+    }
     assert not any(
         entry.get("name") == "ISAC lectures" for entry in media
     ), "Near East-heavy ISAC channel should be dropped"
     assert any(
         entry.get("name") == "Egypt Exploration Society" for entry in media
     ), "Prefer Egypt/Africa-focused lecture channel"
+    home_team = next(
+        (entry for entry in media if entry.get("name") == "Home Team History"), None
+    )
+    assert home_team is not None, "Home Team History YouTube feed required"
+    assert "UC12lU5ymIvSpgl8KntDQUQA" in str(home_team.get("url") or "")
+    assert home_team.get("filter") == "africa_and_archaeology"
+    assert any(
+        entry.get("name") == "Bones and Stones" for entry in media
+    ), "Prefer African academic lecture channel"
     for entry in media:
         name = str(entry.get("name") or "")
         mode = entry.get("filter")

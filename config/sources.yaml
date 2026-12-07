@@ -194,6 +194,55 @@ sources:
     filter: africa_and_archaeology
     kind: article
 
+  - name: Google News Mali archaeology
+    url: https://news.google.com/rss/search?q=Mali+(archaeology+OR+heritage+OR+excavation+OR+fossil+OR+Djenn%C3%A9+OR+Timbuktu)&hl=en-US&gl=US&ceid=US:en
+    type: rss
+    section: news
+    filter: africa_and_archaeology
+    kind: article
+
+  - name: Google News Niger archaeology
+    url: https://news.google.com/rss/search?q=Niger+(archaeology+OR+heritage+OR+excavation+OR+fossil+OR+Gobero)&hl=en-US&gl=US&ceid=US:en
+    type: rss
+    section: news
+    filter: africa_and_archaeology
+    kind: article
+
+  - name: Google News Burkina Faso archaeology
+    url: https://news.google.com/rss/search?q=%22Burkina+Faso%22+(archaeology+OR+heritage+OR+excavation+OR+fossil)&hl=en-US&gl=US&ceid=US:en
+    type: rss
+    section: news
+    filter: africa_and_archaeology
+    kind: article
+
+  - name: Google News Ivory Coast archaeology
+    url: https://news.google.com/rss/search?q=%22C%C3%B4te+d%27Ivoire%22+OR+%22Ivory+Coast%22+(archaeology+OR+heritage+OR+excavation+OR+fossil)&hl=en-US&gl=US&ceid=US:en
+    type: rss
+    section: news
+    filter: africa_and_archaeology
+    kind: article
+
+  - name: Google News Benin archaeology
+    url: https://news.google.com/rss/search?q=Benin+(archaeology+OR+heritage+OR+excavation+OR+%22Benin+City%22+OR+Abomey)&hl=en-US&gl=US&ceid=US:en
+    type: rss
+    section: news
+    filter: africa_and_archaeology
+    kind: article
+
+  - name: Google News West Africa archaeology
+    url: https://news.google.com/rss/search?q=%22West+Africa%22+(archaeology+OR+heritage+OR+excavation+OR+fossil+OR+%22rock+art%22)&hl=en-US&gl=US&ceid=US:en
+    type: rss
+    section: news
+    filter: africa_and_archaeology
+    kind: article
+
+  - name: Google News West African sites
+    url: https://news.google.com/rss/search?q=(Djenn%C3%A9+OR+Djenne+OR+Nok+OR+%22Igbo-Ukwu%22+OR+%22Ile-Ife%22+OR+Timbuktu+OR+Gao)+(archaeology+OR+heritage+OR+excavation+OR+ancient)&hl=en-US&gl=US&ceid=US:en
+    type: rss
+    section: news
+    filter: africa_and_archaeology
+    kind: article
+
   - name: Google News Ethiopia archaeology
     url: https://news.google.com/rss/search?q=Ethiopia+(archaeology+OR+heritage+OR+excavation+OR+fossil)&hl=en-US&gl=US&ceid=US:en
     type: rss
@@ -263,9 +312,11 @@ sources:
     type: gdelt
     query: >-
       (Africa OR African OR Kenya OR Tanzania OR Uganda OR Nigeria OR Ghana OR
-      Senegal OR Mali OR "South Africa" OR Zimbabwe OR Ethiopia OR Sudan OR
+      Senegal OR Mali OR Niger OR "Burkina Faso" OR "Côte d'Ivoire" OR
+      "Ivory Coast" OR Benin OR "South Africa" OR Zimbabwe OR Ethiopia OR Sudan OR
       Nubia OR Congo OR DRC OR Morocco OR Egypt OR Sahara OR Sahel OR Olduvai OR
-      Blombos OR Sterkfontein OR "Great Zimbabwe" OR Aksum OR Laetoli)
+      Blombos OR Sterkfontein OR "Great Zimbabwe" OR Aksum OR Laetoli OR Djenné OR
+      Nok OR "Igbo-Ukwu" OR "Ile-Ife" OR Timbuktu OR Gao OR Gobero)
       (archaeology OR archaeological OR excavation OR tomb OR fossil OR
       hominin OR palaeoanthropology OR paleoanthropology OR "rock art" OR
       geoarchaeology OR heritage OR "human origins" OR stratigraphy)
@@ -280,18 +331,20 @@ sources:
     query: >-
       Africa archaeology OR "Great Zimbabwe" OR Nubia OR Olduvai OR
       Blombos OR "human origins" OR palaeoanthropology OR Egyptian archaeology
-      OR Kenya archaeology OR "South Africa" archaeology
+      OR Kenya archaeology OR "South Africa" archaeology OR Mali archaeology
+      OR Nok OR Djenné OR "West Africa" archaeology
     section: news
     filter: africa_and_archaeology
     kind: article
 
-  # --- Research: APIs ---
+  # --- Research: APIs (OpenAlex/Crossref/Zenodo link out to papers; no AI articles) ---
   - name: OpenAlex African archaeology
     type: openalex
     query: >-
       "African archaeology" OR palaeoanthropology OR "human origins" Africa OR
       geoarchaeology Africa OR Nubia OR "Great Zimbabwe" OR "rock art" Africa OR
-      Olduvai OR Blombos OR Sterkfontein OR Aksum OR "Homo naledi"
+      Olduvai OR Blombos OR Sterkfontein OR Aksum OR "Homo naledi" OR Nok OR
+      Djenné OR "Igbo-Ukwu" OR "West African archaeology"
     section: research
     filter: africa_and_archaeology
     kind: paper
@@ -302,7 +355,7 @@ sources:
     query: >-
       "African archaeology" OR palaeoanthropology OR geoarchaeology Africa OR
       Nubia OR "Great Zimbabwe" OR "rock art" Africa OR Olduvai OR Blombos OR
-      "Homo naledi"
+      "Homo naledi" OR Nok OR Djenné OR "Igbo-Ukwu" OR "West African archaeology"
     section: research
     filter: africa_and_archaeology
     kind: paper
@@ -312,7 +365,8 @@ sources:
     type: zenodo
     query: >-
       "African archaeology" OR palaeoanthropology OR geoarchaeology OR Nubia OR
-      "rock art" Africa OR Olduvai OR Blombos OR Sterkfontein OR "Homo naledi"
+      "rock art" Africa OR Olduvai OR Blombos OR Sterkfontein OR "Homo naledi" OR
+      Nok OR Djenné OR "Igbo-Ukwu"
     section: research
     filter: africa_and_archaeology
     kind: paper
@@ -335,13 +389,21 @@ sources:
     rows: 25
 
   # --- Media: YouTube channel Atom feeds (verified) ---
+  # Prefer Africa-focused / African academic lecture channels first.
   # General / multi-region channels use africa_and_archaeology so Near East /
   # Europe-only titles drop. Africa-dedicated channels may use archaeology_only.
-  - name: British Museum
-    url: https://www.youtube.com/feeds/videos.xml?channel_id=UCvpQ-l09fCVxJd3urZbxzHg
+  - name: Home Team History
+    url: https://www.youtube.com/feeds/videos.xml?channel_id=UC12lU5ymIvSpgl8KntDQUQA
     type: rss
     section: media
     filter: africa_and_archaeology
+    kind: video
+
+  - name: Bones and Stones
+    url: https://www.youtube.com/feeds/videos.xml?channel_id=UCGenKvM1Tut-PUzxwG8latA
+    type: rss
+    section: media
+    filter: archaeology_only
     kind: video
 
   - name: Leakey Foundation
@@ -360,6 +422,13 @@ sources:
 
   - name: Egypt Exploration Society
     url: https://www.youtube.com/feeds/videos.xml?channel_id=UCIhMAHk6FP0i0uG0UoITJGA
+    type: rss
+    section: media
+    filter: africa_and_archaeology
+    kind: video
+
+  - name: British Museum
+    url: https://www.youtube.com/feeds/videos.xml?channel_id=UCvpQ-l09fCVxJd3urZbxzHg
     type: rss
     section: media
     filter: africa_and_archaeology

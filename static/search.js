@@ -457,6 +457,67 @@
     lightbox.hidden = false;
   });
 
+  /* —— Hero carousel: advance every few minutes (first slide works without JS) —— */
+  (function initHeroCarousel() {
+    var hero = $("[data-hero-carousel]");
+    if (!hero || !hero.classList.contains("hero-is-carousel")) return;
+    var inputs = $all(".hero-slide-input", hero);
+    var slides = $all("[data-hero-slide]", hero);
+    if (inputs.length < 2) return;
+    var intervalMs = parseInt(hero.getAttribute("data-hero-interval") || "180000", 10);
+    if (!intervalMs || intervalMs < 60000) intervalMs = 180000;
+    var reduceMotion =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var timer = null;
+    var paused = false;
+
+    function syncAria() {
+      var active = 0;
+      inputs.forEach(function (input, index) {
+        if (input.checked) active = index;
+      });
+      slides.forEach(function (slide, index) {
+        slide.setAttribute("aria-hidden", index === active ? "false" : "true");
+      });
+    }
+
+    function advance() {
+      if (paused || document.hidden) return;
+      var current = 0;
+      inputs.forEach(function (input, index) {
+        if (input.checked) current = index;
+      });
+      var next = (current + 1) % inputs.length;
+      inputs[next].checked = true;
+      syncAria();
+    }
+
+    function restart() {
+      if (timer) window.clearInterval(timer);
+      if (reduceMotion) return;
+      timer = window.setInterval(advance, intervalMs);
+    }
+
+    inputs.forEach(function (input) {
+      input.addEventListener("change", function () {
+        syncAria();
+        restart();
+      });
+    });
+    var nav = $(".hero-carousel-nav", hero);
+    if (nav) {
+      nav.addEventListener("click", function () {
+        paused = false;
+        restart();
+      });
+    }
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) restart();
+    });
+    syncAria();
+    restart();
+  })();
+
   /* —— Mini fuzzy index for common typos —— */
   var ALIASES = { nuba: "nubia", nubia: "nubia", axum: "aksum", aksm: "aksum" };
   fetch("search-index.json")
