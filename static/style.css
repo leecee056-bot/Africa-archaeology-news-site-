@@ -181,23 +181,36 @@ a:focus-visible,
   color: var(--header-fg);
   position: sticky;
   top: 0;
-  z-index: 50;
-  transition: box-shadow 160ms ease;
+  z-index: 100;
+  /* Stacking context without sticky transforms (transform on sticky causes seam flicker). */
+  isolation: isolate;
+  /* No will-change / backdrop-filter / GPU transform on the sticky shell. */
+  transform: none;
+  will-change: auto;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: none;
 }
 
 .site-header.is-compact {
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  /* Soft shadow only — avoid large blur that re-composites every scroll frame. */
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
 }
 
-.site-header.is-compact .brand-tag,
-.site-header.is-compact .site-nav,
-.site-header.is-compact .brand-text {
-  display: none;
+/* Soft compact: shrink chrome without collapsing sticky height (avoids scroll flicker). */
+/* Compact: visual cue only — keep header height stable to avoid scroll jump. */
+.site-header.is-compact .brand-tag {
+  opacity: 0.55;
 }
 
 .site-header.is-compact .brand-mark-img {
-  width: 2.35rem;
-  height: 2.35rem;
+  filter: saturate(0.95);
+}
+
+.site-header.is-compact .site-nav a {
+  opacity: 0.92;
 }
 
 .header-inner {
@@ -609,6 +622,8 @@ a:focus-visible,
 .header-strata {
   height: 6px;
   width: 100%;
+  position: relative;
+  z-index: 2;
   background: linear-gradient(
     90deg,
     var(--terracotta) 0%,
@@ -617,7 +632,13 @@ a:focus-visible,
     var(--rust) 78%,
     #2a241f 100%
   );
-  opacity: 0.95;
+  opacity: 1;
+  /* Keep strata in the sticky paint layer; no filters/transforms here. */
+  transform: none;
+  will-change: auto;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  pointer-events: none;
 }
 
 /* —— Hero (full-bleed, brand-first) —— */
@@ -629,6 +650,18 @@ a:focus-visible,
   color: var(--bone);
   position: relative;
   overflow: hidden;
+  /* Keep hero transforms below sticky header; avoid promoting whole hero above it. */
+  z-index: 0;
+  isolation: isolate;
+  transform: none;
+  will-change: auto;
+  backdrop-filter: none;
+}
+
+main#main {
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
 }
 
 .hero-slide-input {
@@ -883,6 +916,10 @@ a:focus-visible,
   object-fit: cover;
   object-position: center;
   filter: saturate(0.85) contrast(1.05);
+  transform-origin: center center;
+  will-change: auto;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 .hero-has-image .hero-visual::after {
@@ -985,6 +1022,10 @@ a:focus-visible,
     position: absolute;
     inset: 0;
     z-index: 0;
+    overflow: hidden;
+    contain: paint;
+    transform: none;
+    will-change: auto;
   }
 
   .hero .hero-copy,
@@ -1492,11 +1533,15 @@ a.place-tag:hover {
 }
 
 .item-thumb-fallback {
-  display: grid;
-  place-items: center;
-  background:
-    radial-gradient(circle at 30% 30%, rgba(197, 138, 43, 0.25), transparent 55%),
-    #2a241f;
+  display: none;
+}
+
+.item-card.no-thumb {
+  grid-template-rows: auto;
+}
+
+.item-card.no-thumb .item-body {
+  padding-top: 0.15rem;
 }
 
 .kind-glyph {
@@ -1611,6 +1656,10 @@ a.place-tag:hover {
   align-items: start;
   gap: 0.85rem;
   padding: 0.65rem 0.75rem;
+}
+
+.list-mode .item-card.no-thumb {
+  grid-template-columns: 1fr;
 }
 
 .list-mode .item-thumb {
@@ -2810,7 +2859,10 @@ html[data-reading="paper"] .discovery-brief-band {
   opacity: 0.35;
   background-image: radial-gradient(circle, rgba(225, 224, 218, 0.35) 0.8px, transparent 1.2px);
   background-size: 18px 22px;
+  /* Prefer opacity pulse over translating a full-bleed layer under the sticky seam. */
   animation: dust-drift 18s linear infinite;
+  transform: none;
+  will-change: auto;
 }
 
 @keyframes dust-drift {
@@ -3190,6 +3242,70 @@ html.hide-snippets .item-snippet {
 .brand-logo-footer {
   background: transparent;
   object-fit: contain;
+}
+
+.calendar-day-list {
+  list-style: none;
+  margin: 0 auto 3rem;
+  padding: 0 var(--space);
+  max-width: var(--max);
+  display: grid;
+  gap: 0.55rem;
+}
+
+.calendar-day-link {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--border);
+  color: inherit;
+  text-decoration: none;
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 0.92rem;
+}
+
+.calendar-day-link:hover {
+  color: var(--terracotta);
+}
+
+.calendar-day-link time {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.calendar-day-count {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.calendar-day-row.is-empty .calendar-day-count {
+  font-style: italic;
+}
+
+.day-nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  margin: 0.75rem 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.day-nav-links a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.day-nav-links a:hover {
+  color: var(--ochre);
 }
 
 @media (prefers-reduced-motion: reduce) {

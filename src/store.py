@@ -38,7 +38,8 @@ def _parse_published(value: object) -> datetime:
     return parsed.astimezone(timezone.utc)
 
 
-def _item_from_dict(raw: dict) -> Item:
+def item_from_dict(raw: dict) -> Item:
+    """Build an Item from a persisted JSON object."""
     return Item(
         id=str(raw.get("id") or ""),
         title=str(raw.get("title") or ""),
@@ -50,6 +51,10 @@ def _item_from_dict(raw: dict) -> Item:
         kind=str(raw.get("kind") or "article"),
         thumbnail=(str(raw["thumbnail"]) if raw.get("thumbnail") else None),
     )
+
+
+# Back-compat alias used by older call sites / tests.
+_item_from_dict = item_from_dict
 
 
 def item_to_dict(item: Item) -> dict:

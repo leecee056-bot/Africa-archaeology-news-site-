@@ -403,7 +403,7 @@ _THUMB_BLOCK_MARKERS = (
     "gn_logo",
     "google_news",
 )
-# Tiny / placeholder YouTube art — prefer hq/maxres instead.
+# Tiny / placeholder YouTube art — reject these; prefer hq720/maxres instead.
 _THUMB_LOWRES_MARKERS = (
     "/default.jpg",
     "/mqdefault.jpg",
@@ -411,6 +411,26 @@ _THUMB_LOWRES_MARKERS = (
     "/1.jpg",
     "/2.jpg",
     "/3.jpg",
+)
+# Soft size tokens that usually mean sub-720p / logo-sized art.
+_THUMB_TINY_SIZE_MARKERS = (
+    "=w120",
+    "=w160",
+    "=w200",
+    "=w256",
+    "=w300",
+    "=s120",
+    "=s200",
+    "=s256",
+    "=s300",
+    "100x100",
+    "120x120",
+    "150x150",
+    "200x200",
+    "240x180",
+    "320x180",
+    "mqdefault",
+    "sddefault",
 )
 _YT_THUMB_RE = re.compile(
     r"(https?://i\d*\.ytimg\.com/vi(?:_webp)?/[^/]+/)(default|mqdefault|sddefault|hqdefault|hq720|maxresdefault)(\.(?:jpg|webp))",
@@ -639,7 +659,11 @@ def youtube_thumbnail_fallback(url: str | None) -> str | None:
 
 
 def thumbnail_quality(url: str | None) -> int:
-    """Higher is better for hero/carousel ranking (0 = unusable)."""
+    """Higher is better for hero/carousel ranking (0 = unusable).
+
+    ≥720p-class YouTube frames score highest; tiny/pixelated tokens score 0 via
+    usable_thumbnail rejection.
+    """
     value = usable_thumbnail(url)
     if not value:
         return 0
@@ -647,22 +671,24 @@ def thumbnail_quality(url: str | None) -> int:
     if "maxresdefault" in lower or "hq720" in lower:
         return 100
     if "hqdefault" in lower:
-        return 80
+        # hqdefault is ~480p; usable as fallback but below 720p preference.
+        return 72
     if any(marker in lower for marker in _THUMB_LOWRES_MARKERS):
-        return 15
-    if any(token in lower for token in ("=w400", "=w440", "=s400", "150x150", "100x100")):
-        return 25
-    if any(token in lower for token in ("=w800", "=w1200", "=s800", "1200x", "1920x")):
-        return 90
+        return 0
+    if any(token in lower for token in ("=w400", "=w440", "=s400", "400x", "440x")):
+        return 35
+    if any(token in lower for token in ("=w720", "=w800", "=w1200", "=s800", "720x", "1200x", "1280x", "1920x")):
+        return 92
     # Generic usable image (Guardian trail, GDELT socialimage, etc.).
-    return 60
+    return 65
 
 
 def usable_thumbnail(url: str | None) -> str | None:
     """Return a hotlink thumbnail URL only when it looks displayable.
 
     YouTube URLs are upgraded to maxresdefault so the hero prefers high-resolution
-    art; the template can fall back to hqdefault if maxres 404s.
+    art; the template can fall back to hqdefault if maxres 404s. Tiny/mqdefault
+    and logo-sized tokens are rejected so empty boxes are preferred over junk.
     """
     if not url:
         return None
@@ -684,6 +710,9 @@ def usable_thumbnail(url: str | None) -> str | None:
         lower = value.lower()
     # Skip remaining tiny YouTube placeholders if upgrade somehow failed.
     if any(marker in lower for marker in _THUMB_LOWRES_MARKERS):
+        return None
+    # Reject fishy sub-720p / logo-sized raster tokens (non-YouTube).
+    if any(marker in lower for marker in _THUMB_TINY_SIZE_MARKERS):
         return None
     return value
 
@@ -746,16 +775,19 @@ def _topic_cap(limit: int) -> int:
 
 
 def pick_featured(items: list[Item]) -> Item | None:
-    """Prefer recent usable thumbs; favour non-Egypt lecture/video when possible."""
+    """Prefer recent HQ thumbs; favour non-Egypt lecture/video when possible."""
     if not items:
         return None
     sorted_items = sorted(
         items,
-        key=lambda item: item.published or datetime.min.replace(tzinfo=timezone.utc),
-        reverse=True,
+        key=lambda item: (
+            -thumbnail_quality(item.thumbnail),
+            -(item.published or datetime.min.replace(tzinfo=timezone.utc)).timestamp(),
+        ),
     )
+    hq = [item for item in sorted_items if thumbnail_quality(item.thumbnail) >= 72]
     usable = [item for item in sorted_items if usable_thumbnail(item.thumbnail)]
-    pools = [usable, sorted_items]
+    pools = [hq, usable, sorted_items]
 
     def _is_video(item: Item) -> bool:
         return (item.kind or "").lower() == "video" or (
@@ -881,8 +913,21 @@ def pick_latest_grid(
         )
         if item.id not in excluded
     ]
-    non_egypt = [item for item in sorted_items if not is_egypt_heavy(item)]
-    egypt = [item for item in sorted_items if is_egypt_heavy(item)]
+    def _soft_thumb_rank(item: Item) -> tuple[int, float]:
+        # Soft-boost HQ images in Latest without hard-excluding text-only stories.
+        quality = thumbnail_quality(item.thumbnail)
+        published = item.published or datetime.min.replace(tzinfo=timezone.utc)
+        # Higher quality first, then newer.
+        return (0 if quality >= 72 else 1 if quality > 0 else 2, -published.timestamp())
+
+    non_egypt = sorted(
+        [item for item in sorted_items if not is_egypt_heavy(item)],
+        key=_soft_thumb_rank,
+    )
+    egypt = sorted(
+        [item for item in sorted_items if is_egypt_heavy(item)],
+        key=_soft_thumb_rank,
+    )
     egypt_limit = _egypt_cap(limit)
     topic_limit = _topic_cap(limit)
     country_limit = _country_cap(limit)
@@ -951,6 +996,16 @@ def pick_latest_grid(
             ):
                 deferred.append(item)
                 continue
+            # Soft-boost: when HQ pictured alternatives remain, defer bare/low-res.
+            quality = thumbnail_quality(item.thumbnail)
+            if quality < 50 and len(picked) < limit - 1:
+                better_exists = any(
+                    thumbnail_quality(row.thumbnail) >= 65 and row.id not in seen
+                    for row in rows
+                )
+                if better_exists:
+                    deferred.append(item)
+                    continue
             seen.add(item.id)
             picked.append(item)
             topic_counts[topic] += 1
@@ -1473,6 +1528,7 @@ def render_site(
         {"href": "contact.html", "label": "Contact"},
         {"href": "sources.html", "label": "Sources"},
         {"href": "week-review.html", "label": "Week"},
+        {"href": "calendar.html", "label": "Days"},
         {"href": "feed.xml", "label": "RSS"},
     ]
 
@@ -1508,6 +1564,7 @@ def render_site(
         "about_href": "about.html",
         "faq_href": "faq.html",
         "contact_href": "contact.html",
+        "calendar_href": "calendar.html",
         "region_nav": region_nav,
         "show_why": True,
         "sitemap_links": sitemap_links,
@@ -1515,6 +1572,19 @@ def render_site(
         "brand_logo": "logo-strata-mark.png",
         "brand_logo_full": "logo-strata.png",
     }
+
+    # Day calendar log (browse-by-day archive from 2026-12-07).
+    from src.calendar_log import (
+        CALENDAR_START,
+        day_html_name,
+        load_all_day_logs,
+        seed_day_one_if_needed,
+        upsert_today_log,
+    )
+
+    seed_day_one_if_needed(items, generated_at=stamped)
+    upsert_today_log(items, generated_at=stamped)
+    calendar_days = load_all_day_logs(through=stamped.date())
 
     index_html = env.get_template("index.html").render(
         **common,
@@ -1743,6 +1813,33 @@ def render_site(
         card_context="grid",
     )
     (out / "week-review.html").write_text(review_html, encoding="utf-8")
+
+    calendar_html = env.get_template("calendar.html").render(
+        **common,
+        page_title=f"Browse by day — {common['site_name']}",
+        calendar_days=calendar_days,
+        calendar_start_label=CALENDAR_START.strftime("%d %b %Y"),
+    )
+    (out / "calendar.html").write_text(calendar_html, encoding="utf-8")
+
+    day_template = env.get_template("day.html")
+    for index, day_row in enumerate(calendar_days):
+        newer = calendar_days[index - 1] if index > 0 else None
+        older = calendar_days[index + 1] if index + 1 < len(calendar_days) else None
+        day_html = day_template.render(
+            **common,
+            page_title=f"{day_row['label']} — {common['site_name']}",
+            day_label=day_row["label"],
+            day_iso=day_row["iso"],
+            items=day_row["items"],
+            item_count=day_row["count"],
+            card_context="section",
+            prev_day_href=older["href"] if older else None,
+            prev_day_label=older["label"] if older else None,
+            next_day_href=newer["href"] if newer else None,
+            next_day_label=newer["label"] if newer else None,
+        )
+        (out / day_html_name(day_row["date"])).write_text(day_html, encoding="utf-8")
 
     import json
 
