@@ -63,19 +63,143 @@ LATEST_GRID_COUNT = 6
 TRENDING_STRIP_COUNT = 12
 # Soft cap so Egypt remains present but not the default home face.
 EGYPT_HOME_SHARE = 0.34
+# Soft cap so one period/topic (e.g. all medieval, all dinosaurs) does not own home.
+TOPIC_HOME_SHARE = 0.40
 SECTION_ORDER = ("news", "research", "field", "media", "archive")
 
 SOURCE_ALIASES: dict[str, str] = {
     "Google News Egypt archaeology": "Google News · Egypt",
     "Google News Ethiopia archaeology": "Google News · Ethiopia",
     "Google News African archaeology": "Google News · Africa",
+    "Google News medieval Africa archaeology": "Google News · Medieval",
+    "Google News metallurgy Africa": "Google News · Metallurgy",
+    "Google News stone tools Africa": "Google News · Stone tools",
+    "Google News paleontology Africa": "Google News · Paleontology",
+    "Google News anthropology Africa": "Google News · Anthropology",
+    "Google News Archaeology Magazine Africa": "Google News · Archaeology Magazine",
+    "Google News HeritageDaily Africa": "Google News · HeritageDaily",
+    "Google News Live Science Africa digs": "Google News · Live Science",
     "GDELT African archaeology": "GDELT",
     "OpenAlex African archaeology": "OpenAlex",
+    "OpenAlex African paleontology": "OpenAlex · Paleontology",
+    "OpenAlex African anthropology": "OpenAlex · Anthropology",
+    "Crossref African paleontology": "Crossref · Paleontology",
     "Internet Archive African archaeology": "Internet Archive",
     "Phys.org Archaeology": "Phys.org",
     "ScienceDaily Archaeology": "ScienceDaily",
     "Ancient Egypt Research Associates": "AERA",
 }
+
+# Period / field tags for soft homepage diversity (order = priority when overlapping).
+TOPIC_PATTERNS: list[tuple[str, tuple[str, ...]]] = [
+    (
+        "paleontology",
+        (
+            "dinosaur",
+            "jurassic",
+            "cretaceous",
+            "mesozoic",
+            "triassic",
+            "paleontology",
+            "palaeontology",
+            "sauropod",
+            "theropod",
+            "tendaguru",
+            "kem kem",
+            "bahariya",
+        ),
+    ),
+    (
+        "human-origins",
+        (
+            "hominin",
+            "palaeoanthropology",
+            "paleoanthropology",
+            "human origins",
+            "australopithecus",
+            "homo naledi",
+            "homo erectus",
+            "homo habilis",
+            "olduvai",
+            "laetoli",
+            "sterkfontein",
+            "rising star",
+            "jebel irhoud",
+        ),
+    ),
+    (
+        "metallurgy",
+        (
+            "metallurgy",
+            "iron smelting",
+            "copper smelting",
+            "bloomery",
+            "slag",
+            "ironworking",
+            "iron working",
+            "bronze casting",
+            "lost-wax",
+            "lost wax",
+            "brass casting",
+        ),
+    ),
+    (
+        "stone-tools",
+        (
+            "stone tool",
+            "stone tools",
+            "lithic",
+            "acheulean",
+            "acheulian",
+            "handaxe",
+            "hand axe",
+            "microlith",
+            "levallois",
+            "middle stone age",
+            "later stone age",
+            "early stone age",
+        ),
+    ),
+    (
+        "medieval",
+        (
+            "medieval",
+            "mediaeval",
+            "middle ages",
+            "islamic archaeology",
+            "swahili",
+            "mali empire",
+            "songhai",
+            "songhay",
+            "ghana empire",
+            "aksum",
+            "axum",
+            "great zimbabwe",
+            "kilwa",
+            "timbuktu",
+            "early modern",
+        ),
+    ),
+    (
+        "anthropology",
+        (
+            "palaeoanthropology",
+            "paleoanthropology",
+            "community archaeology",
+            "public archaeology",
+            "descendant community",
+            "oral history",
+            "oral tradition",
+            "artefact repatriation",
+            "artifact repatriation",
+            "museum repatriation",
+        ),
+    ),
+    (
+        "rock-art",
+        ("rock art", "petroglyph", "pictograph", "tassili"),
+    ),
+]
 
 PLACE_PATTERNS: list[tuple[str, tuple[str, ...]]] = [
     ("South Africa", ("south africa", "cape town", "blombos", "mapungubwe", "sterkfontein")),
@@ -168,7 +292,6 @@ MATCH_KEYWORDS = (
     "archaeology",
     "excavation",
     "fossil",
-    "heritage",
     "tomb",
     "pottery",
     "rock art",
@@ -177,6 +300,12 @@ MATCH_KEYWORDS = (
     "nubia",
     "aksum",
     "kerma",
+    "dinosaur",
+    "metallurgy",
+    "artifact",
+    "artefact",
+    "stone tool",
+    "palaeoanthropology",
 )
 
 _THUMB_BLOCK_HOSTS = (
@@ -254,6 +383,7 @@ def _jinja_env() -> Environment:
     env.filters["display_title"] = display_title
     env.filters["card_snippet"] = card_snippet
     env.filters["place_tag"] = place_tag
+    env.filters["topic_tag"] = topic_tag
     env.filters["snippet_lang"] = snippet_lang
     env.filters["kind_class"] = kind_class
     env.filters["match_reasons"] = match_reasons
@@ -464,8 +594,25 @@ def is_egypt_heavy(item: Item) -> bool:
     return any(term in text for term in _EGYPT_TERMS)
 
 
+def topic_tag(title: str | None = None, snippet: str | None = None, source: str | None = None) -> str:
+    """Return a coarse period/field tag for soft homepage diversity."""
+    text = f"{title or ''} {snippet or ''} {source or ''}".casefold()
+    for label, terms in TOPIC_PATTERNS:
+        if any(term in text for term in terms):
+            return label
+    return "general"
+
+
+def topic_tag_for_item(item: Item) -> str:
+    return topic_tag(item.title, item.snippet, item.source)
+
+
 def _egypt_cap(limit: int) -> int:
     return max(1, int(limit * EGYPT_HOME_SHARE))
+
+
+def _topic_cap(limit: int) -> int:
+    return max(1, int(limit * TOPIC_HOME_SHARE))
 
 
 def pick_featured(items: list[Item]) -> Item | None:
@@ -591,7 +738,7 @@ def pick_latest_grid(
     exclude_ids: set[str] | None = None,
     limit: int = LATEST_GRID_COUNT,
 ) -> list[Item]:
-    """Newest home-grid items, preferring non-Egypt stories when available."""
+    """Newest home-grid items, preferring non-Egypt + mixed topics when available."""
     if not items or limit <= 0:
         return []
     excluded = exclude_ids or set()
@@ -607,27 +754,54 @@ def pick_latest_grid(
     non_egypt = [item for item in sorted_items if not is_egypt_heavy(item)]
     egypt = [item for item in sorted_items if is_egypt_heavy(item)]
     egypt_limit = _egypt_cap(limit)
+    topic_limit = _topic_cap(limit)
 
     picked: list[Item] = []
     seen: set[str] = set()
+    topic_counts: dict[str, int] = defaultdict(int)
 
-    def _take(rows: list[Item], max_take: int | None = None) -> None:
+    def _take(rows: list[Item], max_take: int | None = None, *, enforce_topic: bool) -> None:
         taken = 0
+        deferred: list[Item] = []
         for item in rows:
             if len(picked) >= limit:
-                return
+                break
             if max_take is not None and taken >= max_take:
-                return
+                break
             if item.id in seen:
+                continue
+            topic = topic_tag_for_item(item)
+            if enforce_topic and topic != "general" and topic_counts[topic] >= topic_limit:
+                deferred.append(item)
                 continue
             seen.add(item.id)
             picked.append(item)
+            topic_counts[topic] += 1
+            taken += 1
+        # Prefer leaving a slot empty over re-flooding one period/topic.
+        # Only ignore the soft topic cap when the grid is still mostly empty.
+        if not enforce_topic or len(picked) >= limit:
+            return
+        for item in deferred:
+            if len(picked) >= limit:
+                break
+            if max_take is not None and taken >= max_take:
+                break
+            if item.id in seen:
+                continue
+            topic = topic_tag_for_item(item)
+            if topic != "general" and topic_counts[topic] >= topic_limit:
+                if len(picked) >= max(2, limit // 2):
+                    continue
+            seen.add(item.id)
+            picked.append(item)
+            topic_counts[topic] += 1
             taken += 1
 
-    _take(non_egypt)
-    _take(egypt, max_take=egypt_limit)
+    _take(non_egypt, enforce_topic=True)
+    _take(egypt, max_take=egypt_limit, enforce_topic=True)
     if len(picked) < limit and not non_egypt:
-        _take(egypt)
+        _take(egypt, enforce_topic=False)
     return picked
 
 

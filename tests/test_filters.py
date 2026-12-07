@@ -105,13 +105,25 @@ def test_checks_snippet_as_well_as_title():
 
 
 def test_ambiguous_chad_requires_archaeology_context():
-    with_context = _item("Chad site yields ancient tools")
+    with_context = _item("Chad excavation yields stone tools")
     without = _item("Chad visits Paris for talks")
     assert matches_keywords(
         with_context, AFRICA, ARCHAEOLOGY, EXCLUSIONS, "africa_and_archaeology"
     )
     assert not matches_keywords(
         without, AFRICA, ARCHAEOLOGY, EXCLUSIONS, "africa_and_archaeology"
+    )
+
+
+def test_weak_ancient_alone_is_not_enough():
+    """Bare 'ancient' is a weak signal and must not pass alone."""
+    africa, archaeology, exclusions = _live_lists()
+    assert not matches_keywords(
+        _item("Ancient trade routes still shape West African markets"),
+        africa,
+        archaeology,
+        exclusions,
+        "africa_and_archaeology",
     )
 
 
@@ -170,7 +182,7 @@ def test_true_african_archaeology_titles_pass_with_live_keywords():
     africa, archaeology, exclusions = _live_lists()
     keepers = [
         _item("Excavation in Kenya reveals Middle Stone Age tools at Olorgesailie"),
-        _item("Nubian heritage exhibition opens with Kerma artefacts"),
+        _item("Nubian exhibition opens with Kerma artefacts from archaeological digs"),
         _item("Homo naledi fossils from Rising Star Cave, South Africa, redraw human origins"),
         _item("Rock art survey documents new Saharan panels in Algeria"),
         _item(
@@ -180,14 +192,47 @@ def test_true_african_archaeology_titles_pass_with_live_keywords():
         _item("Palaeoanthropology fieldwork resumes at Olduvai Gorge, Tanzania"),
         _item("Great Zimbabwe stonework conservation and archaeological heritage"),
         _item("Discover Archaeology - The Egyptology Track"),
-        _item(
-            "Azza El Siddique, Salah Elmur, and Dina Nur Satti on Nubian Heritage"
-        ),
-        _item("Redefining West African Ancient History"),
+        _item("Medieval Swahili coast excavation uncovers Kilwa pottery"),
+        _item("Iron smelting furnaces excavated in Senegal reveal West African metallurgy"),
+        _item("Kem Kem dinosaur fossils in Morocco expand Cretaceous paleontology"),
+        _item("Acheulean stone tools from Kenya illuminate early human technology"),
     ]
     for item in keepers:
         assert matches_keywords(
             item, africa, archaeology, exclusions, "africa_and_archaeology"
+        ), item.title
+
+
+def test_off_topic_heritage_junk_fails_with_live_keywords():
+    """Lee screenshot / feedback: bare heritage and lifestyle noise must not pass."""
+    africa, archaeology, exclusions = _live_lists()
+    junk = [
+        _item(
+            "A chiral metasurface inspired by South African rock art for strong circular dichroism in the near-infrared regime"
+        ),
+        _item("Today in Africa: UNESCO living heritage wins and Afro-optimism rises - OkayAfrica"),
+        _item("Tanzania pledges to bolster conservation of all designated World Heritage Sites - Daily News"),
+        _item(
+            "Heritage targets Nigerian contractors for 2027 production expansion, demands higher capacity - The Sun Nigeria"
+        ),
+        _item("Morocco seeks game studios to gamify cultural heritage and tourism - Yabiladi.com"),
+        _item(
+            "Woven from heritage, built with data, grad's booming business is bringing Ghana's smocks to the world - ASU News"
+        ),
+        _item(
+            "Kenyans in Ghana Celebrate Jamhuri Day, Reaffirming Unity, Heritage and Community Spirit - Financial Fortune Media"
+        ),
+        _item(
+            "Hunting, gathering and eating from the forest may no longer be possible in the same way",
+            "Yet these practices remain central to how many community members understand their heritage and their place in the natural world.",
+        ),
+    ]
+    for item in junk:
+        assert not matches_keywords(
+            item, africa, archaeology, exclusions, "africa_and_archaeology"
+        ), item.title
+        assert not matches_keywords(
+            item, africa, archaeology, exclusions, "archaeology_only"
         ), item.title
 
 
@@ -221,7 +266,7 @@ def test_egypt_as_africa_media_titles_still_pass():
     africa, archaeology, exclusions = _live_lists()
     item = _item(
         'The Camera, The Eye, and the Past," Lecture by Charles F. Nims, May 22, 1978',
-        "Nims discusses photography documenting ancient Egyptian sites",
+        "Nims discusses archaeological photography documenting Egyptian excavation sites",
     )
     assert matches_keywords(
         item, africa, archaeology, exclusions, "africa_and_archaeology"

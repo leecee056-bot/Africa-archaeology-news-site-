@@ -90,12 +90,12 @@ def edition_section_order(when: datetime | None = None) -> tuple[str, ...]:
 def pick_carousel(items: Sequence[Item], *, limit: int = HERO_CAROUSEL_LIMIT) -> list[Item]:
     """Diverse featured slides from the whole pipeline (news + video, all regions).
 
-    Prefer high-quality usable thumbnails. Soft-cap Egypt (~1/3), at most one item
-    per source, and round-robin sections so Home Team History (or any single
-    channel) never monopolises the hero. CSS shows slide 1 without JS; light JS
-    advances every few minutes.
+    Prefer high-quality usable thumbnails. Soft-cap Egypt (~1/3) and soft-cap a
+    single period/topic (~40%), at most one item per source, and round-robin
+    sections so Home Team History (or any single channel) never monopolises the
+    hero. CSS shows slide 1 without JS; light JS advances every few minutes.
     """
-    from src.render import EGYPT_HOME_SHARE
+    from src.render import EGYPT_HOME_SHARE, TOPIC_HOME_SHARE, topic_tag_for_item
 
     (
         _COUNTRY_PAGES,
@@ -147,10 +147,12 @@ def pick_carousel(items: Sequence[Item], *, limit: int = HERO_CAROUSEL_LIMIT) ->
             order.append(key)
 
     egypt_limit = max(1, int(limit * EGYPT_HOME_SHARE))
+    topic_limit = max(1, int(limit * TOPIC_HOME_SHARE))
     picked: list[Item] = []
     seen: set[str] = set()
     seen_sources: set[str] = set()
     seen_places: set[str] = set()
+    topic_counts: dict[str, int] = defaultdict(int)
     egypt_count = 0
     queues = {key: list(rows) for key, rows in by_section.items()}
 
@@ -164,6 +166,18 @@ def pick_carousel(items: Sequence[Item], *, limit: int = HERO_CAROUSEL_LIMIT) ->
                 if place and place not in seen_places:
                     return True
                 if not place and _source_key(item) not in seen_sources:
+                    return True
+        return False
+
+    def _has_alt_topic(queues_map: dict[str, list[Item]]) -> bool:
+        for pool in queues_map.values():
+            for item in pool:
+                if item.id in seen:
+                    continue
+                topic = topic_tag_for_item(item)
+                if topic == "general":
+                    continue
+                if topic_counts[topic] < topic_limit:
                     return True
         return False
 
@@ -182,6 +196,15 @@ def pick_carousel(items: Sequence[Item], *, limit: int = HERO_CAROUSEL_LIMIT) ->
                     deferred.append(candidate)
                     continue
                 if is_egypt_heavy(candidate) and egypt_count >= egypt_limit:
+                    deferred.append(candidate)
+                    continue
+                topic = topic_tag_for_item(candidate)
+                if (
+                    topic != "general"
+                    and topic_counts[topic] >= topic_limit
+                    and len(picked) < limit - 1
+                    and _has_alt_topic(queues)
+                ):
                     deferred.append(candidate)
                     continue
                 # Prefer HQ images for the hero: defer low/no-thumb when better
@@ -220,6 +243,7 @@ def pick_carousel(items: Sequence[Item], *, limit: int = HERO_CAROUSEL_LIMIT) ->
             place = place_tag(chosen.title, chosen.snippet)
             if place:
                 seen_places.add(place.casefold())
+            topic_counts[topic_tag_for_item(chosen)] += 1
             if is_egypt_heavy(chosen):
                 egypt_count += 1
             progressed = True

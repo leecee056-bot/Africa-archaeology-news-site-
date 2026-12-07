@@ -124,155 +124,155 @@ sources:
     kind: article
 
   - name: Google News BBC archaeology Africa
-    url: https://news.google.com/rss/search?q=site:bbc.com+(archaeology+OR+heritage+OR+excavation+OR+fossil)+Africa&hl=en-US&gl=US&ceid=US:en
+    url: https://news.google.com/rss/search?q=site:bbc.com+(archaeology+OR+artifact+OR+artefact+OR+dig+OR+excavation+OR+fossil)+Africa&hl=en-US&gl=US&ceid=US:en
     type: rss
     section: news
     filter: africa_and_archaeology
     kind: article
 
   - name: Google News Smithsonian Africa archaeology
-    url: https://news.google.com/rss/search?q=site:smithsonianmag.com+(Africa+OR+Egypt+OR+Nubia+OR+hominin+OR+%22South+Africa%22)+(archaeology+OR+fossil+OR+heritage+OR+excavation)&hl=en-US&gl=US&ceid=US:en
+    url: https://news.google.com/rss/search?q=site:smithsonianmag.com+(Africa+OR+Egypt+OR+Nubia+OR+hominin+OR+%22South+Africa%22)+(archaeology+OR+fossil+OR+artifact+OR+artefact+OR+dig+OR+excavation)&hl=en-US&gl=US&ceid=US:en
     type: rss
     section: news
     filter: africa_and_archaeology
     kind: article
 
-  # --- News: Google News — country archaeology + heritage + excavation + fossil ---
+  # --- News: Google News — country archaeology + excavation + fossil + artifact ---
   - name: Google News Nigeria archaeology
-    url: https://news.google.com/rss/search?q=Nigeria+(archaeology+OR+heritage+OR+excavation+OR+fossil)&hl=en-US&gl=US&ceid=US:en
+    url: https://news.google.com/rss/search?q=Nigeria+(archaeology+OR+artifact+OR+artefact+OR+dig+OR+excavation+OR+fossil)&hl=en-US&gl=US&ceid=US:en
     type: rss
     section: news
     filter: africa_and_archaeology
     kind: article
 
   - name: Google News Ghana archaeology
-    url: https://news.google.com/rss/search?q=Ghana+(archaeology+OR+heritage+OR+excavation+OR+fossil)&hl=en-US&gl=US&ceid=US:en
+    url: https://news.google.com/rss/search?q=Ghana+(archaeology+OR+artifact+OR+artefact+OR+dig+OR+excavation+OR+fossil)&hl=en-US&gl=US&ceid=US:en
     type: rss
     section: news
     filter: africa_and_archaeology
     kind: article
 
   - name: Google News Kenya archaeology
-    url: https://news.google.com/rss/search?q=Kenya+(archaeology+OR+heritage+OR+excavation+OR+fossil)&hl=en-US&gl=US&ceid=US:en
+    url: https://news.google.com/rss/search?q=Kenya+(archaeology+OR+artifact+OR+artefact+OR+dig+OR+excavation+OR+fossil)&hl=en-US&gl=US&ceid=US:en
     type: rss
     section: news
     filter: africa_and_archaeology
     kind: article
 
   - name: Google News Tanzania archaeology
-    url: https://news.google.com/rss/search?q=Tanzania+(archaeology+OR+heritage+OR+excavation+OR+fossil)&hl=en-US&gl=US&ceid=US:en
+    url: https://news.google.com/rss/search?q=Tanzania+(archaeology+OR+artifact+OR+artefact+OR+dig+OR+excavation+OR+fossil)&hl=en-US&gl=US&ceid=US:en
     type: rss
     section: news
     filter: africa_and_archaeology
     kind: article
 
   - name: Google News Uganda archaeology
-    url: https://news.google.com/rss/search?q=Uganda+(archaeology+OR+heritage+OR+excavation+OR+fossil)&hl=en-US&gl=US&ceid=US:en
+    url: https://news.google.com/rss/search?q=Uganda+(archaeology+OR+artifact+OR+artefact+OR+dig+OR+excavation+OR+fossil)&hl=en-US&gl=US&ceid=US:en
     type: rss
     section: news
     filter: africa_and_archaeology
     kind: article
 
   - name: Google News South Africa archaeology
-    url: https://news.google.com/rss/search?q=%22South+Africa%22+(archaeology+OR+heritage+OR+excavation+OR+fossil)&hl=en-US&gl=US&ceid=US:en
+    url: https://news.google.com/rss/search?q=%22South+Africa%22+(archaeology+OR+artifact+OR+artefact+OR+dig+OR+excavation+OR+fossil)&hl=en-US&gl=US&ceid=US:en
     type: rss
     section: news
     filter: africa_and_archaeology
     kind: article
 
   - name: Google News Zimbabwe archaeology
-    url: https://news.google.com/rss/search?q=Zimbabwe+(archaeology+OR+heritage+OR+excavation+OR+fossil)&hl=en-US&gl=US&ceid=US:en
+    url: https://news.google.com/rss/search?q=Zimbabwe+(archaeology+OR+artifact+OR+artefact+OR+dig+OR+excavation+OR+fossil)&hl=en-US&gl=US&ceid=US:en
     type: rss
     section: news
     filter: africa_and_archaeology
     kind: article
 
   - name: Google News Senegal archaeology
-    url: https://news.google.com/rss/search?q=Senegal+(archaeology+OR+heritage+OR+excavation+OR+fossil)&hl=en-US&gl=US&ceid=US:en
+    url: https://news.google.com/rss/search?q=Senegal+(archaeology+OR+artifact+OR+artefact+OR+dig+OR+excavation+OR+fossil)&hl=en-US&gl=US&ceid=US:en
     type: rss
     section: news
     filter: africa_and_archaeology
     kind: article
 
   - name: Google News Mali archaeology
-    url: https://news.google.com/rss/search?q=Mali+(archaeology+OR+heritage+OR+excavation+OR+fossil+OR+Djenn%C3%A9+OR+Timbuktu)&hl=en-US&gl=US&ceid=US:en
+    url: https://news.google.com/rss/search?q=Mali+(archaeology+OR+artifact+OR+artefact+OR+dig+OR+excavation+OR+fossil+OR+Djenn%C3%A9+OR+Timbuktu)&hl=en-US&gl=US&ceid=US:en
     type: rss
     section: news
     filter: africa_and_archaeology
     kind: article
 
   - name: Google News Niger archaeology
-    url: https://news.google.com/rss/search?q=Niger+(archaeology+OR+heritage+OR+excavation+OR+fossil+OR+Gobero)&hl=en-US&gl=US&ceid=US:en
+    url: https://news.google.com/rss/search?q=Niger+(archaeology+OR+artifact+OR+artefact+OR+dig+OR+excavation+OR+fossil+OR+Gobero)&hl=en-US&gl=US&ceid=US:en
     type: rss
     section: news
     filter: africa_and_archaeology
     kind: article
 
   - name: Google News Burkina Faso archaeology
-    url: https://news.google.com/rss/search?q=%22Burkina+Faso%22+(archaeology+OR+heritage+OR+excavation+OR+fossil)&hl=en-US&gl=US&ceid=US:en
+    url: https://news.google.com/rss/search?q=%22Burkina+Faso%22+(archaeology+OR+artifact+OR+artefact+OR+dig+OR+excavation+OR+fossil)&hl=en-US&gl=US&ceid=US:en
     type: rss
     section: news
     filter: africa_and_archaeology
     kind: article
 
   - name: Google News Ivory Coast archaeology
-    url: https://news.google.com/rss/search?q=%22C%C3%B4te+d%27Ivoire%22+OR+%22Ivory+Coast%22+(archaeology+OR+heritage+OR+excavation+OR+fossil)&hl=en-US&gl=US&ceid=US:en
+    url: https://news.google.com/rss/search?q=%22C%C3%B4te+d%27Ivoire%22+OR+%22Ivory+Coast%22+(archaeology+OR+artifact+OR+artefact+OR+dig+OR+excavation+OR+fossil)&hl=en-US&gl=US&ceid=US:en
     type: rss
     section: news
     filter: africa_and_archaeology
     kind: article
 
   - name: Google News Benin archaeology
-    url: https://news.google.com/rss/search?q=Benin+(archaeology+OR+heritage+OR+excavation+OR+%22Benin+City%22+OR+Abomey)&hl=en-US&gl=US&ceid=US:en
+    url: https://news.google.com/rss/search?q=Benin+(archaeology+OR+artifact+OR+artefact+OR+dig+OR+excavation+OR+%22Benin+City%22+OR+Abomey)&hl=en-US&gl=US&ceid=US:en
     type: rss
     section: news
     filter: africa_and_archaeology
     kind: article
 
   - name: Google News West Africa archaeology
-    url: https://news.google.com/rss/search?q=%22West+Africa%22+(archaeology+OR+heritage+OR+excavation+OR+fossil+OR+%22rock+art%22)&hl=en-US&gl=US&ceid=US:en
+    url: https://news.google.com/rss/search?q=%22West+Africa%22+(archaeology+OR+artifact+OR+artefact+OR+dig+OR+excavation+OR+fossil+OR+%22rock+art%22)&hl=en-US&gl=US&ceid=US:en
     type: rss
     section: news
     filter: africa_and_archaeology
     kind: article
 
   - name: Google News West African sites
-    url: https://news.google.com/rss/search?q=(Djenn%C3%A9+OR+Djenne+OR+Nok+OR+%22Igbo-Ukwu%22+OR+%22Ile-Ife%22+OR+Timbuktu+OR+Gao)+(archaeology+OR+heritage+OR+excavation+OR+ancient)&hl=en-US&gl=US&ceid=US:en
+    url: https://news.google.com/rss/search?q=(Djenn%C3%A9+OR+Djenne+OR+Nok+OR+%22Igbo-Ukwu%22+OR+%22Ile-Ife%22+OR+Timbuktu+OR+Gao)+(archaeology+OR+artifact+OR+artefact+OR+dig+OR+excavation+OR+ancient)&hl=en-US&gl=US&ceid=US:en
     type: rss
     section: news
     filter: africa_and_archaeology
     kind: article
 
   - name: Google News Ethiopia archaeology
-    url: https://news.google.com/rss/search?q=Ethiopia+(archaeology+OR+heritage+OR+excavation+OR+fossil)&hl=en-US&gl=US&ceid=US:en
+    url: https://news.google.com/rss/search?q=Ethiopia+(archaeology+OR+artifact+OR+artefact+OR+dig+OR+excavation+OR+fossil)&hl=en-US&gl=US&ceid=US:en
     type: rss
     section: news
     filter: africa_and_archaeology
     kind: article
 
   - name: Google News Sudan archaeology
-    url: https://news.google.com/rss/search?q=Sudan+(archaeology+OR+heritage+OR+excavation+OR+fossil)&hl=en-US&gl=US&ceid=US:en
+    url: https://news.google.com/rss/search?q=Sudan+(archaeology+OR+artifact+OR+artefact+OR+dig+OR+excavation+OR+fossil)&hl=en-US&gl=US&ceid=US:en
     type: rss
     section: news
     filter: africa_and_archaeology
     kind: article
 
   - name: Google News DRC archaeology
-    url: https://news.google.com/rss/search?q=%22Democratic+Republic+of+the+Congo%22+OR+DRC+(archaeology+OR+heritage+OR+excavation+OR+fossil)&hl=en-US&gl=US&ceid=US:en
+    url: https://news.google.com/rss/search?q=%22Democratic+Republic+of+the+Congo%22+OR+DRC+(archaeology+OR+artifact+OR+artefact+OR+dig+OR+excavation+OR+fossil)&hl=en-US&gl=US&ceid=US:en
     type: rss
     section: news
     filter: africa_and_archaeology
     kind: article
 
   - name: Google News Morocco archaeology
-    url: https://news.google.com/rss/search?q=Morocco+(archaeology+OR+heritage+OR+excavation+OR+fossil)&hl=en-US&gl=US&ceid=US:en
+    url: https://news.google.com/rss/search?q=Morocco+(archaeology+OR+artifact+OR+artefact+OR+dig+OR+excavation+OR+fossil)&hl=en-US&gl=US&ceid=US:en
     type: rss
     section: news
     filter: africa_and_archaeology
     kind: article
 
   - name: Google News Egypt archaeology
-    url: https://news.google.com/rss/search?q=Egypt+(archaeology+OR+heritage+OR+excavation)&hl=en-US&gl=US&ceid=US:en
+    url: https://news.google.com/rss/search?q=Egypt+(archaeology+OR+artifact+OR+artefact+OR+dig+OR+excavation)&hl=en-US&gl=US&ceid=US:en
     type: rss
     section: news
     filter: africa_and_archaeology
@@ -301,7 +301,65 @@ sources:
     kind: article
 
   - name: Google News rock art Africa
-    url: https://news.google.com/rss/search?q=%22rock+art%22+OR+petroglyph+(Africa+OR+Sahara+OR+Namibia+OR+Algeria+OR+South+Africa)&hl=en-US&gl=US&ceid=US:en
+    url: https://news.google.com/rss/search?q=(%22rock+art%22+OR+petroglyph)+(archaeology+OR+excavation+OR+survey+OR+prehistoric)+(Africa+OR+Sahara+OR+Namibia+OR+Algeria+OR+%22South+Africa%22)&hl=en-US&gl=US&ceid=US:en
+    type: rss
+    section: news
+    filter: africa_and_archaeology
+    kind: article
+
+  # --- News: Google News — periods / tech / paleontology / anthropology ---
+  - name: Google News medieval Africa archaeology
+    url: https://news.google.com/rss/search?q=(medieval+OR+mediaeval+OR+%22Islamic+archaeology%22+OR+%22Swahili+coast%22+OR+%22Mali+Empire%22+OR+Songhai+OR+Aksum)+(archaeology+OR+artifact+OR+artefact+OR+dig+OR+excavation)+(Africa+OR+%22West+Africa%22+OR+Ethiopia+OR+Kenya+OR+Tanzania+OR+Mali)&hl=en-US&gl=US&ceid=US:en
+    type: rss
+    section: news
+    filter: africa_and_archaeology
+    kind: article
+
+  - name: Google News metallurgy Africa
+    url: https://news.google.com/rss/search?q=(metallurgy+OR+%22iron+smelting%22+OR+%22copper+smelting%22+OR+bloomery+OR+%22Iron+Age%22)+(Africa+OR+Nigeria+OR+Mali+OR+Senegal+OR+%22South+Africa%22+OR+Sudan)+(archaeology+OR+excavation+OR+artifact+OR+dig)&hl=en-US&gl=US&ceid=US:en
+    type: rss
+    section: news
+    filter: africa_and_archaeology
+    kind: article
+
+  - name: Google News stone tools Africa
+    url: https://news.google.com/rss/search?q=(%22stone+tools%22+OR+lithic+OR+Acheulean+OR+handaxe+OR+%22Middle+Stone+Age%22)+(Africa+OR+Kenya+OR+Ethiopia+OR+%22South+Africa%22+OR+Tanzania+OR+Morocco)+(archaeology+OR+excavation+OR+prehistoric)&hl=en-US&gl=US&ceid=US:en
+    type: rss
+    section: news
+    filter: africa_and_archaeology
+    kind: article
+
+  - name: Google News paleontology Africa
+    url: https://news.google.com/rss/search?q=(paleontology+OR+palaeontology+OR+dinosaur+OR+Jurassic+OR+Cretaceous+OR+Mesozoic)+(Africa+OR+Morocco+OR+Egypt+OR+Niger+OR+Madagascar+OR+Tendaguru+OR+%22South+Africa%22+OR+%22Kem+Kem%22)&hl=en-US&gl=US&ceid=US:en
+    type: rss
+    section: news
+    filter: africa_and_archaeology
+    kind: article
+
+  - name: Google News anthropology Africa
+    url: https://news.google.com/rss/search?q=(%22community+archaeology%22+OR+palaeoanthropology+OR+paleoanthropology+OR+%22human+origins%22+OR+hominin)+(Africa+OR+African)+(archaeology+OR+excavation+OR+fossil)&hl=en-US&gl=US&ceid=US:en
+    type: rss
+    section: news
+    filter: africa_and_archaeology
+    kind: article
+
+  # --- News: Google News — archaeology outlets / paleo dig coverage ---
+  - name: Google News Archaeology Magazine Africa
+    url: https://news.google.com/rss/search?q=site:archaeology.org+(Africa+OR+Egypt+OR+Nubia+OR+Kenya+OR+%22South+Africa%22+OR+Mali+OR+Sudan)&hl=en-US&gl=US&ceid=US:en
+    type: rss
+    section: news
+    filter: africa_and_archaeology
+    kind: article
+
+  - name: Google News HeritageDaily Africa
+    url: https://news.google.com/rss/search?q=site:heritagedaily.com+(Africa+OR+Egypt+OR+Nubia+OR+Kenya+OR+%22South+Africa%22+OR+Mali+OR+Sudan+OR+Zimbabwe)+(archaeology+OR+excavation+OR+tomb+OR+fossil)&hl=en-US&gl=US&ceid=US:en
+    type: rss
+    section: news
+    filter: africa_and_archaeology
+    kind: article
+
+  - name: Google News Live Science Africa digs
+    url: https://news.google.com/rss/search?q=site:livescience.com+(Africa+OR+Egypt+OR+Nubia+OR+Kenya+OR+Ethiopia+OR+%22South+Africa%22)+(archaeology+OR+excavation+OR+fossil+OR+hominin+OR+dinosaur)&hl=en-US&gl=US&ceid=US:en
     type: rss
     section: news
     filter: africa_and_archaeology
@@ -316,10 +374,14 @@ sources:
       "Ivory Coast" OR Benin OR "South Africa" OR Zimbabwe OR Ethiopia OR Sudan OR
       Nubia OR Congo OR DRC OR Morocco OR Egypt OR Sahara OR Sahel OR Olduvai OR
       Blombos OR Sterkfontein OR "Great Zimbabwe" OR Aksum OR Laetoli OR Djenné OR
-      Nok OR "Igbo-Ukwu" OR "Ile-Ife" OR Timbuktu OR Gao OR Gobero)
+      Nok OR "Igbo-Ukwu" OR "Ile-Ife" OR Timbuktu OR Gao OR Gobero OR Tendaguru OR
+      "Kem Kem" OR Bahariya OR Madagascar)
       (archaeology OR archaeological OR excavation OR tomb OR fossil OR
       hominin OR palaeoanthropology OR paleoanthropology OR "rock art" OR
-      geoarchaeology OR heritage OR "human origins" OR stratigraphy)
+      geoarchaeology OR "human origins" OR artifact OR artefact OR stratigraphy OR
+      metallurgy OR "iron smelting" OR "stone tools" OR paleontology OR
+      palaeontology OR dinosaur OR "Islamic archaeology" OR
+      "community archaeology")
     section: news
     filter: africa_and_archaeology
     kind: article
@@ -332,7 +394,9 @@ sources:
       Africa archaeology OR "Great Zimbabwe" OR Nubia OR Olduvai OR
       Blombos OR "human origins" OR palaeoanthropology OR Egyptian archaeology
       OR Kenya archaeology OR "South Africa" archaeology OR Mali archaeology
-      OR Nok OR Djenné OR "West Africa" archaeology
+      OR Nok OR Djenné OR "West Africa" archaeology OR Africa dinosaur OR
+      Africa paleontology OR Africa metallurgy OR "iron smelting" Africa OR
+      medieval Africa archaeology OR Africa anthropology OR Africa repatriation
     section: news
     filter: africa_and_archaeology
     kind: article
@@ -344,7 +408,31 @@ sources:
       "African archaeology" OR palaeoanthropology OR "human origins" Africa OR
       geoarchaeology Africa OR Nubia OR "Great Zimbabwe" OR "rock art" Africa OR
       Olduvai OR Blombos OR Sterkfontein OR Aksum OR "Homo naledi" OR Nok OR
-      Djenné OR "Igbo-Ukwu" OR "West African archaeology"
+      Djenné OR "Igbo-Ukwu" OR "West African archaeology" OR "Islamic archaeology"
+      Africa OR "iron smelting" Africa OR metallurgy Africa OR "stone tools"
+      Africa OR Acheulean Africa OR medieval Africa archaeology
+    section: research
+    filter: africa_and_archaeology
+    kind: paper
+    per_page: 25
+
+  - name: OpenAlex African paleontology
+    type: openalex
+    query: >-
+      paleontology Africa OR palaeontology Africa OR dinosaur Africa OR
+      Mesozoic Africa OR Jurassic Africa OR Cretaceous Africa OR Tendaguru OR
+      "Kem Kem" OR Bahariya OR "Karoo Basin" dinosaur OR Madagascar dinosaur
+    section: research
+    filter: africa_and_archaeology
+    kind: paper
+    per_page: 25
+
+  - name: OpenAlex African anthropology
+    type: openalex
+    query: >-
+      anthropology Africa archaeology OR ethnography Africa archaeology OR
+      "oral history" Africa archaeology OR "community archaeology" Africa OR
+      repatriation Africa museum OR "community archaeology" Africa
     section: research
     filter: africa_and_archaeology
     kind: paper
@@ -356,6 +444,18 @@ sources:
       "African archaeology" OR palaeoanthropology OR geoarchaeology Africa OR
       Nubia OR "Great Zimbabwe" OR "rock art" Africa OR Olduvai OR Blombos OR
       "Homo naledi" OR Nok OR Djenné OR "Igbo-Ukwu" OR "West African archaeology"
+      OR "Islamic archaeology" Africa OR metallurgy Africa OR "iron smelting"
+      Africa OR medieval Africa archaeology OR "stone tools" Africa
+    section: research
+    filter: africa_and_archaeology
+    kind: paper
+    rows: 25
+
+  - name: Crossref African paleontology
+    type: crossref
+    query: >-
+      paleontology Africa OR dinosaur Africa OR Mesozoic Africa OR Tendaguru OR
+      "Kem Kem" OR Bahariya OR Madagascar dinosaur OR "Karoo" dinosaur
     section: research
     filter: africa_and_archaeology
     kind: paper
@@ -366,7 +466,8 @@ sources:
     query: >-
       "African archaeology" OR palaeoanthropology OR geoarchaeology OR Nubia OR
       "rock art" Africa OR Olduvai OR Blombos OR Sterkfontein OR "Homo naledi" OR
-      Nok OR Djenné OR "Igbo-Ukwu"
+      Nok OR Djenné OR "Igbo-Ukwu" OR metallurgy Africa OR paleontology Africa OR
+      "Islamic archaeology" OR anthropology Africa archaeology
     section: research
     filter: africa_and_archaeology
     kind: paper
@@ -378,9 +479,10 @@ sources:
     query: >-
       (title:("African archaeology" OR "archaeology of Africa" OR
       "Egyptian archaeology" OR Egyptology OR Nubia OR "Great Zimbabwe" OR
-      Olduvai OR "human origins" OR palaeoanthropology) OR
+      Olduvai OR "human origins" OR palaeoanthropology OR paleontology OR
+      "iron smelting" OR "medieval Africa") OR
       subject:("African archaeology" OR Egyptology OR Nubia OR
-      palaeoanthropology OR geoarchaeology)) AND
+      palaeoanthropology OR geoarchaeology OR paleontology OR anthropology)) AND
       mediatype:(texts) AND -collection:(opensource_media) AND
       -mediatype:(movies) AND -subject:(comic OR fiction OR manga)
     section: archive

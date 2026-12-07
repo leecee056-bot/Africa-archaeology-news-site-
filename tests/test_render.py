@@ -22,6 +22,8 @@ from src.render import (
     prioritize_media_items,
     render_site,
     thumbnail_quality,
+    topic_tag,
+    topic_tag_for_item,
     usable_thumbnail,
 )
 from src.store import load_items
@@ -151,6 +153,97 @@ def test_pick_trending_strip_diversifies_sections() -> None:
     ]
     strip = pick_trending_strip(items, limit=3)
     assert [item.section for item in strip] == ["news", "research", "media"]
+
+
+def test_topic_tag_classifies_periods_and_fields() -> None:
+    assert topic_tag("Morocco Kem Kem dinosaur dig", "") == "paleontology"
+    assert topic_tag("Sterkfontein hominin fossil study", "") == "human-origins"
+    assert topic_tag("Iron smelting furnaces in Senegal", "") == "metallurgy"
+    assert topic_tag("Acheulean handaxes from Kenya", "") == "stone-tools"
+    assert topic_tag("Medieval Swahili coast excavation", "") == "medieval"
+    assert topic_tag("Oral history and community archaeology in Ghana", "") == "anthropology"
+    assert topic_tag("Generic pottery report from Zambia", "") == "general"
+
+
+def test_pick_latest_grid_soft_caps_single_topic() -> None:
+    dinosaurs = [
+        _item(
+            id=f"d{i}",
+            title=f"Kem Kem dinosaur fossil find {i}",
+            snippet="Cretaceous paleontology in Morocco",
+            source="Google News paleontology Africa",
+            published=datetime(2026, 8, i + 1, tzinfo=timezone.utc),
+        )
+        for i in range(8)
+    ]
+    mixed = [
+        _item(
+            id="m1",
+            title="Medieval Timbuktu manuscript archaeology",
+            snippet="Islamic archaeology in Mali",
+            source="Google News medieval Africa archaeology",
+            published=datetime(2026, 8, 20, tzinfo=timezone.utc),
+        ),
+        _item(
+            id="s1",
+            title="Stone tools from Middle Stone Age Kenya",
+            snippet="Lithic technology and Acheulean context",
+            source="Google News stone tools Africa",
+            published=datetime(2026, 8, 19, tzinfo=timezone.utc),
+        ),
+        _item(
+            id="a1",
+            title="Oral history and repatriation in Nigeria",
+            snippet="Community archaeology and anthropology",
+            source="Google News anthropology Africa",
+            published=datetime(2026, 8, 18, tzinfo=timezone.utc),
+        ),
+    ]
+    grid = pick_latest_grid(dinosaurs + mixed, limit=6)
+    paleo_count = sum(1 for item in grid if topic_tag_for_item(item) == "paleontology")
+    assert paleo_count <= 2
+    assert any(item.id == "m1" for item in grid)
+    assert any(item.id in {"s1", "a1"} for item in grid)
+
+
+def test_pick_carousel_mixes_topics() -> None:
+    items = [
+        _item(
+            id=f"d{i}",
+            title=f"Africa dinosaur discovery {i}",
+            snippet="Jurassic paleontology Tendaguru",
+            source=f"Paleo Outlet {i}",
+            section="news",
+            kind="article",
+            thumbnail=f"https://example.org/dino{i}.jpg",
+            published=datetime(2026, 9, 10 - i, tzinfo=timezone.utc),
+        )
+        for i in range(4)
+    ] + [
+        _item(
+            id="met1",
+            title="Iron smelting archaeology in West Africa",
+            snippet="Metallurgy bloomery furnaces Senegal",
+            source="Google News metallurgy Africa",
+            section="news",
+            kind="article",
+            thumbnail="https://example.org/metal.jpg",
+            published=datetime(2026, 9, 5, tzinfo=timezone.utc),
+        ),
+        _item(
+            id="vid1",
+            title="Bones and Stones Lesotho archaeology lecture",
+            source="Bones and Stones",
+            section="media",
+            kind="video",
+            thumbnail="https://i.ytimg.com/vi/ccc/hqdefault.jpg",
+            published=datetime(2026, 9, 4, tzinfo=timezone.utc),
+        ),
+    ]
+    slides = pick_carousel(items, limit=4)
+    topics = [topic_tag_for_item(item) for item in slides]
+    assert topics.count("paleontology") <= 2
+    assert "metallurgy" in topics or any(item.id == "vid1" for item in slides)
 
 
 def test_home_picks_soft_cap_egypt_heavy() -> None:
