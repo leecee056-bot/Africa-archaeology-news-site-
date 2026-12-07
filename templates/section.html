@@ -10,15 +10,36 @@
     <p><a class="back-home" href="index.html">← Back to home</a></p>
   </header>
 
-  <ul class="item-list section-full-list">
-    {% for item in items %}
-      <li>
-        {% include "partials/item_card.html" %}
-      </li>
-    {% else %}
-      <li class="empty-state">No items in this section yet.</li>
-    {% endfor %}
-  </ul>
+  {% if section_key == 'media' and video_items %}
+    <h2 class="subsection-heading">Videos</h2>
+    <ul class="item-list section-full-list media-video-list">
+      {% for item in video_items %}
+        <li>
+          {% include "partials/item_card.html" %}
+        </li>
+      {% endfor %}
+    </ul>
+    {% if podcast_items %}
+      <h2 class="subsection-heading">Listen</h2>
+      <ul class="item-list section-full-list">
+        {% for item in podcast_items %}
+          <li>
+            {% include "partials/item_card.html" %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% else %}
+    <ul class="item-list section-full-list">
+      {% for item in items %}
+        <li>
+          {% include "partials/item_card.html" %}
+        </li>
+      {% else %}
+        <li class="empty-state">No items in this section yet.</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
   <p class="empty-filter-note" hidden>No items match this search.</p>
 </section>
 {% endblock %}

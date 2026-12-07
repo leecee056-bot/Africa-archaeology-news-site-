@@ -12,6 +12,7 @@
         loading="lazy"
         decoding="async"
         referrerpolicy="no-referrer"
+        onerror="this.closest('.item-thumb')?.remove()"
       >
     </a>
   {% endif %}

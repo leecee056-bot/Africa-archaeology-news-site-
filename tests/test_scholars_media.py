@@ -256,6 +256,48 @@ def test_rss_youtube_thumbnail_and_podcast_page(monkeypatch):
     assert pods[0].thumbnail == "https://example.com/cover.jpg"
 
 
+def test_rss_skips_google_news_feed_logo_for_articles(monkeypatch):
+    """Google News channel logos must not become per-article thumbnails."""
+    body = b"""<?xml version="1.0"?>
+    <rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/">
+      <channel>
+        <title>Google News</title>
+        <image>
+          <url>https://lh3.googleusercontent.com/logo=w256</url>
+        </image>
+        <item>
+          <title>Kenya dig reveals Iron Age settlement</title>
+          <link>https://news.google.com/articles/kenya-1</link>
+          <description>Archaeology coverage from an African outlet.</description>
+          <pubDate>Mon, 01 Jun 2026 12:00:00 GMT</pubDate>
+        </item>
+      </channel>
+    </rss>
+    """
+
+    class FakeResponse:
+        status_code = 200
+
+        def raise_for_status(self):
+            return None
+
+        @property
+        def content(self):
+            return body
+
+    monkeypatch.setattr(
+        "src.fetchers.rss.requests.get", lambda *a, **k: FakeResponse()
+    )
+    items = fetch_rss(
+        "https://news.google.com/rss/search?q=Kenya+archaeology",
+        source="Google News East Africa archaeology",
+        section="news",
+        kind="article",
+    )
+    assert len(items) == 1
+    assert items[0].thumbnail is None
+
+
 def test_fetch_scholar_entry_combines_platforms(monkeypatch):
     monkeypatch.setattr(
         "src.fetchers.scholars.fetch_bluesky",

@@ -73,7 +73,9 @@ africa:
   - West Africa
   - East Africa
   - Southern Africa
+  - Central Africa
   - North Africa
+  - Congo Basin
   - Carthage
   - Kush
   - Mapungubwe
@@ -82,6 +84,27 @@ africa:
   - Thebes
   - Giza
   - Valley of the Kings
+  - Laetoli
+  - Sterkfontein
+  - Rising Star
+  - Blombos
+  - Klasies
+  - Jebel Irhoud
+  - Ounjougou
+  - Djenné
+  - Djenne
+  - Ile-Ife
+  - Ife
+  - Nok
+  - Benin City
+  - Kilwa
+  - Great Lakes
+  - Lake Turkana
+  - Omo
+  - Hadar
+  - Afar
+  - Taung
+  - Cradle of Humankind
 
 archaeology:
   - archaeology
@@ -94,7 +117,19 @@ archaeology:
   - tomb
   - burial
   - fossil
+  - fossils
   - hominin
+  - hominins
+  - palaeoanthropology
+  - paleoanthropology
+  - palaeoanthropologist
+  - paleoanthropologist
+  - human origins
+  - geoarchaeology
+  - geoarchaeological
+  - geological archaeology
+  - stratigraphy
+  - stratigraphic
   - rock art
   - ancient
   - prehistoric
@@ -102,6 +137,7 @@ archaeology:
   - heritage site
   - heritage
   - paleolithic
+  - palaeolithic
   - neolithic
   - bronze age
   - iron age
@@ -121,12 +157,23 @@ archaeology:
   - bioarchaeology
   - archaeobotany
   - lithic
+  - lithics
   - petroglyph
   - sarcophagus
   - funerary
   - cemetery
   - settlement
   - material culture
+  - Australopithecus
+  - Homo naledi
+  - Paranthropus
+  - Acheulean
+  - Middle Stone Age
+  - Later Stone Age
+  - taphonomy
+  - micromorphology
+  - paleoecology
+  - palaeoecology
 
 exclusions:
   - football

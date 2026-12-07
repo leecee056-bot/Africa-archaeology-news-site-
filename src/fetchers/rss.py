@@ -110,14 +110,58 @@ def _entry_title(entry: dict[str, Any], snippet: str) -> str:
     return "(untitled)"
 
 
+_NON_IMAGE_SUFFIXES = (
+    ".mp3",
+    ".m4a",
+    ".aac",
+    ".ogg",
+    ".wav",
+    ".flac",
+    ".mp4",
+    ".m4v",
+    ".webm",
+    ".mov",
+    ".pdf",
+)
+
+
+def _looks_like_image_url(url: str) -> bool:
+    """Reject audio/video enclosures and obvious non-image placeholders."""
+    value = (url or "").strip()
+    if not value:
+        return False
+    lower = value.lower()
+    if not (lower.startswith("http://") or lower.startswith("https://")):
+        return False
+    # Buzzsprout placeholder / broken image markers.
+    if "?.jpg" in lower or lower.endswith("?.jpg"):
+        return False
+    path = lower.split("?", 1)[0]
+    if any(path.endswith(suffix) for suffix in _NON_IMAGE_SUFFIXES):
+        return False
+    return True
+
+
 def _entry_thumbnail(
-    entry: dict[str, Any], *, feed_image: str | None = None
+    entry: dict[str, Any],
+    *,
+    feed_image: str | None = None,
+    allow_feed_image: bool = False,
 ) -> str | None:
+    """Pick a per-entry image URL; never treat audio enclosures as thumbnails.
+
+    Feed-level logos (common on Google News / ScienceDaily) are only used when
+    ``allow_feed_image`` is true (podcasts), so discovery cards omit images
+    rather than rendering a shared outlet logo or broken placeholder.
+    """
     media_thumb = entry.get("media_thumbnail")
     if isinstance(media_thumb, list) and media_thumb:
-        url = media_thumb[0].get("url")
-        if url:
-            return str(url).strip() or None
+        for thumb in media_thumb:
+            if not isinstance(thumb, dict):
+                continue
+            url = str(thumb.get("url") or "").strip()
+            if url and _looks_like_image_url(url):
+                return url
 
     media_content = entry.get("media_content")
     if isinstance(media_content, list):
@@ -125,16 +169,23 @@ def _entry_thumbnail(
             if not isinstance(item, dict):
                 continue
             url = (item.get("url") or "").strip()
+            if not url or not _looks_like_image_url(url):
+                continue
             medium = (item.get("medium") or item.get("type") or "").lower()
-            if url and (not medium or "image" in medium or medium.startswith("image/")):
+            # Prefer explicit images; skip audio/video media:content.
+            if medium.startswith("audio/") or medium.startswith("video/"):
+                continue
+            if medium in {"audio", "video"}:
+                continue
+            if not medium or "image" in medium or medium.startswith("image/"):
                 return url
 
     image = entry.get("image")
     if isinstance(image, dict):
         href = (image.get("href") or image.get("url") or "").strip()
-        if href:
+        if href and _looks_like_image_url(href):
             return href
-    elif isinstance(image, str) and image.strip():
+    elif isinstance(image, str) and image.strip() and _looks_like_image_url(image):
         return image.strip()
 
     for enclosure in entry.get("enclosures") or []:
@@ -142,10 +193,10 @@ def _entry_thumbnail(
             continue
         href = (enclosure.get("href") or enclosure.get("url") or "").strip()
         mime = (enclosure.get("type") or "").lower()
-        if href and mime.startswith("image/"):
+        if href and mime.startswith("image/") and _looks_like_image_url(href):
             return href
 
-    if feed_image:
+    if allow_feed_image and feed_image and _looks_like_image_url(feed_image):
         return feed_image
     return None
 
@@ -297,7 +348,12 @@ def fetch_rss(
                     published=_parse_entry_published(entry, fetch_time),
                     snippet=snippet,
                     kind=kind,
-                    thumbnail=_entry_thumbnail(entry, feed_image=feed_image),
+                    thumbnail=_entry_thumbnail(
+                        entry,
+                        feed_image=feed_image,
+                        # Podcast feeds often only expose artwork on the channel.
+                        allow_feed_image=(kind == "podcast"),
+                    ),
                 )
             )
         except Exception as exc:  # noqa: BLE001 — skip bad entries only

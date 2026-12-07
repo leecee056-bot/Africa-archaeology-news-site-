@@ -43,7 +43,9 @@
         alt="Image for featured story: {{ featured.title }}"
         decoding="async"
         referrerpolicy="no-referrer"
+        onerror="this.removeAttribute('src'); this.classList.add('hero-image-failed'); this.alt='';"
       >
+
     {% else %}
       <div class="hero-placeholder" aria-hidden="true">
         <span class="dot-grid"></span>
@@ -52,6 +54,24 @@
     {% endif %}
   </div>
 </section>
+
+{% if trending_strip %}
+<section id="trending" class="trending-strip-section" aria-labelledby="trending-heading">
+  <div class="section-head trending-head">
+    <h2 id="trending-heading">Latest / Trending</h2>
+    <p>A continent-wide mix across news, research, field notes and video — scroll sideways for more.</p>
+  </div>
+  <div class="trending-strip" tabindex="0" role="region" aria-label="Latest and trending stories">
+    <ul class="trending-track">
+      {% for item in trending_strip %}
+        <li class="trending-item">
+          {% include "partials/trending_card.html" %}
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}
 
 {% if on_this_day or site_of_the_week %}
 <section id="curated" class="curated-features" aria-label="Curated features">
@@ -116,13 +136,35 @@
         <p>{{ block.blurb }}</p>
         <a class="see-all" href="{{ block.slug }}.html">See all {{ block.label }} →</a>
       </div>
-      <ul class="item-list">
-        {% for item in block.entries %}
-          <li>
-            {% include "partials/item_card.html" %}
-          </li>
-        {% endfor %}
-      </ul>
+      {% if block.slug == 'media' and block.video_entries %}
+        <h3 class="subsection-heading">Videos</h3>
+        <ul class="item-list media-video-list">
+          {% for item in block.video_entries %}
+            <li>
+              {% include "partials/item_card.html" %}
+            </li>
+          {% endfor %}
+        </ul>
+        {% set non_video = block.entries | rejectattr('kind', 'equalto', 'video') | list %}
+        {% if non_video %}
+          <h3 class="subsection-heading">Listen</h3>
+          <ul class="item-list">
+            {% for item in non_video %}
+              <li>
+                {% include "partials/item_card.html" %}
+              </li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      {% else %}
+        <ul class="item-list">
+          {% for item in block.entries %}
+            <li>
+              {% include "partials/item_card.html" %}
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
       <p class="empty-filter-note" hidden>No items in this section match the current filter.</p>
     </section>
   {% else %}

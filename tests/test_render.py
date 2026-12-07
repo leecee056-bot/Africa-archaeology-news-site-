@@ -9,8 +9,12 @@ from src.models import Item
 from src.render import (
     collect_source_names,
     group_by_section,
+    is_egypt_heavy,
     kind_label,
     pick_featured,
+    pick_latest_grid,
+    pick_trending_strip,
+    prioritize_media_items,
     render_site,
     usable_thumbnail,
 )
@@ -53,6 +57,108 @@ def test_usable_thumbnail_skips_google_news_logo() -> None:
         )
         is None
     )
+    assert usable_thumbnail("https://www.sciencedaily.com/images/scidaily-logo-rss.png") is None
+    assert usable_thumbnail("https://storage.buzzsprout.com/abc?.jpg") is None
+    assert usable_thumbnail("https://example.org/site.ico") is None
+
+
+def test_pick_trending_strip_diversifies_sections() -> None:
+    items = [
+        _item(id="n1", section="news", title="News 1", published=datetime(2026, 6, 6, tzinfo=timezone.utc)),
+        _item(id="n2", section="news", title="News 2", published=datetime(2026, 6, 5, tzinfo=timezone.utc)),
+        _item(
+            id="r1",
+            section="research",
+            title="Research 1",
+            kind="paper",
+            published=datetime(2026, 6, 4, tzinfo=timezone.utc),
+        ),
+        _item(
+            id="m1",
+            section="media",
+            title="Video 1",
+            kind="video",
+            published=datetime(2026, 6, 3, tzinfo=timezone.utc),
+        ),
+    ]
+    strip = pick_trending_strip(items, limit=3)
+    assert [item.section for item in strip] == ["news", "research", "media"]
+
+
+def test_home_picks_soft_cap_egypt_heavy() -> None:
+    egypt = [
+        _item(
+            id=f"e{i}",
+            title=f"Egyptian tomb find {i}",
+            source="Google News Egypt archaeology",
+            published=datetime(2026, 7, i + 1, tzinfo=timezone.utc),
+        )
+        for i in range(8)
+    ]
+    wider = [
+        _item(
+            id="k1",
+            title="Kenya excavation opens Iron Age layers",
+            source="Google News Kenya archaeology",
+            published=datetime(2026, 7, 20, tzinfo=timezone.utc),
+        ),
+        _item(
+            id="s1",
+            title="Sterkfontein fossil study",
+            source="Google News South Africa archaeology",
+            published=datetime(2026, 7, 19, tzinfo=timezone.utc),
+        ),
+        _item(
+            id="n1",
+            title="Nok culture pottery in Nigeria",
+            source="Google News Nigeria archaeology",
+            published=datetime(2026, 7, 18, tzinfo=timezone.utc),
+        ),
+    ]
+    grid = pick_latest_grid(egypt + wider, limit=6)
+    assert sum(1 for item in grid if not is_egypt_heavy(item)) == 3
+    assert sum(1 for item in grid if is_egypt_heavy(item)) <= 2
+    assert any(item.id == "k1" for item in grid)
+
+    # When many non-Egypt stories exist, Egypt stays a minority on the grid.
+    more_wide = wider + [
+        _item(
+            id=f"w{i}",
+            title=f"Senegal heritage survey {i}",
+            source="Google News Senegal archaeology",
+            published=datetime(2026, 7, 17 - i, tzinfo=timezone.utc),
+        )
+        for i in range(6)
+    ]
+    grid2 = pick_latest_grid(egypt + more_wide, limit=6)
+    assert sum(1 for item in grid2 if is_egypt_heavy(item)) <= 2
+    assert sum(1 for item in grid2 if not is_egypt_heavy(item)) >= 4
+
+    featured = pick_featured(egypt + wider)
+    assert featured is not None
+    assert not is_egypt_heavy(featured)
+
+
+def test_prioritize_media_items_puts_videos_first() -> None:
+    podcast = _item(id="p1", section="media", kind="podcast", title="Pod", thumbnail=None)
+    video_plain = _item(
+        id="v1",
+        section="media",
+        kind="video",
+        title="Vid plain",
+        thumbnail=None,
+        published=datetime(2026, 6, 2, tzinfo=timezone.utc),
+    )
+    video_thumb = _item(
+        id="v2",
+        section="media",
+        kind="video",
+        title="Vid thumb",
+        thumbnail="https://i.ytimg.com/vi/abc/hqdefault.jpg",
+        published=datetime(2026, 6, 1, tzinfo=timezone.utc),
+    )
+    ordered = prioritize_media_items([podcast, video_plain, video_thumb])
+    assert [item.id for item in ordered] == ["v2", "v1", "p1"]
 
 
 def test_pick_featured_prefers_thumbnail() -> None:
@@ -125,6 +231,8 @@ def test_render_site_writes_index_and_section(tmp_path: Path) -> None:
     assert "Unearthed" not in index
     assert "Kerma layers revealed" in index
     assert "Latest Discoveries" in index
+    assert "Latest / Trending" in index
+    assert "trending-strip" in index
     assert "See all Latest News" in index
     assert "removal@example.com" in index
     assert "Last updated" in index
