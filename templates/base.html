@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="{{ site_tagline }}">
+  <meta name="color-scheme" content="light dark">
   <title>{% block title %}{{ page_title | default(site_name) }}{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,6 +33,42 @@
           {% endif %}
         {% endfor %}
       </nav>
+    </div>
+
+    <div class="header-tools">
+      <form class="site-search" role="search" data-site-search action="#" method="get">
+        <div class="search-fields">
+          <label class="search-label" for="site-search-q">Search</label>
+          <input
+            id="site-search-q"
+            class="search-input"
+            type="search"
+            name="q"
+            placeholder="Keyword search"
+            autocomplete="off"
+            spellcheck="false"
+          >
+          <label class="search-label" for="site-search-section">Section</label>
+          <select
+            id="site-search-section"
+            class="search-select"
+            name="section"
+            data-section-filter
+          >
+            <option value="">All sections</option>
+            {% for section in nav_sections %}
+              {% if section.has_items %}
+                <option value="{{ section.slug }}">{{ section.label }}</option>
+              {% endif %}
+            {% endfor %}
+          </select>
+          <button class="btn btn-search" type="submit">Filter</button>
+        </div>
+        <p class="search-status" data-search-status aria-live="polite"></p>
+        <noscript>
+          <p class="search-noscript">Keyword search and section filter need JavaScript. Every item below stays readable without it.</p>
+        </noscript>
+      </form>
     </div>
     <div class="header-strata" aria-hidden="true"></div>
   </header>
@@ -64,13 +101,24 @@
           About: a free static hub for African archaeology news, research, field notes and media.
           We show headlines, sources, dates and short source-supplied snippets only — never full articles.
         </p>
+        {% if source_names %}
+          <section class="sources-list" aria-labelledby="sources-heading">
+            <h3 id="sources-heading">Sources</h3>
+            <ul>
+              {% for name in source_names %}
+                <li>{{ name }}</li>
+              {% endfor %}
+            </ul>
+          </section>
+        {% endif %}
         <p class="contact-note">
           Contact / removal requests:
           <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>
-          (placeholder)
+          (placeholder — replace via the CONTACT_EMAIL secret or variable)
         </p>
       </div>
     </div>
   </footer>
+  <script src="{{ static_prefix | default('static') }}/search.js" defer></script>
 </body>
 </html>

@@ -1,8 +1,13 @@
-<article class="item-card">
-  {% if item.thumbnail %}
+{% set card_thumb = item.thumbnail | usable_thumbnail %}
+<article
+  class="item-card"
+  data-section="{{ item.section }}"
+  data-search="{{ item.title }} {{ item.source }} {{ item.kind }} {{ item.snippet }}"
+>
+  {% if card_thumb %}
     <a class="item-thumb" href="{{ item.url }}" rel="noopener noreferrer" target="_blank" tabindex="-1" aria-hidden="true">
       <img
-        src="{{ item.thumbnail }}"
+        src="{{ card_thumb }}"
         alt=""
         loading="lazy"
         decoding="async"
