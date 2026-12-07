@@ -18,7 +18,7 @@
     (function () {
       try {
         var stored = localStorage.getItem("ana-theme");
-        if (stored === "light" || stored === "dark" || stored === "system") {
+        if (stored === "light" || stored === "dark" || stored === "system" || stored === "dig-lamp") {
           document.documentElement.setAttribute("data-theme", stored);
         }
         var density = localStorage.getItem("ana-density");
@@ -66,8 +66,13 @@
             <option value="system">System</option>
             <option value="light">Light</option>
             <option value="dark">Dark</option>
+            <option value="dig-lamp">Dig lamp</option>
           </select>
         </div>
+        <button type="button" class="icon-btn" data-hide-snippets title="Toggle snippets" aria-pressed="false">
+          <span class="visually-hidden">Hide snippets</span>
+          Aa
+        </button>
         <button
           type="button"
           class="icon-btn nav-toggle"

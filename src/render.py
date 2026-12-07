@@ -872,8 +872,32 @@ def render_site(
                 block["layout"] = "grid"
                 block["emphasize"] = True
 
+    # Weekday edition: reorder home section modules at build time.
+    from src.ui_later import (
+        active_country_slugs,
+        atlas_pins_for_items,
+        build_search_index,
+        edition_section_order,
+        pick_carousel,
+        week_in_review_items,
+    )
+
+    order = edition_section_order(stamped)
+    home_sections.sort(
+        key=lambda block: order.index(block["slug"]) if block["slug"] in order else 99
+    )
+    edition_label = {
+        0: "Media Monday",
+        4: "Research Friday",
+    }.get(stamped.astimezone(timezone.utc).weekday())
+
     region_chips = region_chip_strip(items)
     by_country = group_items_by_country(items)
+    carousel = pick_carousel(items, limit=3)
+    atlas_pins = atlas_pins_for_items(items)
+    map_active = active_country_slugs(items)
+    review_groups = week_in_review_items(items)
+    search_index = build_search_index(items)
 
     callout = coverage_callout(
         sorted(
@@ -949,6 +973,10 @@ def render_site(
         coverage_callout=callout,
         card_context="grid",
         hero_bleed=bool(featured and usable_thumbnail(featured.thumbnail)),
+        carousel=carousel,
+        edition_label=edition_label,
+        photo_break=site_of_the_week,
+        map_active=sorted(map_active),
     )
     (out / "index.html").write_text(index_html, encoding="utf-8")
 
@@ -1054,6 +1082,37 @@ def render_site(
         all_source_names=list(source_names or []),
     )
     (out / "sources.html").write_text(sources_html, encoding="utf-8")
+
+    atlas_html = env.get_template("atlas.html").render(
+        **common,
+        page_title=f"Research Atlas — {common['site_name']}",
+        atlas_pins=atlas_pins,
+    )
+    (out / "atlas.html").write_text(atlas_html, encoding="utf-8")
+
+    review_html = env.get_template("week_review.html").render(
+        **common,
+        page_title=f"Week in review — {common['site_name']}",
+        review_groups=[
+            {
+                "slug": key,
+                "label": SECTION_META.get(key, {}).get("label", key.title()),
+                "entries": rows,
+            }
+            for key, rows in (
+                (k, review_groups[k]) for k in SECTION_ORDER if review_groups.get(k)
+            )
+        ],
+        card_context="grid",
+    )
+    (out / "week-review.html").write_text(review_html, encoding="utf-8")
+
+    import json
+
+    (out / "search-index.json").write_text(
+        json.dumps({"generated_at": stamped.isoformat(), "items": search_index}, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
 
     write_feed(
         items,
