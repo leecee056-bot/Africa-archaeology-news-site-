@@ -16,6 +16,10 @@ from src.store import (
     update_store,
 )
 
+AFRICA = ["Africa", "African", "Egypt", "Kenya", "Nubia"]
+ARCHAEOLOGY = ["archaeology", "archaeological", "excavation", "tomb", "ancient", "heritage"]
+EXCLUSIONS = ["football", "election", "stock market", "premier league", "banknote"]
+
 
 def _item(**overrides) -> Item:
     base = dict(
@@ -176,3 +180,61 @@ def test_update_store_merges_and_drops_expired(tmp_path: Path) -> None:
     assert "stale-news" not in ids
     reloaded = load_items(path)
     assert {item.id for item in reloaded} == ids
+
+
+def test_update_store_drops_stored_unrelated_bbc_item(tmp_path: Path) -> None:
+    """Old junk already in items.json must be purged when filters are re-applied."""
+    path = tmp_path / "data" / "items.json"
+    now = datetime(2026, 12, 7, 12, 0, tzinfo=timezone.utc)
+    save_items(
+        path,
+        [
+            _item(
+                id="bbc-junk",
+                title="Premier League transfer window: African stars on the move",
+                url="https://example.org/bbc-junk",
+                source="Google News BBC archaeology Africa",
+                section="news",
+                published=now - timedelta(days=3),
+                snippet="Football transfer gossip from the BBC Africa desk.",
+            ),
+            _item(
+                id="near-east",
+                title="Discover Archaeology - The Assyriology Track",
+                url="https://example.org/assyriology",
+                source="ISAC lectures",
+                section="media",
+                kind="video",
+                published=now - timedelta(days=5),
+                snippet="Cambridge webinar on Assyriology and Mesopotamia.",
+            ),
+            _item(
+                id="keep-kenya",
+                title="Excavation in Kenya reveals Middle Stone Age tools",
+                url="https://example.org/kenya-dig",
+                source="Google News Kenya archaeology",
+                section="news",
+                published=now - timedelta(days=1),
+                snippet="Archaeological fieldwork east of Nairobi.",
+            ),
+        ],
+    )
+    source_modes = {
+        "Google News BBC archaeology Africa": "africa_and_archaeology",
+        "Google News Kenya archaeology": "africa_and_archaeology",
+        # ISAC removed from config → default africa_and_archaeology
+    }
+    kept = update_store(
+        path,
+        [],
+        now=now,
+        africa_terms=AFRICA,
+        archaeology_terms=ARCHAEOLOGY,
+        exclusions=EXCLUSIONS,
+        source_modes=source_modes,
+    )
+    ids = {item.id for item in kept}
+    assert ids == {"keep-kenya"}
+    assert "bbc-junk" not in ids
+    assert "near-east" not in ids
+    assert {item.id for item in load_items(path)} == {"keep-kenya"}

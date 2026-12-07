@@ -61,6 +61,66 @@ def _africa_term_matches(text: str, africa_terms: list[str], has_archaeology: bo
     return False
 
 
+def build_source_filter_modes(
+    sources_doc: dict | None = None,
+    scholars_doc: dict | None = None,
+) -> dict[str, str]:
+    """Map source/scholar display names to their configured filter modes."""
+    modes: dict[str, str] = {}
+    for entry in (sources_doc or {}).get("sources") or []:
+        if not isinstance(entry, dict):
+            continue
+        name = str(entry.get("name") or "").strip()
+        if not name:
+            continue
+        mode = str(entry.get("filter") or "africa_and_archaeology")
+        modes[name] = mode if mode in VALID_MODES else "africa_and_archaeology"
+    for entry in (scholars_doc or {}).get("scholars") or []:
+        if not isinstance(entry, dict):
+            continue
+        name = str(entry.get("name") or "").strip()
+        if not name:
+            continue
+        mode = str(entry.get("filter") or "archaeology_only")
+        modes[name] = mode if mode in VALID_MODES else "africa_and_archaeology"
+    return modes
+
+
+def filter_stored_items(
+    items: list[Item],
+    africa_terms: list[str],
+    archaeology_terms: list[str],
+    exclusions: list[str],
+    source_modes: dict[str, str] | None = None,
+    *,
+    default_mode: str = "africa_and_archaeology",
+) -> tuple[list[Item], int]:
+    """Re-apply keyword filters to persisted items.
+
+    Unknown / removed sources (e.g. dropped Near East channels) fall back to
+    ``default_mode`` so stale junk is purged on the next run. Returns
+    ``(kept_items, removed_count)``. Resilient: a single bad row is skipped.
+    """
+    modes = source_modes or {}
+    fallback = default_mode if default_mode in VALID_MODES else "africa_and_archaeology"
+    kept: list[Item] = []
+    removed = 0
+    for item in items:
+        try:
+            mode = modes.get((item.source or "").strip(), fallback)
+            if mode not in VALID_MODES:
+                mode = fallback
+            if matches_keywords(
+                item, africa_terms, archaeology_terms, exclusions, mode
+            ):
+                kept.append(item)
+            else:
+                removed += 1
+        except Exception:  # noqa: BLE001 — never abort a store update on one row
+            removed += 1
+    return kept, removed
+
+
 def matches_keywords(
     item: Item,
     africa_terms: list[str],
