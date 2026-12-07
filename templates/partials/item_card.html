@@ -41,10 +41,10 @@
       <span class="meta-sep" aria-hidden="true">·</span>
       <span class="source-name">{{ item.source | display_source }}</span>
       <span class="meta-sep" aria-hidden="true">·</span>
-      <time datetime="{{ item.published.isoformat() }}">{{ item.published | format_date }}</time>
+      <time datetime="{{ item.published.isoformat() }}" title="{{ item.published | format_date }}">{{ item.published | format_date }}</time>
     </p>
     <h3 class="item-title">
-      <a href="{{ item.url }}" rel="noopener noreferrer" target="_blank">{{ item.title | display_title }}</a>
+      <a href="{{ item.url }}" rel="noopener noreferrer" target="_blank">{{ item.title | display_title }}<span class="ext-icon" aria-hidden="true">↗</span></a>
     </h3>
     {% if shown_snippet %}
       <p class="item-snippet"{% if snip_lang %} lang="{{ snip_lang }}"{% endif %}>{{ shown_snippet }}</p>

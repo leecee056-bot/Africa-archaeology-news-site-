@@ -45,7 +45,7 @@ SECTION_META: dict[str, dict[str, str]] = {
     },
     "media": {
         "label": "Watch & Listen",
-        "nav": "Media",
+        "nav": "Watch",
         "slug": "media",
         "blurb": "Lectures, excavation films and archaeology podcasts.",
     },
@@ -392,13 +392,17 @@ def _jinja_env() -> Environment:
     return env
 
 
+def _ensure_published_utc(value: datetime) -> datetime:
+    if value.tzinfo is None:
+        return value.replace(tzinfo=timezone.utc)
+    return value.astimezone(timezone.utc)
+
+
 def format_date(value: datetime | None) -> str:
     """Format a datetime for display (e.g. 07 DEC 2026)."""
     if value is None:
         return ""
-    if value.tzinfo is None:
-        value = value.replace(tzinfo=timezone.utc)
-    return value.astimezone(timezone.utc).strftime("%d %b %Y").upper()
+    return _ensure_published_utc(value).strftime("%d %b %Y").upper()
 
 
 def kind_label(kind: str | None) -> str:
@@ -1153,6 +1157,12 @@ def render_site(
         )[:40]
     )
     fresh = is_fresh_update(stamped)
+    day_ago = stamped - timedelta(days=1)
+    new_since_yesterday = sum(
+        1
+        for item in items
+        if item.published and _ensure_published_utc(item.published) >= day_ago
+    )
 
     contact_value = (contact or contact_email()).strip() or contact_email()
     default_contact = contact_email().strip().casefold()
@@ -1173,6 +1183,19 @@ def render_site(
         )
     ]
 
+    sitemap_links = [
+        {"href": "index.html", "label": "Home"},
+        *[
+            {"href": f"{meta['slug']}.html", "label": meta["nav"]}
+            for meta in (SECTION_META[key] for key in SECTION_ORDER)
+        ],
+        {"href": "regions.html", "label": "Regions"},
+        {"href": "atlas.html", "label": "Atlas"},
+        {"href": "sources.html", "label": "Sources"},
+        {"href": "week-review.html", "label": "Week"},
+        {"href": "feed.xml", "label": "RSS"},
+    ]
+
     common = {
         "site_name": "Archaeology News Africa",
         "site_tagline": "Africa's archaeology news, research and discoveries — updated automatically.",
@@ -1187,11 +1210,23 @@ def render_site(
         "updated_fresh": fresh,
         "snippet_limit_grid": SNIPPET_GRID,
         "snippet_limit_section": SNIPPET_SECTION,
-        "search_suggestions": ["Egypt", "Kenya", "Mali", "Sudan", "rock art"],
+        "search_suggestions": [
+            "Egypt",
+            "Kenya",
+            "Mali",
+            "Sudan",
+            "rock art",
+            "West Africa",
+            "human origins",
+            "Nubia",
+            "Aksum",
+        ],
         "regions_href": "regions.html",
         "sources_href": "sources.html",
         "region_nav": region_nav,
         "show_why": True,
+        "sitemap_links": sitemap_links,
+        "new_since_yesterday": new_since_yesterday,
     }
 
     index_html = env.get_template("index.html").render(
@@ -1233,8 +1268,6 @@ def render_site(
     section_template = env.get_template("section.html")
     for key in SECTION_ORDER:
         rows = grouped.get(key) or []
-        if not rows:
-            continue
         meta = SECTION_META[key]
         video_rows = (
             [item for item in rows if (item.kind or "").lower() == "video"]
@@ -1259,8 +1292,18 @@ def render_site(
             site_of_the_week=site_of_the_week,
             media_filters=key == "media",
             density_toggle=True,
+            section_feed_href=f"{meta['slug']}.xml",
         )
         (out / f"{meta['slug']}.html").write_text(html, encoding="utf-8")
+        write_feed(
+            rows,
+            out / f"{meta['slug']}.xml",
+            site_title=f"{meta['label']} — {common['site_name']}",
+            site_link=site_link,
+            site_description=meta["blurb"],
+            generated_at=stamped,
+            limit=feed_limit,
+        )
 
     # Regions index
     regions_html = env.get_template("regions.html").render(
@@ -1375,9 +1418,9 @@ def render_site(
 
     _copy_static(out)
     logger.info(
-        "Rendered %s item(s) → %s (index + %s section page(s) + feed.xml)",
+        "Rendered %s item(s) → %s (index + %s section page(s) + feeds)",
         len(items),
         out,
-        sum(1 for key in SECTION_ORDER if grouped.get(key)),
+        len(SECTION_ORDER),
     )
     return out

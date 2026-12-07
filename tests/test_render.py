@@ -469,9 +469,19 @@ def test_render_site_writes_index_and_section(tmp_path: Path) -> None:
     assert "data-site-search" in index
     assert "data-section-filter" in index
     assert "data-theme-select" in index
+    assert "Match device" in index
+    assert ">System<" not in index
+    assert "data-reading-select" in index
+    assert "E-ink" in index
+    assert "logo-africa.svg" in index or "brand-africa" in index
+    assert "favicon.svg" in index
+    assert "apple-touch-icon.png" in index
+    assert "latest-index" in index
     assert 'id="hero-heading"' in index
     assert "brand-hero" not in index
     assert 'class="hero-image"' in index
+    assert (out / "static" / "logo-africa.svg").is_file()
+    assert (out / "news.xml").is_file()
     assert 'src="https://example.org/thumb.jpg"' in index
     assert 'data-section="research"' in index
     assert 'href="https://example.org/kerma"' in index
@@ -498,7 +508,10 @@ def test_render_empty_site(tmp_path: Path) -> None:
     index = (out / "index.html").read_text(encoding="utf-8")
     assert "Archaeology News Africa" in index
     assert "Quiet dig day" in index
-    assert not (out / "news.html").exists()
+    # Quiet-day section pages still exist so nav links never 404.
+    assert (out / "news.html").is_file()
+    assert "Quiet dig day" in (out / "news.html").read_text(encoding="utf-8")
+    assert (out / "news.xml").is_file()
     assert (out / "feed.xml").is_file()
     assert "<channel>" in (out / "feed.xml").read_text(encoding="utf-8")
 

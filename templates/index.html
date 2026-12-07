@@ -32,26 +32,32 @@
         data-hero-slide
       >
         <div class="hero-copy">
-          <p class="eyebrow">Featured discovery{% if slides|length > 1 %} · {{ loop.index }}/{{ slides|length }}{% endif %}</p>
-          <p class="brand-mark">Archaeology News Africa</p>
-          <p class="hero-kicker">
-            <span class="kind-label kind-{{ item.kind | kind_class }}">{{ item.kind | kind_label }}</span>
-            <span class="meta-sep" aria-hidden="true">·</span>
-            <time datetime="{{ item.published.isoformat() }}">{{ item.published | format_date }}</time>
-            <span class="meta-sep" aria-hidden="true">·</span>
-            <span class="source-name">{{ item.source | display_source }}</span>
+          <p class="hero-brand">
+            <img class="hero-brand-logo" src="{{ static_prefix | default('static') }}/logo-africa.svg" width="40" height="40" alt="" decoding="async">
+            <span class="hero-brand-name">Archaeology News Africa</span>
           </p>
           <h1 {% if loop.first %}id="hero-heading"{% endif %} class="hero-headline">
             <a href="{{ item.url }}" rel="noopener noreferrer" target="_blank">{{ item.title | display_title }}</a>
           </h1>
           {% if item.snippet %}
-            <p class="hero-support"{% if item.snippet | snippet_lang %} lang="{{ item.snippet | snippet_lang }}"{% endif %}>{{ item.snippet | card_snippet(item.title, 220) or item.snippet }}</p>
+            <p class="hero-support"{% if item.snippet | snippet_lang %} lang="{{ item.snippet | snippet_lang }}"{% endif %}>{{ item.snippet | card_snippet(item.title, 160) or item.snippet }}</p>
           {% else %}
             <p class="hero-support">{{ intro }}</p>
           {% endif %}
           <p class="hero-cta">
             <a class="btn btn-primary" href="{{ item.url }}" rel="noopener noreferrer" target="_blank">Read the original</a>
             <a class="btn btn-ghost" href="#latest">Browse discoveries</a>
+          </p>
+          <p class="hero-kicker">
+            <span class="kind-label kind-{{ item.kind | kind_class }}">{{ item.kind | kind_label }}</span>
+            <span class="meta-sep" aria-hidden="true">·</span>
+            <time datetime="{{ item.published.isoformat() }}">{{ item.published | format_date }}</time>
+            <span class="meta-sep" aria-hidden="true">·</span>
+            <span class="source-name">{{ item.source | display_source }}</span>
+            {% if slides|length > 1 %}
+              <span class="meta-sep" aria-hidden="true">·</span>
+              <span>{{ loop.index }}/{{ slides|length }}</span>
+            {% endif %}
           </p>
         </div>
         <div class="hero-visual">
@@ -86,8 +92,10 @@
     {% endif %}
   {% else %}
     <div class="hero-copy">
-      <p class="eyebrow">Featured discovery</p>
-      <p class="brand-mark">Archaeology News Africa</p>
+      <p class="hero-brand">
+        <img class="hero-brand-logo" src="{{ static_prefix | default('static') }}/logo-africa.svg" width="40" height="40" alt="" decoding="async">
+        <span class="hero-brand-name">Archaeology News Africa</span>
+      </p>
       <h1 id="hero-heading" class="hero-headline hero-headline-fallback">Discoveries across Africa</h1>
       <p class="hero-support">{{ intro }}</p>
       <p class="hero-cta">
@@ -346,20 +354,24 @@
   <div class="section-head">
     <h2 id="latest-heading">Latest Discoveries</h2>
     <p class="section-deck">
-      {{ item_count }} item{% if item_count != 1 %}s{% endif %} in the hub · pipeline
-      <time datetime="{{ generated_at.isoformat() }}">{{ generated_at | format_date }} {{ generated_at.strftime('%H:%M') }} UTC</time>
+      Updated
+      <time datetime="{{ generated_at.isoformat() }}">{{ generated_at.strftime('%H:%M') }} UTC</time>
+      · {{ new_since_yesterday | default(0) }} new since yesterday
+      · {{ item_count }} item{% if item_count != 1 %}s{% endif %} in the hub
     </p>
   </div>
   {% if latest_grid %}
-    <ul class="discovery-grid stagger-in">
+    <ol class="discovery-grid stagger-in latest-numbered">
       {% for item in latest_grid %}
-        <li style="--stagger: {{ loop.index0 }}">
+        <li style="--stagger: {{ loop.index0 }}" data-latest-index="{{ '%02d'|format(loop.index) }}">
+          <span class="latest-index" aria-hidden="true">{{ '%02d'|format(loop.index) }}</span>
           {% include "partials/item_card.html" %}
         </li>
       {% endfor %}
-    </ul>
+    </ol>
     <p class="see-all-wrap">
       <a class="see-all" href="news.html">See all discoveries →</a>
+      <a class="section-rss" href="news.xml">RSS</a>
     </p>
     <p class="empty-filter-note" hidden>No discoveries match this search.</p>
   {% else %}
@@ -393,7 +405,10 @@
       <div class="section-head">
         <h2 id="section-{{ block.slug }}-heading">{{ block.label }}</h2>
         <p class="section-deck">{{ block.blurb }}</p>
-        <a class="see-all" href="{{ block.slug }}.html">See all {{ block.label }} →</a>
+        <p class="section-head-actions">
+          <a class="see-all" href="{{ block.slug }}.html">See all {{ block.label }} →</a>
+          <a class="section-rss" href="{{ block.slug }}.xml">RSS</a>
+        </p>
       </div>
 
       {% if block.slug == 'media' and (block.split_media or block.video_entries) %}
