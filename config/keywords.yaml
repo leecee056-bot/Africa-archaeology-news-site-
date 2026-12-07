@@ -1,0 +1,140 @@
+# Keyword lists for filtering (BRIEF.md section 7).
+# Whole-word, case-insensitive matching will be implemented in a later phase.
+
+africa:
+  - Africa
+  - African
+  - Egypt
+  - Egyptian
+  - Nubia
+  - Nubian
+  - Sudan
+  - Ethiopia
+  - Kenya
+  - Tanzania
+  - Zimbabwe
+  - Mali
+  - Sahara
+  - Sahel
+  - Nile
+  - Great Zimbabwe
+  - Meroe
+  - Aksum
+  - Timbuktu
+  - Olduvai
+  - Swahili
+  - Algeria
+  - Angola
+  - Benin
+  - Botswana
+  - Burkina Faso
+  - Burundi
+  - Cameroon
+  - Cape Verde
+  - Central African Republic
+  - Chad
+  - Comoros
+  - Congo
+  - Djibouti
+  - Eritrea
+  - Eswatini
+  - Gabon
+  - Gambia
+  - Ghana
+  - Guinea
+  - Ivory Coast
+  - Côte d'Ivoire
+  - Lesotho
+  - Liberia
+  - Libya
+  - Madagascar
+  - Malawi
+  - Mauritania
+  - Mauritius
+  - Morocco
+  - Mozambique
+  - Namibia
+  - Niger
+  - Nigeria
+  - Rwanda
+  - Senegal
+  - Seychelles
+  - Sierra Leone
+  - Somalia
+  - South Africa
+  - South Sudan
+  - Tunisia
+  - Uganda
+  - Zambia
+  - Maghreb
+  - Horn of Africa
+  - West Africa
+  - East Africa
+  - Southern Africa
+  - North Africa
+  - Carthage
+  - Kush
+  - Mapungubwe
+  - Lalibela
+  - Luxor
+  - Thebes
+  - Giza
+  - Valley of the Kings
+
+archaeology:
+  - archaeology
+  - archaeological
+  - archaeologist
+  - excavation
+  - excavating
+  - artifact
+  - artefact
+  - tomb
+  - burial
+  - fossil
+  - hominin
+  - rock art
+  - ancient
+  - prehistoric
+  - stone age
+  - heritage site
+  - heritage
+  - paleolithic
+  - neolithic
+  - bronze age
+  - iron age
+  - pottery
+  - ceramics
+  - inscription
+  - hieroglyph
+  - mummy
+  - mummification
+  - pyramid
+  - temple
+  - ruin
+  - ruins
+  - dig site
+  - radiocarbon
+  - osteology
+  - bioarchaeology
+  - archaeobotany
+  - lithic
+  - petroglyph
+  - sarcophagus
+  - funerary
+  - cemetery
+  - settlement
+  - material culture
+
+exclusions:
+  - football
+  - soccer
+  - election
+  - elections
+  - stock market
+  - cricket
+  - basketball
+  - premier league
+  - transfer window
+  - box office
+  - celebrity gossip

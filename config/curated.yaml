@@ -1,0 +1,19 @@
+# Hand-written curated features (BRIEF.md section 6.6).
+# Phase 1: empty placeholders so config loading works.
+# Rotation by date is implemented in a later phase.
+#
+# on_this_day example:
+# - month: 11
+#   day: 4
+#   text: Example discovery note.
+#   url: https://example.com
+#
+# site_of_the_week example:
+# - name: Example Site
+#   country: Egypt
+#   description: Short description of the site.
+#   url: https://example.com
+#   image_credit: Wikimedia Commons / CC BY-SA
+
+on_this_day: []
+site_of_the_week: []

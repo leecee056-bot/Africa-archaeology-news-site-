@@ -1,0 +1,11 @@
+# Working scholars for the Field section (BRIEF.md section 6.3).
+# Phase 1: empty placeholder so config loading works.
+#
+# Example entry:
+# - name: Example Scholar
+#   bluesky: example.bsky.social
+#   mastodon: null
+#   blog_rss: null
+#   filter: archaeology_only
+
+scholars: []

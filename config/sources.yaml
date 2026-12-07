@@ -1,0 +1,12 @@
+# RSS and API sources grouped by section (BRIEF.md section 6).
+# Phase 1: empty list so config loading works.
+# Real feed URLs and API queries land in later phases.
+#
+# Example entry:
+# - name: Archaeology Magazine
+#   url: https://example.com/feed
+#   type: rss
+#   section: news
+#   filter: africa_and_archaeology
+
+sources: []
