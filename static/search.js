@@ -301,5 +301,82 @@
     });
   });
 
+  /* —— Density toggle —— */
+  $all("[data-density]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var value = btn.getAttribute("data-density") || "comfortable";
+      root.setAttribute("data-density", value);
+      try {
+        localStorage.setItem("ana-density", value);
+      } catch (e) {}
+      $all("[data-density]").forEach(function (other) {
+        other.setAttribute(
+          "aria-pressed",
+          other.getAttribute("data-density") === value ? "true" : "false"
+        );
+      });
+    });
+  });
+
+  /* —— Media filter chips —— */
+  var mediaFilters = $("[data-media-filters]");
+  if (mediaFilters) {
+    mediaFilters.addEventListener("click", function (event) {
+      var btn = event.target.closest("[data-media-filter]");
+      if (!btn) return;
+      var mode = btn.getAttribute("data-media-filter") || "";
+      $all("[data-media-filter]", mediaFilters).forEach(function (chip) {
+        chip.classList.toggle("is-active", chip === btn);
+      });
+      cards.forEach(function (card) {
+        var kind = (card.getAttribute("data-kind") || "").toLowerCase();
+        var title = normalize(card.getAttribute("data-search") || "");
+        var show = true;
+        if (mode === "podcast") {
+          show = kind === "podcast";
+        } else if (mode === "lecture") {
+          show = kind === "video" && (title.indexOf("lecture") !== -1 || title.indexOf("talk") !== -1 || title.indexOf("seminar") !== -1);
+          if (kind === "video" && !show) {
+            // Keep unlabeled videos visible under Lectures as a soft default.
+            show = title.indexOf("excavation") === -1 && title.indexOf("dig") === -1 && title.indexOf("film") === -1;
+          }
+        } else if (mode === "film") {
+          show = kind === "video" && (title.indexOf("excavation") !== -1 || title.indexOf("dig") !== -1 || title.indexOf("film") !== -1 || title.indexOf("field") !== -1);
+        }
+        var row = card.closest("li") || card;
+        if (mode) {
+          row.hidden = !show;
+        }
+      });
+      if (!mode) {
+        applyFilter(true);
+      } else {
+        updateSectionBlocks();
+      }
+    });
+  }
+
+  /* —— Mobile filter sheet affordance —— */
+  var sheetOpen = $("[data-filter-sheet-open]");
+  var sheet = $("[data-filter-sheet]");
+  var sheetClose = $("[data-filter-sheet-close]");
+  function syncSheetButton() {
+    if (!sheetOpen) return;
+    sheetOpen.hidden = window.matchMedia("(min-width: 900px)").matches;
+  }
+  syncSheetButton();
+  window.addEventListener("resize", syncSheetButton);
+  if (sheetOpen && sheet) {
+    sheetOpen.addEventListener("click", function () {
+      sheet.hidden = false;
+      if (searchToggle && searchPanel) setExpanded(searchToggle, searchPanel, true);
+    });
+  }
+  if (sheetClose && sheet) {
+    sheetClose.addEventListener("click", function () {
+      sheet.hidden = true;
+    });
+  }
+
   applyFilter(false);
 })();

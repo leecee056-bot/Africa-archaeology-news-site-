@@ -52,5 +52,14 @@
     <p class="item-attribution">
       <a class="source-open" href="{{ item.url }}" rel="noopener noreferrer" target="_blank">Open on {{ item.source | display_source }} ↗</a>
     </p>
+    {% if show_why %}
+      {% set reasons = item | match_reasons %}
+      {% if reasons %}
+        <details class="why-item">
+          <summary>Why am I seeing this?</summary>
+          <p>Matched: {{ reasons | join(', ') }}</p>
+        </details>
+      {% endif %}
+    {% endif %}
   </div>
 </article>
