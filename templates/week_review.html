@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section-page week-review-page" aria-labelledby="week-review-heading">
+  <header class="section-page-head">
+    <p class="eyebrow">Edition</p>
+    <h1 id="week-review-heading">Week in review</h1>
+    <p class="section-deck">A static roll-up of items from the last seven days, grouped by section.</p>
+    <p><a class="back-home" href="index.html">← Back to home</a></p>
+  </header>
+
+  {% for group in review_groups %}
+    <section class="section-block" aria-labelledby="review-{{ group.slug }}-heading">
+      <div class="section-head">
+        <h2 id="review-{{ group.slug }}-heading">{{ group.label }}</h2>
+      </div>
+      <ul class="item-list list-mode">
+        {% for item in group.entries %}
+          <li>{% include "partials/item_card.html" %}</li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% else %}
+    <p class="quiet-day">Quiet week — browse the <a href="archive.html">Archive</a>.</p>
+  {% endfor %}
+</section>
+{% endblock %}

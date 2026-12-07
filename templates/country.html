@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section-page country-page" aria-labelledby="country-heading" data-section-scope="">
+  <header class="section-page-head">
+    <p class="eyebrow">Country</p>
+    <h1 id="country-heading">{{ country_name }}</h1>
+    <p class="section-deck">Items whose titles or snippets mention {{ country_name }}.</p>
+    <p class="section-count">{{ items | length }} item{% if items | length != 1 %}s{% endif %}</p>
+    <p class="back-nav">
+      <a class="back-home" href="regions.html">← Regions</a>
+      <span class="meta-sep" aria-hidden="true">·</span>
+      <a class="back-home" href="index.html">Home</a>
+    </p>
+  </header>
+
+  <ul class="item-list section-full-list list-mode">
+    {% for item in items %}
+      <li>{% include "partials/item_card.html" %}</li>
+    {% else %}
+      <li class="quiet-day">Quiet dig day for {{ country_name }} — browse <a href="archive.html">Archive</a>.</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

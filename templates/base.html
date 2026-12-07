@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="system">
+<html lang="en" data-theme="system" data-density="comfortable">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -18,8 +18,12 @@
     (function () {
       try {
         var stored = localStorage.getItem("ana-theme");
-        if (stored === "light" || stored === "dark" || stored === "system") {
+        if (stored === "light" || stored === "dark" || stored === "system" || stored === "dig-lamp") {
           document.documentElement.setAttribute("data-theme", stored);
+        }
+        var density = localStorage.getItem("ana-density");
+        if (density === "comfortable" || density === "compact") {
+          document.documentElement.setAttribute("data-density", density);
         }
       } catch (e) {}
     })();
@@ -62,8 +66,13 @@
             <option value="system">System</option>
             <option value="light">Light</option>
             <option value="dark">Dark</option>
+            <option value="dig-lamp">Dig lamp</option>
           </select>
         </div>
+        <button type="button" class="icon-btn" data-hide-snippets title="Toggle snippets" aria-pressed="false">
+          <span class="visually-hidden">Hide snippets</span>
+          Aa
+        </button>
         <button
           type="button"
           class="icon-btn nav-toggle"
@@ -214,6 +223,14 @@
       </div>
     </div>
   </footer>
+  <button type="button" class="filter-sheet-open" data-filter-sheet-open hidden>Filters</button>
+  <div class="filter-sheet" data-filter-sheet hidden>
+    <div class="filter-sheet-panel" role="dialog" aria-label="Search filters">
+      <button type="button" class="icon-btn" data-filter-sheet-close aria-label="Close filters">×</button>
+      <p class="drawer-label">Search on this page</p>
+      <p class="filter-sheet-note">Use the header search control, or open it from the icon above.</p>
+    </div>
+  </div>
   <script src="{{ static_prefix | default('static') }}/search.js" defer></script>
 </body>
 </html>

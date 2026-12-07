@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section-page atlas-page" aria-labelledby="atlas-heading">
+  <header class="section-page-head">
+    <p class="eyebrow">Research Atlas lite</p>
+    <h1 id="atlas-heading">Pinned places</h1>
+    <p class="section-deck">Curated lat/lon pins only — no geocoder. Active pins match countries present in the current hub.</p>
+    <p class="back-nav">
+      <a class="back-home" href="index.html">← Back to home</a>
+      <span class="meta-sep" aria-hidden="true">·</span>
+      <a class="back-home" href="regions.html">Regions</a>
+    </p>
+  </header>
+
+  <ol class="atlas-list">
+    {% for pin in atlas_pins %}
+      <li class="atlas-pin{% if pin.active %} is-active{% endif %}">
+        <a href="{{ pin.href }}">
+          <span class="atlas-name">{{ pin.name }}</span>
+          <span class="atlas-meta">{{ pin.country }} · {{ pin.lat }}, {{ pin.lon }}</span>
+        </a>
+      </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endblock %}

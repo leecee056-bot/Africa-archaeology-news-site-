@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section-page regions-page" aria-labelledby="regions-heading">
+  <header class="section-page-head">
+    <p class="eyebrow">Browse</p>
+    <h1 id="regions-heading">Regions</h1>
+    <p class="section-deck">North · East · West · Central · Southern — jump to country pages built from today’s keyword hits.</p>
+    <p><a class="back-home" href="index.html">← Back to home</a></p>
+  </header>
+
+  {% if active_countries %}
+    <section class="region-active" aria-label="Countries with items">
+      <h2 class="subsection-heading">With items now</h2>
+      <ul class="region-chips">
+        {% for country in active_countries %}
+          <li><a href="{{ country.slug }}.html">{{ country.name }} <span class="chip-count">{{ country.count }}</span></a></li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+
+  {% for region in region_groups %}
+    <section class="region-group" id="{{ region.id }}" aria-labelledby="region-{{ region.id }}-heading">
+      <h2 id="region-{{ region.id }}-heading" class="subsection-heading">{{ region.label }}</h2>
+      {% if region.countries %}
+        <ul class="region-chips">
+          {% for country in region.countries %}
+            <li>
+              {% if country.count %}
+                <a href="{{ country.slug }}.html">{{ country.name }} <span class="chip-count">{{ country.count }}</span></a>
+              {% else %}
+                <span class="chip chip-muted">{{ country.name }}</span>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="quiet-day">No fixed country list for this band yet — check active countries above.</p>
+      {% endif %}
+    </section>
+  {% endfor %}
+</section>
+{% endblock %}
