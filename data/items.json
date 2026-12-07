@@ -1,12 +1,12 @@
 [
   {
-    "id": "523a697443b7d440",
-    "title": "3D basin modeling and Cretaceous play fairway analysis of the Douala-Rio Muni Basin, offshore Equatorial Guinea, West Africa",
-    "url": "https://doi.org/10.1016/j.marger.2026.207906",
-    "source": "Crossref African archaeology",
+    "id": "5cd88eb8f85a74c2",
+    "title": "6 That Far-Off Southern Tomb: Death in South Africa",
+    "url": "https://doi.org/10.3366/9781399551076-010",
+    "source": "Crossref Southern African archaeology",
     "section": "research",
-    "published": "2026-12-07T22:18:28.355752+00:00",
-    "snippet": "Marine Geoscience and Energy Resources",
+    "published": "2026-12-07T23:02:46.828435+00:00",
+    "snippet": "Poets, the Press and the South African War",
     "kind": "paper",
     "thumbnail": null
   },
@@ -16,8 +16,19 @@
     "url": "https://doi.org/10.1016/j.jasrep.2026.106218",
     "source": "Crossref African archaeology",
     "section": "research",
-    "published": "2026-12-07T22:18:28.355752+00:00",
+    "published": "2026-12-07T23:02:14.869955+00:00",
     "snippet": "Journal of Archaeological Science: Reports",
+    "kind": "paper",
+    "thumbnail": null
+  },
+  {
+    "id": "523a697443b7d440",
+    "title": "3D basin modeling and Cretaceous play fairway analysis of the Douala-Rio Muni Basin, offshore Equatorial Guinea, West Africa",
+    "url": "https://doi.org/10.1016/j.marger.2026.207906",
+    "source": "Crossref West African archaeology",
+    "section": "research",
+    "published": "2026-12-07T23:01:27.452564+00:00",
+    "snippet": "Marine Geoscience and Energy Resources",
     "kind": "paper",
     "thumbnail": null
   },
@@ -27,7 +38,7 @@
     "url": "https://doi.org/10.1016/j.jafrearsci.2026.106432",
     "source": "Crossref West African archaeology",
     "section": "research",
-    "published": "2026-12-07T22:18:22.824296+00:00",
+    "published": "2026-12-07T23:01:27.452564+00:00",
     "snippet": "Journal of African Earth Sciences",
     "kind": "paper",
     "thumbnail": null
@@ -66,17 +77,6 @@
     "thumbnail": null
   },
   {
-    "id": "f431b97d15dda4b7",
-    "title": "Scientists discover new dinosaur species deep in the Sahara Desert - ABC News - Breaking News, Latest News and Videos",
-    "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxOTmJsWk01Sko4WjhxWGN5U0pOQUdCZ0xPWDU3dHFDaVhNdE5kQWxDQVJrS3pRbDFSSHFfZ1ZUN0tJNmtJeFMwaUpRUWZSa2JteWZ2bGhrVzBRZGhkdWFPSkFWTWM1TFJkelk1LTN4NFNsM24tV251aW5aYlRJMGxqSjgzSU9veU00X2RhQ1VjMUJkNmc0ZTFRWERETWRGRlh6eWlqSlI2dXpzV3V1aGtia1JB0gG3AUFVX3lxTE9xRnFuT19MRHA0RlZCc0otc21sN3NLUEJ0bTFhUnYxQzRnYjlsZjFnUG5sSEcyQ0dvcU1BY3dCS3B2LWEtSzM2eV9CQVdRVXR3Rk9ZSm9USG4yQktlOTdncmVmS2VEajJYOGpwN2k2dFhyVXd2RTY5Wm5RdEtYYjFZdGlJOEtvelpLS2dHSFU5OE56RGJMdmFIQXA4anZKcmxacGY5bHFNNjNTU3lKM2Q4aEVkSzBhUQ?oc=5",
-    "source": "Google News Niger archaeology",
-    "section": "news",
-    "published": "2026-12-07T11:39:12+00:00",
-    "snippet": "Scientists discover new dinosaur species deep in the Sahara Desert ABC News - Breaking News, Latest News and Videos",
-    "kind": "article",
-    "thumbnail": null
-  },
-  {
     "id": "3513d454f90c96dc",
     "title": "Mummy label with drawing of Horus: A 2,000-year-old 'toe tag' that accompanied a mummy from the embalmer to the cemetery",
     "url": "https://www.livescience.com/archaeology/ancient-egyptians/mummy-label-with-drawing-of-horus-a-2-000-year-old-toe-tag-that-accompanied-a-mummy-from-the-embalmer-to-the-cemetery",
@@ -106,6 +106,17 @@
     "section": "news",
     "published": "2026-12-06T22:03:43+00:00",
     "snippet": "Exceptionally preserved pottery and architectural remains shed light on daily life at Tell el-Ghaba on Egypt's eastern frontier Archaeology News Online Magazine",
+    "kind": "article",
+    "thumbnail": null
+  },
+  {
+    "id": "f431b97d15dda4b7",
+    "title": "Scientists discover new dinosaur species deep in the Sahara Desert - ABC News - Breaking News, Latest News and Videos",
+    "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxOTmJsWk01Sko4WjhxWGN5U0pOQUdCZ0xPWDU3dHFDaVhNdE5kQWxDQVJrS3pRbDFSSHFfZ1ZUN0tJNmtJeFMwaUpRUWZSa2JteWZ2bGhrVzBRZGhkdWFPSkFWTWM1TFJkelk1LTN4NFNsM24tV251aW5aYlRJMGxqSjgzSU9veU00X2RhQ1VjMUJkNmc0ZTFRWERETWRGRlh6eWlqSlI2dXpzV3V1aGtia1JB0gG3AUFVX3lxTE9xRnFuT19MRHA0RlZCc0otc21sN3NLUEJ0bTFhUnYxQzRnYjlsZjFnUG5sSEcyQ0dvcU1BY3dCS3B2LWEtSzM2eV9CQVdRVXR3Rk9ZSm9USG4yQktlOTdncmVmS2VEajJYOGpwN2k2dFhyVXd2RTY5Wm5RdEtYYjFZdGlJOEtvelpLS2dHSFU5OE56RGJMdmFIQXA4anZKcmxacGY5bHFNNjNTU3lKM2Q4aEVkSzBhUQ?oc=5",
+    "source": "Google News Niger archaeology",
+    "section": "news",
+    "published": "2026-12-06T20:01:24+00:00",
+    "snippet": "Scientists discover new dinosaur species deep in the Sahara Desert ABC News - Breaking News, Latest News and Videos",
     "kind": "article",
     "thumbnail": null
   },
@@ -253,6 +264,17 @@
     "thumbnail": null
   },
   {
+    "id": "86c64675a5f25e56",
+    "title": "THE KHÁNH HISTORY OF BEER (TKHB01) A Comprehensive Interdisciplinary Overview of Brewing Origins, Technological Evolution, Socio-Economic Institutions, and Global Civilization from Antiquity to 03 December 2026",
+    "url": "https://doi.org/10.5281/zenodo.24769606",
+    "source": "OpenAlex diaspora African archaeology",
+    "section": "research",
+    "published": "2026-12-03T00:00:00+00:00",
+    "snippet": "Beer stands among the oldest and most consequential biotechnological artifacts in human civilization, predating written script, coined currency, and mechanized metallurgy. This inaugural paper (TKHB01) establishes the conceptual, chronological, and methodological foundation for the 96-part monograph series The Khánh History of Beer (TKHB01–TKHB96). Tracing the trajectory of fermented cereal beverages from Natufian and early Neolithic stone mortars in the Levant (circa 13,000–9,000 BCE) and Sumerian temple breweries in Mesopotamia through Egyptian state rations, medieval European monastic grut and hop transitions, the 1516 Bavarian Reinheitsgebot, nineteenth-century microbiological breakthroughs by Louis Pasteur and Emil Christian Hansen, twentieth-century industrial consolidation and post-1970s craft revitalization, up to contemporary precision-fermentation, non-alcoholic…",
+    "kind": "paper",
+    "thumbnail": null
+  },
+  {
     "id": "76578111ed436d08",
     "title": "News - Family Returns Ancient Coffin Lid to Egypt - Archaeology Magazine",
     "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxNMTJiR2F1cWpTcGExWkEzZW90SlFvTUtzLVFObEVsLTZ3X0J4QkRjWnkxZnlUNm1GVXBjNUg3bHo3WE4yOHdUNXV5SzJ3Y3o3TGI1VnBxalJ4djdFM2dPcXdtQ1J0ZW9KaHZRcXMyUG01Qy1hYmI1dDA5c1NaNkhtazdxX0QxSnIxb2hn?oc=5",
@@ -278,7 +300,7 @@
     "id": "b1cd4d2a53371c3d",
     "title": "Rock Art, Timeless Stories - Botswana Gazette",
     "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE50T3dmUHprMkRGM19aZTZkMU4wd1NtWGR3Y0ROc2JpSktBWk5UZFI2aC1oX1dBOGhtSlNMa0p3czV1a1RxSEFteTVQTDI0YWcwaWQ0Rk5jTXp4bFpRTzR2cXJGQlhVT084dzRxVGdadUxqUQ?oc=5",
-    "source": "Google News Algeria archaeology",
+    "source": "Google News site · Tsodilo",
     "section": "news",
     "published": "2026-12-02T09:23:42+00:00",
     "snippet": "Rock Art, Timeless Stories Botswana Gazette",
@@ -326,6 +348,28 @@
     "section": "news",
     "published": "2026-12-01T18:37:53+00:00",
     "snippet": "News - Prehistoric Settlement Uncovered in Egypt’s Western Desert Archaeology Magazine",
+    "kind": "article",
+    "thumbnail": null
+  },
+  {
+    "id": "ffc98c2bbb8c90ef",
+    "title": "Lucy | Australopithecus afarensis, 3.2 Million Years, Ethiopia - Britannica",
+    "url": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE5GSXRkSEx2T3VXcE5OeGFfNjdRcVJ6RTl5cEtvMEhKa0ZVYlZuY2kwcnRxLVd4ay1nekMwSmE3dHltbC14czNmTXA1eXRDNE9PYnNHV2Mtbw?oc=5",
+    "source": "Google News site · Lower Valley of the Awash",
+    "section": "news",
+    "published": "2026-12-01T08:00:00+00:00",
+    "snippet": "Lucy | Australopithecus afarensis, 3.2 Million Years, Ethiopia Britannica",
+    "kind": "article",
+    "thumbnail": null
+  },
+  {
+    "id": "26fdfa513ddc79ce",
+    "title": "Omo | Remains, Location, Fossils, & Map - Britannica",
+    "url": "https://news.google.com/rss/articles/CBMiTEFVX3lxTE1YZEtEbHBKVC1wd0I2b3V6dWVhLWdyN0ZXZldQR19zVG9CTzhCcG9RMnFpMzVIV2I5WWFWbmw5OEdURVRPMDFvYzduQ2o?oc=5",
+    "source": "Google News site · Lower Valley of the Omo",
+    "section": "news",
+    "published": "2026-12-01T08:00:00+00:00",
+    "snippet": "Omo | Remains, Location, Fossils, & Map Britannica",
     "kind": "article",
     "thumbnail": null
   },
@@ -418,6 +462,17 @@
     "thumbnail": null
   },
   {
+    "id": "4e7d949ddac9a4df",
+    "title": "Modeling the Monotonic Effects of Dental Development on Contemporary Human Growth",
+    "url": "https://doi.org/10.1002/ajhb.70382",
+    "source": "OpenAlex diaspora African archaeology",
+    "section": "research",
+    "published": "2026-11-28T00:00:00+00:00",
+    "snippet": "OBJECTIVES: The study of human growth and development is examined based on the relationship between an individual's chronological age and the growth trait in question. However, chronological age is often unknown, leading to uncertainty in the inference about growth. To mitigate uncertainty, this paper adapts a monotonic effects approach that utilizes developmental staging of the dentition instead of chronological age to track growth over time. METHODS: This study fits a series of Bayesian monotonic effects growth models. Contemporary study samples derive from the Subadult Virtual Anthropology Database. Bioarchaeological samples derive from historic African American communities. Paleoanthropological individuals derive from published literature. Growth models were compared with leave-one-out cross-validation and results are presented according to the monotonic effects model. Additional…",
+    "kind": "paper",
+    "thumbnail": null
+  },
+  {
     "id": "ec0c4fd3819023a8",
     "title": "Beeswax and pine link crocodile mummies made centuries apart at one Egyptian site",
     "url": "https://phys.org/news/2026-11-beeswax-link-crocodile-mummies-centuries.html",
@@ -427,6 +482,17 @@
     "snippet": "In a practice spanning centuries, ancient Egyptians mummified thousands of crocodiles they associated with Sobek, a god linked to the Nile, fertility and royal power. In one unique example, embalmers from the middle of the 1st millennium BC at Kom Ombo in southern Egypt mounted more than 25 hatchlings on reeds along the back and neck of a crocodile nearly 4 meters (13 feet) long. The arrangement may echo the way young crocodiles ride on their mother's back.",
     "kind": "article",
     "thumbnail": "https://scx1.b-cdn.net/csz/news/tmb/2026/beeswax-and-pine-link.jpg"
+  },
+  {
+    "id": "837a8f892be0a597",
+    "title": "Sterkfontein | Cradle of Humankind, Fossil Hominids, Limestone Caves - Britannica",
+    "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE01OXBuSmhYY0tWYmpQVG5xVm9idWFidHV0ZDQ1QmE3TXRKc0xYSjA0ZG9mSUJ6TkNrS0N0V2l3LTk5RGlubGpfU1ZzNzBZMWhOejZEa053a3I?oc=5",
+    "source": "Google News Southern Africa field archaeology",
+    "section": "news",
+    "published": "2026-11-27T08:00:00+00:00",
+    "snippet": "Sterkfontein | Cradle of Humankind, Fossil Hominids, Limestone Caves Britannica",
+    "kind": "article",
+    "thumbnail": null
   },
   {
     "id": "29da7c59ed283fe8",
@@ -487,7 +553,7 @@
     "id": "dbf32794afd69903",
     "title": "Namibia’s Twyfelfontein rock art records 2,000 years of ritual - DNE Africa",
     "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTE8yLXBYTjNHR2p4OUw0REFPMTFIcUd4TUxpcF9iMkdLRkwyVVZTQ0VMU1lnNkdHTzVWeTNXODl4djRvV01jbTZmQUp6MklEb1IzZzFTaU9LM2tFLW44cU1MeGFndWViOGlVYUhESUI3WFR4UGc?oc=5",
-    "source": "Google News rock art Africa",
+    "source": "Google News site · Twyfelfontein",
     "section": "news",
     "published": "2026-11-22T22:37:00+00:00",
     "snippet": "Namibia’s Twyfelfontein rock art records 2,000 years of ritual DNE Africa",
@@ -627,6 +693,17 @@
     "thumbnail": null
   },
   {
+    "id": "e4b291224b352cf4",
+    "title": "Fossil technicians honoured for Sterkfontein discoveries - Getaway Magazine",
+    "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTFAzUG9vX2x2UUZPa0RQMDcyWlpqZjlHUkJiYmY1eG5Gd0w1VTNqMTFNWjlJUzU1Q2Rud0tYYkJkNlFGb2ZuREx3R0xpQjJndWJ2ZnRTaG9ELWROUExXbDc0cW1JenYzZU5PaTM3SGxUQnhPckd3MHBHZWdJWUE?oc=5",
+    "source": "Google News site · Cradle of Humankind",
+    "section": "news",
+    "published": "2026-11-19T08:00:00+00:00",
+    "snippet": "Fossil technicians honoured for Sterkfontein discoveries Getaway Magazine",
+    "kind": "article",
+    "thumbnail": null
+  },
+  {
     "id": "f4c54b2a94eebfd6",
     "title": "Ancient cemetery with hundreds of stone coffins discovered in Egypt’s Monufia - HeritageDaily",
     "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxPZTU1dkgzYTV4Z3l2TGNpNi1DMlpLV3YwSWFScU14SnNNX0thX3A5dkpLdlo2Mi1NUFZRVXRKdFRhZGNiOHA1LTVxSXlURnRDelpwdXBXdEEyVTlQUGNKZjhSTmhzeF9wLUtZSG0zMXBxUTNXa1hRVmZmeUFiZFZmejFMLU5iUGRLSEk0a1NzNm9NcjM5c2Ytal8tNEQxMk52OUFMZ0w3aFVuWGRreGh6TGVEMndNc3RielQ0ZFpR?oc=5",
@@ -678,6 +755,17 @@
     "section": "news",
     "published": "2026-11-16T08:00:00+00:00",
     "snippet": "Moroccan-Spanish Artist Seddik Slimani to Hold ‘Archaeology of Time’ Exhibition in Rabat Barlaman Today",
+    "kind": "article",
+    "thumbnail": null
+  },
+  {
+    "id": "111b1676deb0db9c",
+    "title": "Egypt, China discuss expanding cooperation in archaeology, museums - الهيئة العامة للاستعلامات",
+    "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxOTjJSWk5UU2paWWRaT0dwei1uQ2phMFlWcUJjZFpnU2dFcjR1SEhnNlZPdnR0NlZ4OW1FSUs0NUtBQlJuUGZBb0tQN0hhZnhwajB0dzB6dlJiSHlzRTZqUjcwWENFUUV1ODRRUVAtUlNyRlhsU3d1TUM1ZV9mR1ROTzI0bGM2bi14ZzZWQU5BY2E3RndtbnhucDFickstOGtLUTd0azFxVXc?oc=5",
+    "source": "Google News African museums digs",
+    "section": "news",
+    "published": "2026-11-16T08:00:00+00:00",
+    "snippet": "Egypt, China discuss expanding cooperation in archaeology, museums الهيئة العامة للاستعلامات",
     "kind": "article",
     "thumbnail": null
   },
@@ -913,6 +1001,17 @@
     "thumbnail": null
   },
   {
+    "id": "d6d81bfe4c8fd30a",
+    "title": "How long was the Australopithecus afarensis footprint trail at Laetoli? - Britannica",
+    "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxPSHEybzhLMzZHamtiTHRwNVFFYWZIMDdOcTgzQjllb2tIRktGTmpOMHl1aWc2QzBWU0VIc2R5VHRhZHQ0eGl1NnZuclZfREp4SnF2NWoxNlIzdUNvX1NoVHNKTHg4RWhsX2Mwc2dldzd4NWpSMGVBMVA0bHNHaldmbU5DdHFoTmJVRFoteE40Y3lSc294OG94emFDNTlabjNJX0F1T0dR?oc=5",
+    "source": "Google News site · Laetoli",
+    "section": "news",
+    "published": "2026-11-06T20:29:10+00:00",
+    "snippet": "How long was the Australopithecus afarensis footprint trail at Laetoli? Britannica",
+    "kind": "article",
+    "thumbnail": null
+  },
+  {
     "id": "9057b8ed1f3a9d8f",
     "title": "When did Australopithecus first appear in East Africa? - Britannica",
     "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxOVGJ4VFpNSTVVSk5OcTZxZ2NhaEFReVg2NFlhZjV6RHAyUEhvYjd2SkdXZ0FjN2p6Y2VRTFBMRkJsWEV3U1c3cGJ3YzhITVlnZTNMa2RIUWhCMTBpZWtPWGE3UmwtMG9RSTF5QWxtVXZxdlM2LWZKLWJLc1RNeG9WMDVxeFV3UTZ2YlNRMGhLbXFSdw?oc=5",
@@ -931,6 +1030,17 @@
     "section": "news",
     "published": "2026-11-06T20:15:46+00:00",
     "snippet": "Which environments are most likely to preserve early hominin fossils in Africa? Britannica",
+    "kind": "article",
+    "thumbnail": null
+  },
+  {
+    "id": "66729663596cffac",
+    "title": "Where were Homo habilis fossils discovered at Olduvai Gorge? - Britannica",
+    "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxOaFZKTV9jUVBIWVd3bmRLUThuQXFPOHBHUzVPY0o0VHQySXNxNERKTUJtWmQ4X3o2eHp6VXVQQV84OENENkotd0d4Y2FuMk9YQ19JLXZ5RTRINjFVSHZOOW15Z1phcE00VTllb2tseTJ6eFRtaTVmMmhWM0ZwVDcwOVFBV2E4SmNkM1pzM1lpbWdTQ0gxR3dXZFdB?oc=5",
+    "source": "Google News site · Olduvai Gorge",
+    "section": "news",
+    "published": "2026-11-06T20:15:45+00:00",
+    "snippet": "Where were Homo habilis fossils discovered at Olduvai Gorge? Britannica",
     "kind": "article",
     "thumbnail": null
   },
@@ -1114,10 +1224,21 @@
     "id": "d9c234535e2032dd",
     "title": "News - Stenciled Rock Art Found in South Africa - Archaeology Magazine",
     "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPemtUb1ZHanFYSVZNTTNIVGx6YlUtSzlWSHdqTjZSMW9rQTBPekNyQjR5TjBKTEtybGNNb1UwMUZZY2swa0dHR2dQb054cVBjNHdRWTFHU0F0Mmt2RkJUQ01pUlpFc0pWQURidzlaMU51UkdFa2xob2hoeDdybXE5VXpJQnhsSHo5?oc=5",
-    "source": "Google News Archaeology Magazine Africa",
+    "source": "Google News South Africa archaeology",
     "section": "news",
     "published": "2026-10-28T07:00:00+00:00",
     "snippet": "News - Stenciled Rock Art Found in South Africa Archaeology Magazine",
+    "kind": "article",
+    "thumbnail": null
+  },
+  {
+    "id": "90d09b17eff52c28",
+    "title": "News - Old Kingdom Tombs Investigated in Saqqara - Archaeology Magazine",
+    "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxONWNtMzhIR1FTRjJQZ2pteEFQV0JabGc2dHMtWVJCQ0FjbUEwN0ZlbGxHaml1RVpxVkptM1otZnc4M2RQWFIwQ0ZSeUdzbVR0bDZUdy1uWXJibDNQNEU2N0FGUTJnaTFmbTBjSlgyNU00bkdmeVV5b2VSSWdsNnFaWXMxeGxHRDNNYVE?oc=5",
+    "source": "Google News site · Memphis and its Necropolis",
+    "section": "news",
+    "published": "2026-10-28T07:00:00+00:00",
+    "snippet": "News - Old Kingdom Tombs Investigated in Saqqara Archaeology Magazine",
     "kind": "article",
     "thumbnail": null
   },
@@ -1151,6 +1272,17 @@
     "section": "news",
     "published": "2026-10-27T07:00:00+00:00",
     "snippet": "First stencilled rock art in southern Africa found in a Mpumalanga shelter Archaeology News Online Magazine",
+    "kind": "article",
+    "thumbnail": null
+  },
+  {
+    "id": "edbe0213e51c4450",
+    "title": "'Living for Eternity': Discover the world of Ancient Egypt at Valletta’s National Museum of Archaeology - GuideMeMalta",
+    "url": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxNX2Z1bkhfX19wSDBTWUh4aE1VWEVaTkhUaE9ucmRhczNBcXUtRWlyY1VXN3VnNVVYeld1eWxRSmdHcndPZ2huZ3dhVGQ4a3FNaFNVLVRsRG15Y2NPazBSR2l0YUVDNzFOcUx5ZGlhV0h6VVl4UXRWdXRzU09DdS1DS19lblJMbmdaSzdHVGV0RHhFUHFQRkxETXQySlppUmo5OWI4ZFd5SlFIdXdWcXZQeGhjRk9pQUdwNkhfOExUaWdySWhyUV9jTQ?oc=5",
+    "source": "Google News African museums digs",
+    "section": "news",
+    "published": "2026-10-27T07:00:00+00:00",
+    "snippet": "'Living for Eternity': Discover the world of Ancient Egypt at Valletta’s National Museum of Archaeology GuideMeMalta",
     "kind": "article",
     "thumbnail": null
   },
@@ -1195,6 +1327,17 @@
     "section": "news",
     "published": "2026-10-25T07:00:00+00:00",
     "snippet": "Southern Africa's first known stenciled rock art found hiding in plain sight Phys.org",
+    "kind": "article",
+    "thumbnail": null
+  },
+  {
+    "id": "0efbff36255fbe6b",
+    "title": "Sentinel’s dinosaur beds: Zimbabwe’s hidden Jurassic gem - Herald.co.zw",
+    "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxQRmp0X3JVald2a0lRY0I2MzJHNkV5Wm1SUTVON3huUXVwalgtWVhCa21vdUViSkROaUstR0pzVmxxUnJjR1RDVjlFSThTLUR6MFhMTEh5c2MtS1Vvb0toeEJzNFBNMmVzdU1YT3oxTjdsME1KM2QydndrYVhaa3ZYV2JrYmV3R3YxQ1Z5UTZR?oc=5",
+    "source": "Google News Southern Africa field archaeology",
+    "section": "news",
+    "published": "2026-10-25T07:00:00+00:00",
+    "snippet": "Sentinel’s dinosaur beds: Zimbabwe’s hidden Jurassic gem Herald.co.zw",
     "kind": "article",
     "thumbnail": null
   },
@@ -1257,7 +1400,7 @@
     "id": "a01e2cb429adb688",
     "title": "Almost 300 archaeological sites identified in northern Sudan - HeritageDaily",
     "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxOYUlLX1lia1RmaHpBVDZxSVhYS0czWHhjOHhLWWVabzY0SXQxYkxzWnhzcWdQRzYwQXJVbWtsVmktX05sMzN4WU95bjZvOTJNUFhRS0xoTmdjeGUtYjJxdDd0MmtsenJWUm1Wc0xfckhNOTZqZXZuTXpVSVl0eWdHUnlfaVlkSld5VDdtVEJXX3JXSEZ0bkdSRVRkMThPNVBnLUJibV9kUmM?oc=5",
-    "source": "Google News HeritageDaily Africa",
+    "source": "Google News site · Kerma",
     "section": "news",
     "published": "2026-10-18T07:00:00+00:00",
     "snippet": "Almost 300 archaeological sites identified in northern Sudan HeritageDaily",
@@ -1287,6 +1430,17 @@
     "thumbnail": null
   },
   {
+    "id": "eab9a5a1e7e60cff",
+    "title": "Archaeologists Find a Lost Greek Neighborhood in Sicily, Destroyed When Carthage Besieged the City 2,400 Years Ago — and Evidence of a Giant Artificial Fish Pond - La Brújula Verde",
+    "url": "https://news.google.com/rss/articles/CBMipwJBVV95cUxQemlaZFVyUU9ueDlCZUtIcDIwbWw0V3k0TlZvbUxNX3J6cDdSUDRRS0hjcW1MdF9GWXA0akFYeVEzcFBXQmpGLWt0SzEzaXJVMVVYWG5WYThjTUd6ZnpWWTdHSWRoMXE5WGxzbHROck5DaXlMem44Q3dsQ1JfT2R2Tk5LZF92ZUR4YU1oQllHRHQzbC1yTkhBakhDd3l5ZjFneHJhZG9wU09NeEg3b2VKYXhwUXpoTUlXRG9QTFlVZHlGR0JKa01HZDlwamhSdmhDTVNKMEdzemgtSVozb3Z4ZXNucWlJdWRGMlNPUVVQV2dEOU05QWdKZ19aY0RwXzFvMXl1NDRmeHdJT1B0NHVsYWFrNTNCY0ZleWF0SnllNko1QTVFSV93?oc=5",
+    "source": "Google News site · Carthage",
+    "section": "news",
+    "published": "2026-10-15T07:00:00+00:00",
+    "snippet": "Archaeologists Find a Lost Greek Neighborhood in Sicily, Destroyed When Carthage Besieged the City 2,400 Years Ago — and Evidence of a Giant Artificial Fish Pond La Brújula Verde",
+    "kind": "article",
+    "thumbnail": null
+  },
+  {
     "id": "4a896df81321d59b",
     "title": "045: Hieroglyphs, Herons, & How to be Your Own Phoenix",
     "url": "https://www.buzzsprout.com/2530370/episodes/19964220-045-hieroglyphs-herons-how-to-be-your-own-phoenix",
@@ -1312,7 +1466,7 @@
     "id": "be7322c2a6483bdb",
     "title": "Chinese pottery discovered in Great Zimbabwe reveals medieval African empire's vast connections spanning thousands of miles - Live Science",
     "url": "https://news.google.com/rss/articles/CBMi9AFBVV95cUxQbHZBLWJTcXBiY1NGeXYwQW4xd3RreE1mVzQ3WUJBMl9CZUNOZDVLVE15bHVIWUZEWnV2RHJ2dTJaQ21uZmFMc1VNWHBLZ2s1YmlmanFzb2Ixa0YtMFZGVEZ6d0xYbFViUmRfVGIwNE5sdmw0ZFozYjRMdFAwTjJLVG1JQ1h4OVNSUVdON2hBQzdnMjdGNHdzUV84Wm9PSFFyVld2cDdoaDk3NkxGSkV6OWxadlVDUTR6VHhOMDlUNTJtd1ozdjN1cmdOR3RTTFJqSmRCU3REMzA0SjNYTVlQaFpFMTI4akxuR1ZOdkllTHg1YWh1?oc=5",
-    "source": "Google News Zimbabwe archaeology",
+    "source": "Google News site · Great Zimbabwe",
     "section": "news",
     "published": "2026-10-14T07:00:00+00:00",
     "snippet": "Chinese pottery discovered in Great Zimbabwe reveals medieval African empire's vast connections spanning thousands of miles Live Science",
@@ -1441,6 +1595,17 @@
     "thumbnail": null
   },
   {
+    "id": "34a36b42dd31e709",
+    "title": "Kondoa Rock Art: Where Tanzania’s ancient stories still live on stones - Daily News",
+    "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPVnd3Q0Ftdm9HRXhFWnZpbDAtX1JKTlcxNXA3V3NIMlFWVWZnaU1VVVE4bElPRkc3YnVpbnlxR2hxc3lZTjlhd0VIdDR0Z1lZcGFQb1NNc3JUcEVZZDVld0hxUml6NnNMcmNONXZKZ1U0cFFndG5mZWJwLU8yb0F3cFZHN1Y0bURPUGl2WmwzUHExOU9MNHVHdg?oc=5",
+    "source": "Google News site · Kondoa Rock-Art Sites",
+    "section": "news",
+    "published": "2026-10-10T07:00:00+00:00",
+    "snippet": "Kondoa Rock Art: Where Tanzania’s ancient stories still live on stones Daily News",
+    "kind": "article",
+    "thumbnail": null
+  },
+  {
     "id": "3f1cd48a7ac605cd",
     "title": "Ancient Egypt’s Warrior Princesses - Archaeology Magazine",
     "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxQV3pWejNxQVNEYl9lNXc3NzRjRVRxX0ZRdUlTd0tDWmRXQjRSRlFLTUVHRG55VlNlMjI4YllTaENuaEpSV0xDOWVFMzVicWJGWENGcWxJSVJBanExeTRlTzRtWV81aVFVSDc0N05NYjdRUDdQcVJVUDZjVnk4bVJ3MXF5QktGZ1lEQ3ZKN25Bc2NwYm52NDdCMVB3?oc=5",
@@ -1565,7 +1730,7 @@
     "id": "7d7bd284e9057084",
     "title": "Free lecture to explore archaeology projects of Ancient Egypt - Toledo Blade",
     "url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxNSHpMYUg3NUdySlRaaG5aSkJ6TG9vZVlaMkNINk1EeWhmcDB0UWl2WkI3V2xsczlLS3lkdkJYMDVUVlFYWk93a01GTFdUWWFBTVl5b2NxU1h1RlIxNU05LWpnQ2RWbEZueVlEOWFYc2k0VF8xQjRTNEpoWXNKTTNqYXlycmF0MHVubnhYcXRRdVFzbG1NNGp1VFY4eVhtckRqdXFuczg0MFNrSV8wdUhudExfTnQxQnpCem02NDdnZnBCNThtVnk1Ylpud0s1QnpOR1JZ?oc=5",
-    "source": "Google News Egypt archaeology",
+    "source": "Google News African museums digs",
     "section": "news",
     "published": "2026-10-06T07:00:00+00:00",
     "snippet": "Free lecture to explore archaeology projects of Ancient Egypt Toledo Blade",
@@ -1617,6 +1782,17 @@
     "thumbnail": null
   },
   {
+    "id": "4c13fca3b72b91bb",
+    "title": "Ancient Tomb Discovery May Point to Simon of Cyrene, the Man Who Carried Jesus’ Cross - Charisma Magazine Online",
+    "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPa1pMcjM1LVNNUEl6UHllY3BuWld3NWhpeURlSVBHTlRndzR6b0lBbHlTM1Bfcm9Zak9kQlNxc21WTGpqV3ctLTJpcm90VDBFX0g0MjVHNFp5eTE5OXd4b0s4WTMzWGtUSGUteGZiZlJNVU53cktxZjcyOVVDVUo4WlRSY25obEhuVXhpSU1Tc0JfeXVKV3dIa2ZrM0JHQVoxa1BYcmlGWkJvMUVRSWRyRlZB?oc=5",
+    "source": "Google News site · Cyrene",
+    "section": "news",
+    "published": "2026-10-05T07:00:00+00:00",
+    "snippet": "Ancient Tomb Discovery May Point to Simon of Cyrene, the Man Who Carried Jesus’ Cross Charisma Magazine Online",
+    "kind": "article",
+    "thumbnail": null
+  },
+  {
     "id": "05ac27dabffdee56",
     "title": "Egypt unearths ancient Greek funeral elegy inside ancient tomb - The Jerusalem Post",
     "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE9YNmxWNm1yR3RsV3pOUmRJNF93UXZGTUh3aHFKb0Z3Sk1aV2pfSmNmMFVFRnlPcXpBZ2MzYjJGQVg1OFlsWXZtNElJbV9fcHdaQTJ2NzhWNUhYWnFr?oc=5",
@@ -1657,6 +1833,17 @@
     "section": "news",
     "published": "2026-10-02T07:00:00+00:00",
     "snippet": "Newly Discovered Homo Erectus Fossil Reveals a Time When Our Ancestors Were Outnumbered in South Africa 10 to 1 Discover Magazine",
+    "kind": "article",
+    "thumbnail": null
+  },
+  {
+    "id": "a23d862aaf128797",
+    "title": "Adult Fossil Confirms Homo erectus in Africa 2 Million Years Ago - Ancient Origins",
+    "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxQSm95RHdHaUw1R0x4OTBBSUt4NUN1Qi1zaDg2R0JPYkNKQnR5NjBsN3BqMVhwcmxpenJidmdIY1NXT1Rib0p0aHI3b0ZsV2RfbEZBMzU0aC1zaklhT09XdHJIUVRNNW9kOGpyVF9VYzVlODZBYktFNDM3SUR4SXlFRVpzRUlkaXptZUNGSTlJYVdFQQ?oc=5",
+    "source": "Google News site · Cradle of Humankind",
+    "section": "news",
+    "published": "2026-10-02T07:00:00+00:00",
+    "snippet": "Adult Fossil Confirms Homo erectus in Africa 2 Million Years Ago Ancient Origins",
     "kind": "article",
     "thumbnail": null
   },
@@ -1763,7 +1950,7 @@
     "id": "fd11538672fb4ef0",
     "title": "How Greek settlers turned Libya’s natural coast into a major port for ancient Cyrene - Archaeology News Online Magazine",
     "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxPaGo0T0RRaDg0V3A5QWdyaXdiMS15WUtYTGZvUXdqN1dXTHhXa242eXpFQ1BIbnR1M19PUGZ3MDZYalh4RkhjcF9XUTNlbllJbTJXaTJRNVZSbk5lWVZNTUU3bklHR0swTmtXb0lIUFNEbXV2empLSUNXTzhwVjJCa0NERVl5NVE?oc=5",
-    "source": "Google News Libya archaeology",
+    "source": "Google News site · Cyrene",
     "section": "news",
     "published": "2026-09-30T07:00:00+00:00",
     "snippet": "How Greek settlers turned Libya’s natural coast into a major port for ancient Cyrene Archaeology News Online Magazine",
@@ -1818,7 +2005,7 @@
     "id": "03cd6f9edb585386",
     "title": "An ancient human face emerges from pieced together Moroccan fossil remains - Phys.org",
     "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE01RG9yeEd3NHkwaFNGd3ZKUWt6dGVvTkpTWTdnMnM5SWgtcWRtOUlycnE5UWd0NjV4cEVLTzFkcUQwd0VyaDJmM05rbHdtNUFqU3VaX0h4Ti1keTlOLURfdWl5R1RMWnBqNmh1SkJkNzJtM3Q4SFYxTnBXblQ?oc=5",
-    "source": "Google News Morocco archaeology",
+    "source": "Google News site · Jebel Irhoud",
     "section": "news",
     "published": "2026-09-28T07:00:00+00:00",
     "snippet": "An ancient human face emerges from pieced together Moroccan fossil remains Phys.org",
@@ -1877,6 +2064,17 @@
     "section": "news",
     "published": "2026-09-24T07:00:00+00:00",
     "snippet": "China’s cultural authority unveils new findings from joint archaeology projects in Egypt, Tunisia and Kyrgyzstan Global Times",
+    "kind": "article",
+    "thumbnail": null
+  },
+  {
+    "id": "1d732c3f1dce7d45",
+    "title": "Respecting the dead - Manchester Museum removes Ancient Egyptian Mummy Asru from display - Egypt Independent",
+    "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxOb2ZpdmxlbC1aVHZ2M3h6VGNLVXdSNEVxN1hramxxWjE5SmwzWkdqeUlNQkp1MkhwRy1EczRvbmZHLUk5aWV6aTZYQ1dIdlJRTHVVYktVdjNseFNCYUNKMmNWOE9sZ3l0OGh5WDZ1X21JOUN6cmtTRVFtQ2pXRFZuQjhBbmJMcHBTVVhJMzNDeVQ5OTllMGc1d0hGYVRfOWJnMmpTaWUwbkFUc0FTZUM5SXpjVlBvQVM1R2FaYg?oc=5",
+    "source": "Google News African museums digs",
+    "section": "news",
+    "published": "2026-09-24T07:00:00+00:00",
+    "snippet": "Respecting the dead - Manchester Museum removes Ancient Egyptian Mummy Asru from display Egypt Independent",
     "kind": "article",
     "thumbnail": null
   },
@@ -2009,6 +2207,17 @@
     "section": "news",
     "published": "2026-09-18T07:00:00+00:00",
     "snippet": "In the heart of the wild — fossil-hunting in South Africa The Times",
+    "kind": "article",
+    "thumbnail": null
+  },
+  {
+    "id": "9e904ec14098b04b",
+    "title": "Lebanon returns 37 smuggled Pharaonic artifacts to Egypt | Daily Sabah - Daily Sabah",
+    "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPdnJmWk1yMDFQZk8xNXFwSGRrNml3cVB2YzJseFdpQXFxZnlhaHZSLTBYUk83bkJOVW9lY25EV0VCalZzTTRJQ3ZCYUQ3NVVITW95WE5IVnBHbTRQdG1aMGo4dm9yS18zVGxHelgtZGc2dG5ZUzF2MUJEWDJyM1U4VE12NFNXQ1hDYVRWaTBJcHZ5V3pJR2dxX9IBngFBVV95cUxQRVFaOHFZcVVjejNFRF9qeFNjajFEQ1FmSTgwNjM1ZnVhZHlkTVRfQ2hQY0d4XzdzUDZ3UHpvNW9hZVhYeEhQb0czcnNhVEVMNnB5X3lXdUI3b1YwSDNDVlctX1ZrYnpRSnR1T1dyMUFsMTEtUUdfeFdfclBlU3o5NDctTV96ZUtYY1JMWS1saWxfWTkxZ3l6b2RTbHkydw?oc=5",
+    "source": "Google News African museums digs",
+    "section": "news",
+    "published": "2026-09-18T07:00:00+00:00",
+    "snippet": "Lebanon returns 37 smuggled Pharaonic artifacts to Egypt | Daily Sabah Daily Sabah",
     "kind": "article",
     "thumbnail": null
   },
