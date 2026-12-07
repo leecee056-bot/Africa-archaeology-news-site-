@@ -417,11 +417,20 @@ def pick_trending_strip(
     seen: set[str] = set()
     egypt_count = 0
     egypt_limit = _egypt_cap(limit)
-    queues: dict[str, list[Item]] = {}
-    for key, rows in by_section.items():
+    # Within each section: non-Egypt before Egypt, and usable thumbs first
+    # so the strip looks fuller without restoring blocked/logo images.
+    def _section_queue(rows: list[Item]) -> list[Item]:
         non_egypt = [item for item in rows if not is_egypt_heavy(item)]
         egypt = [item for item in rows if is_egypt_heavy(item)]
-        queues[key] = non_egypt + egypt
+
+        def _thumb_first(pool: list[Item]) -> list[Item]:
+            with_thumb = [item for item in pool if usable_thumbnail(item.thumbnail)]
+            without = [item for item in pool if not usable_thumbnail(item.thumbnail)]
+            return with_thumb + without
+
+        return _thumb_first(non_egypt) + _thumb_first(egypt)
+
+    queues = {key: _section_queue(rows) for key, rows in by_section.items()}
     while len(picked) < limit and any(queues.values()):
         progressed = False
         for key in order:
