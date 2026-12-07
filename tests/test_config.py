@@ -44,6 +44,11 @@ def test_load_keywords():
         "Melka Kunture",
         "Wassu",
         "Leptis Magna",
+        "Queen Idia",
+        "Benin Bronzes",
+        "Chi Wara",
+        "lukasa",
+        "vigango",
     ):
         assert term in africa, f"Missing coverage keyword: {term}"
     archaeology = set(keywords["archaeology"])
@@ -176,10 +181,16 @@ def test_load_sources_scholars_curated():
     assert not soft_heritage, f"Google News queries must not use soft heritage: {soft_heritage}"
     openalex = [entry for entry in source_list if entry.get("type") == "openalex"]
     crossref = [entry for entry in source_list if entry.get("type") == "crossref"]
-    assert len(openalex) >= 7, "Expect core OpenAlex plus dig sites + Sub-Saharan field + diaspora"
-    assert len(crossref) >= 6, "Expect core Crossref plus dig sites + Sub-Saharan / East / Southern"
+    assert len(openalex) >= 9, "Expect OpenAlex dig sites + field + diaspora + artefacts"
+    assert len(crossref) >= 8, "Expect Crossref dig sites + regions + artefacts"
     assert any("dig sites" in entry.get("name", "").lower() for entry in openalex)
     assert any("dig sites" in entry.get("name", "").lower() for entry in crossref)
+    assert any("artefact" in entry.get("name", "").lower() for entry in openalex)
+    assert any("artefact" in entry.get("name", "").lower() for entry in crossref)
+    assert any(
+        entry.get("name") == "The Conversation Africa archaeology" for entry in source_list
+    )
+    assert any(entry.get("name") == "AfricaMuseum news" for entry in source_list)
     assert any("Sub-Saharan field" in entry.get("name", "") for entry in openalex)
     assert any("diaspora" in entry.get("name", "").lower() for entry in openalex)
     assert any("Sub-Saharan excavation" in entry.get("name", "") for entry in crossref)
@@ -319,4 +330,9 @@ def test_load_all_configs():
         "scholars",
         "curated",
         "heritage_sites",
+        "artefacts",
     }
+    artefacts = configs["artefacts"]
+    assert len(artefacts.get("catalog") or []) == 100
+    assert len(artefacts.get("clusters") or []) >= 20
+    assert artefacts.get("extra_queries"), "Expect artefact museum/repatriation extras"

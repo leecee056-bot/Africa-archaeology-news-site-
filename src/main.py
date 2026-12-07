@@ -30,6 +30,7 @@ from src.filters import (
     matches_keywords,
     merged_exclusions,
 )
+from src.artefacts import merge_sources_with_artefacts
 from src.heritage_sites import merge_sources_with_heritage
 from src.models import Item
 from src.render import DEFAULT_OUTPUT_DIR, collect_source_names, render_site
@@ -209,17 +210,21 @@ def _process_entry(
     return row
 
 
-def _sources_doc_with_heritage(configs: dict) -> dict:
-    """Merge static sources.yaml with generated heritage-site feeds."""
-    return merge_sources_with_heritage(
+def _sources_doc_with_auto_feeds(configs: dict) -> dict:
+    """Merge static sources.yaml with generated heritage + artefact feeds."""
+    with_heritage = merge_sources_with_heritage(
         configs.get("sources") or {},
         configs.get("heritage_sites") or {},
+    )
+    return merge_sources_with_artefacts(
+        with_heritage,
+        configs.get("artefacts") or {},
     )
 
 
 def run_pipeline(configs: dict, sections: list[str]) -> tuple[list[SourceStats], list[Item]]:
     """Fetch, filter and dedupe configured sources for the requested sections."""
-    sources_doc = _sources_doc_with_heritage(configs)
+    sources_doc = _sources_doc_with_auto_feeds(configs)
     scholars_doc = configs.get("scholars") or {}
     keywords = configs.get("keywords") or {}
     africa = list(keywords.get("africa") or [])
@@ -449,7 +454,7 @@ def main(argv: list[str] | None = None) -> int:
     africa = list(keywords.get("africa") or [])
     archaeology = list(keywords.get("archaeology") or [])
     exclusions = list(keywords.get("exclusions") or [])
-    sources_doc = _sources_doc_with_heritage(configs)
+    sources_doc = _sources_doc_with_auto_feeds(configs)
     source_modes = build_source_filter_modes(
         sources_doc,
         configs.get("scholars") or {},
