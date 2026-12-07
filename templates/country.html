@@ -1,14 +1,18 @@
 {% extends "base.html" %}
 
 {% block content %}
-<section class="section-page country-page" aria-labelledby="country-heading" data-section-scope="">
+<section class="section-page country-page" aria-labelledby="country-heading" data-place-page="1">
   <header class="section-page-head">
     <p class="eyebrow">Country</p>
     <h1 id="country-heading">{{ country_name }}</h1>
     <p class="section-deck">Items whose titles or snippets mention {{ country_name }}.</p>
     <p class="section-count">{{ items | length }} item{% if items | length != 1 %}s{% endif %}</p>
     <p class="back-nav">
-      <a class="back-home" href="regions.html">← Regions</a>
+      {% if parent_region %}
+        <a class="back-home" href="{{ parent_region.slug }}.html">← {{ parent_region.label }}</a>
+        <span class="meta-sep" aria-hidden="true">·</span>
+      {% endif %}
+      <a class="back-home" href="regions.html">Regions</a>
       <span class="meta-sep" aria-hidden="true">·</span>
       <a class="back-home" href="index.html">Home</a>
     </p>
@@ -18,8 +22,14 @@
     {% for item in items %}
       <li>{% include "partials/item_card.html" %}</li>
     {% else %}
-      <li class="quiet-day">Quiet dig day for {{ country_name }} — browse <a href="archive.html">Archive</a>.</li>
+      <li class="quiet-day">
+        Quiet dig day for {{ country_name }} —
+        {% if parent_region %}<a href="{{ parent_region.slug }}.html">browse {{ parent_region.label }}</a>,{% endif %}
+        <a href="regions.html">all regions</a>,
+        or the <a href="archive.html">Archive</a>.
+      </li>
     {% endfor %}
   </ul>
+  <p class="empty-filter-note" hidden>No items match this search. <a href="{{ country_slug }}.html">Clear filters</a> or <a href="index.html">return home</a>.</p>
 </section>
 {% endblock %}

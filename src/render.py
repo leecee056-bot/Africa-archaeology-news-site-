@@ -53,7 +53,42 @@ SECTION_META: dict[str, dict[str, str]] = {
         "label": "From the Archive",
         "nav": "Archive",
         "slug": "archive",
-        "blurb": "Expedition reports, out-of-copyright books and older finds.",
+        "blurb": "Expedition reports, out-of-copyright books, and a chronological vault of older hub stories.",
+    },
+}
+
+SITE_TAGLINE = "Delivering archaeology news daily from across the continent."
+
+REGION_PAGE_META: dict[str, dict[str, str]] = {
+    "north": {
+        "id": "north",
+        "label": "North Africa",
+        "slug": "region-north",
+        "deck": "Egypt, Sudan, Libya, Tunisia, Algeria, Morocco — Maghreb and Nile Valley digs.",
+    },
+    "east": {
+        "id": "east",
+        "label": "East Africa",
+        "slug": "region-east",
+        "deck": "Ethiopia, Kenya, Tanzania, Uganda, South Sudan — rift valleys, origins, and field notes.",
+    },
+    "west": {
+        "id": "west",
+        "label": "West Africa",
+        "slug": "region-west",
+        "deck": "Mali, Nigeria, Ghana, Senegal and neighbours — cities of earth, iron, and manuscript cultures.",
+    },
+    "central": {
+        "id": "central",
+        "label": "Central Africa",
+        "slug": "region-central",
+        "deck": "Cameroon, Gabon, Congo basin — forest archaeology and deep-time finds.",
+    },
+    "southern": {
+        "id": "southern",
+        "label": "Southern Africa",
+        "slug": "region-southern",
+        "deck": "South Africa, Zimbabwe, Namibia, Botswana, Madagascar — rock shelters to Mapungubwe.",
     },
 }
 
@@ -246,19 +281,25 @@ PLACE_PATTERNS: list[tuple[str, tuple[str, ...]]] = [
     ("Central Africa", ("central africa", "central african", "congo basin")),
 ]
 
-REGION_NAV = (
-    {"id": "north", "label": "North", "slug": "regions.html#north"},
-    {"id": "east", "label": "East", "slug": "regions.html#east"},
-    {"id": "west", "label": "West", "slug": "regions.html#west"},
-    {"id": "central", "label": "Central", "slug": "regions.html#central"},
-    {"id": "southern", "label": "Southern", "slug": "regions.html#southern"},
+REGION_NAV = tuple(
+    {
+        "id": meta["id"],
+        "label": meta["label"].replace(" Africa", ""),
+        "slug": f"{meta['slug']}.html",
+    }
+    for meta in (
+        REGION_PAGE_META[rid]
+        for rid in ("north", "east", "west", "central", "southern")
+    )
 )
 
 EGYPT_SHARE_THRESHOLD = 0.45
 COVERAGE_ALSO_LIMIT = 6
-SNIPPET_GRID = 120
-SNIPPET_SECTION = 280
+SNIPPET_GRID = 140
+SNIPPET_SECTION = 200
+SNIPPET_EXPAND = 900
 QUIET_NEWS_THRESHOLD = 4
+PAST_STORIES_DAYS = 14
 SECONDARY_PACK_COUNT = 3
 WATCH_RAIL_COUNT = 6
 FIELD_RAIL_COUNT = 8
@@ -413,12 +454,14 @@ def _jinja_env() -> Environment:
     env.filters["display_title"] = display_title
     env.filters["card_snippet"] = card_snippet
     env.filters["place_tag"] = place_tag
+    env.filters["place_href"] = place_href
     env.filters["topic_tag"] = topic_tag
     env.filters["snippet_lang"] = snippet_lang
     env.filters["kind_class"] = kind_class
     env.filters["match_reasons"] = match_reasons
     env.filters["scholar_handle"] = scholar_handle
     env.filters["scholar_initial"] = lambda source: (scholar_handle(source).lstrip("@")[:1] or "?").upper()
+    env.filters["expand_snippet"] = expand_snippet
     return env
 
 
@@ -504,6 +547,21 @@ def card_snippet(
     ):
         return None
     return truncate_text(text, limit)
+
+
+def expand_snippet(
+    snippet: str | None, title: str | None = None, limit: int = SNIPPET_EXPAND
+) -> str | None:
+    """Longer on-site excerpt for the expand panel (still source-supplied)."""
+    full = card_snippet(snippet, title, limit=limit)
+    short = card_snippet(snippet, title, limit=SNIPPET_SECTION)
+    if not full:
+        return None
+    if short and full == short:
+        return None
+    if short and full.startswith(short.rstrip("…")) and len(full) <= len(short) + 12:
+        return None
+    return full
 
 
 def place_tag(title: str | None = None, snippet: str | None = None) -> str | None:
@@ -1075,6 +1133,70 @@ def country_slug_for_place(place: str | None) -> str | None:
     return slug if slug in COUNTRY_PAGES else None
 
 
+_MACRO_PLACE_TO_REGION: dict[str, str] = {
+    "west africa": "west",
+    "east africa": "east",
+    "southern africa": "southern",
+    "central africa": "central",
+    "north africa": "north",
+    "sahara": "north",
+    "maghreb": "north",
+}
+
+
+def place_href(place: str | None) -> str:
+    """Static href for a place chip — country page, region page, or regions index."""
+    if not place:
+        return "regions.html"
+    slug = country_slug_for_place(place)
+    if slug:
+        return f"{slug}.html"
+    region_id = _MACRO_PLACE_TO_REGION.get(place.casefold())
+    if region_id and region_id in REGION_PAGE_META:
+        return f"{REGION_PAGE_META[region_id]['slug']}.html"
+    return "regions.html"
+
+
+def group_items_by_region(items: Sequence[Item]) -> dict[str, list[Item]]:
+    grouped: dict[str, list[Item]] = defaultdict(list)
+    for item in items:
+        region = region_tag_for_item(item)
+        if region:
+            grouped[region].append(item)
+    for rows in grouped.values():
+        rows.sort(
+            key=lambda item: item.published or datetime.min.replace(tzinfo=timezone.utc),
+            reverse=True,
+        )
+    return dict(grouped)
+
+
+def pick_past_stories(
+    items: Sequence[Item],
+    *,
+    now: datetime | None = None,
+    older_than_days: int = PAST_STORIES_DAYS,
+    limit: int = 80,
+) -> list[Item]:
+    """Chronological vault of older retained stories (any section) for Archive browse."""
+    clock = now or datetime.now(timezone.utc)
+    if clock.tzinfo is None:
+        clock = clock.replace(tzinfo=timezone.utc)
+    else:
+        clock = clock.astimezone(timezone.utc)
+    cutoff = clock - timedelta(days=older_than_days)
+    past = [
+        item
+        for item in items
+        if item.published and _ensure_published_utc(item.published) < cutoff
+    ]
+    past.sort(
+        key=lambda item: item.published or datetime.min.replace(tzinfo=timezone.utc),
+        reverse=True,
+    )
+    return past[:limit]
+
+
 def match_reasons(item: Item) -> list[str]:
     """Build-time keyword hints for 'Why am I seeing this?'."""
     hay = f"{item.title} {item.snippet} {item.source}".casefold()
@@ -1299,6 +1421,8 @@ def render_site(
 
     region_chips = region_chip_strip(items)
     by_country = group_items_by_country(items)
+    by_region = group_items_by_region(items)
+    past_stories = pick_past_stories(items, now=stamped)
     atlas_pins = atlas_pins_for_items(items)
     map_active = active_country_slugs(items)
     review_groups = week_in_review_items(items)
@@ -1328,14 +1452,12 @@ def render_site(
     )
 
     region_nav = [
-        {"id": rid, "label": label, "slug": f"regions.html#{rid}"}
-        for rid, label in (
-            ("north", "North"),
-            ("east", "East"),
-            ("west", "West"),
-            ("central", "Central"),
-            ("southern", "Southern"),
-        )
+        {
+            "id": meta["id"],
+            "label": meta["label"].replace(" Africa", ""),
+            "slug": f"{meta['slug']}.html",
+        }
+        for meta in (REGION_PAGE_META[rid] for rid in ("north", "east", "west", "central", "southern"))
     ]
 
     sitemap_links = [
@@ -1346,6 +1468,9 @@ def render_site(
         ],
         {"href": "regions.html", "label": "Regions"},
         {"href": "atlas.html", "label": "Atlas"},
+        {"href": "about.html", "label": "About"},
+        {"href": "faq.html", "label": "FAQ"},
+        {"href": "contact.html", "label": "Contact"},
         {"href": "sources.html", "label": "Sources"},
         {"href": "week-review.html", "label": "Week"},
         {"href": "feed.xml", "label": "RSS"},
@@ -1353,7 +1478,8 @@ def render_site(
 
     common = {
         "site_name": "Archaeology News Africa",
-        "site_tagline": "Africa's archaeology news, research and discoveries — updated automatically.",
+        "site_tagline": SITE_TAGLINE,
+        "site_slogan": SITE_TAGLINE,
         "generated_at": stamped,
         "nav_sections": nav_sections,
         "section_meta": SECTION_META,
@@ -1365,6 +1491,7 @@ def render_site(
         "updated_fresh": fresh,
         "snippet_limit_grid": SNIPPET_GRID,
         "snippet_limit_section": SNIPPET_SECTION,
+        "snippet_limit_expand": SNIPPET_EXPAND,
         "search_suggestions": [
             "Egypt",
             "Kenya",
@@ -1378,10 +1505,15 @@ def render_site(
         ],
         "regions_href": "regions.html",
         "sources_href": "sources.html",
+        "about_href": "about.html",
+        "faq_href": "faq.html",
+        "contact_href": "contact.html",
         "region_nav": region_nav,
         "show_why": True,
         "sitemap_links": sitemap_links,
         "new_since_yesterday": new_since_yesterday,
+        "brand_logo": "logo-strata-mark.png",
+        "brand_logo_full": "logo-strata.png",
     }
 
     index_html = env.get_template("index.html").render(
@@ -1448,6 +1580,7 @@ def render_site(
             media_filters=key == "media",
             density_toggle=True,
             section_feed_href=f"{meta['slug']}.xml",
+            past_stories=past_stories if key == "archive" else [],
         )
         (out / f"{meta['slug']}.html").write_text(html, encoding="utf-8")
         write_feed(
@@ -1467,44 +1600,75 @@ def render_site(
         region_groups=[
             {
                 "id": rid,
-                "label": label,
+                "label": REGION_PAGE_META[rid]["label"],
+                "href": f"{REGION_PAGE_META[rid]['slug']}.html",
+                "count": len(by_region.get(rid) or []),
+                "deck": REGION_PAGE_META[rid]["deck"],
                 "countries": [
                     {
                         "slug": slug,
                         "name": COUNTRY_PAGES[slug],
                         "count": len(by_country.get(slug) or []),
+                        "href": f"{slug}.html",
                     }
                     for slug in REGION_GROUPS.get(rid, ())
                     if slug in COUNTRY_PAGES
                 ],
             }
-            for rid, label in (
-                ("north", "North"),
-                ("east", "East"),
-                ("west", "West"),
-                ("central", "Central"),
-                ("southern", "Southern"),
-            )
+            for rid in ("north", "east", "west", "central", "southern")
         ],
         active_countries=[
-            {"slug": slug, "name": COUNTRY_PAGES[slug], "count": len(rows)}
+            {
+                "slug": slug,
+                "name": COUNTRY_PAGES[slug],
+                "count": len(rows),
+                "href": f"{slug}.html",
+            }
             for slug, rows in sorted(by_country.items(), key=lambda kv: (-len(kv[1]), kv[0]))
             if slug in COUNTRY_PAGES
         ],
     )
     (out / "regions.html").write_text(regions_html, encoding="utf-8")
 
+    region_template = env.get_template("region.html")
+    for rid in ("north", "east", "west", "central", "southern"):
+        meta = REGION_PAGE_META[rid]
+        rows = by_region.get(rid) or []
+        html = region_template.render(
+            **common,
+            page_title=f"{meta['label']} — {common['site_name']}",
+            region=meta,
+            region_id=rid,
+            items=rows,
+            countries=[
+                {
+                    "slug": slug,
+                    "name": COUNTRY_PAGES[slug],
+                    "count": len(by_country.get(slug) or []),
+                    "href": f"{slug}.html",
+                }
+                for slug in REGION_GROUPS.get(rid, ())
+                if slug in COUNTRY_PAGES
+            ],
+            card_context="section",
+        )
+        (out / f"{meta['slug']}.html").write_text(html, encoding="utf-8")
+
     country_template = env.get_template("country.html")
     for slug, name in COUNTRY_PAGES.items():
         rows = by_country.get(slug) or []
-        if not rows:
-            continue
+        parent_region = next(
+            (rid for rid, countries in REGION_GROUPS.items() if slug in countries),
+            None,
+        )
+        parent_meta = REGION_PAGE_META.get(parent_region or "")
         html = country_template.render(
             **common,
             page_title=f"{name} — {common['site_name']}",
             country_name=name,
             country_slug=slug,
             items=rows,
+            parent_region=parent_meta,
             card_context="section",
         )
         (out / f"{slug}.html").write_text(html, encoding="utf-8")
@@ -1537,6 +1701,31 @@ def render_site(
         atlas_pins=atlas_pins,
     )
     (out / "atlas.html").write_text(atlas_html, encoding="utf-8")
+
+    about_html = env.get_template("about.html").render(
+        **common,
+        page_title=f"About — {common['site_name']}",
+        retention_days={
+            "news": 90,
+            "field": 90,
+            "media": 180,
+            "research": 365,
+            "archive": "indefinite",
+        },
+    )
+    (out / "about.html").write_text(about_html, encoding="utf-8")
+
+    faq_html = env.get_template("faq.html").render(
+        **common,
+        page_title=f"FAQ — {common['site_name']}",
+    )
+    (out / "faq.html").write_text(faq_html, encoding="utf-8")
+
+    contact_html = env.get_template("contact.html").render(
+        **common,
+        page_title=f"Contact — {common['site_name']}",
+    )
+    (out / "contact.html").write_text(contact_html, encoding="utf-8")
 
     review_html = env.get_template("week_review.html").render(
         **common,

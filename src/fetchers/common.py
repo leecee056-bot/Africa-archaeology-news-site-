@@ -25,7 +25,9 @@ USER_AGENT = (
 DEFAULT_TIMEOUT = 20
 MAX_ATTEMPTS = 3  # initial try + 2 retries
 BACKOFF_SECONDS = (1.0, 2.0)
-SNIPPET_MAX_CHARS = 280
+# Store a longer source excerpt so cards can teaser-truncate and expand on-site.
+# Still a short source-supplied blurb — never a full article.
+SNIPPET_MAX_CHARS = 900
 DEFAULT_CONTACT_EMAIL = "archaeology-news-africa@example.com"
 
 _HTML_TAG_RE = re.compile(r"<[^>]+>")
