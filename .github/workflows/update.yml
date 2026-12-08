@@ -58,7 +58,8 @@ jobs:
             # Hourly news + Watch playlist Atom refresh for showcase cycling.
             SECTIONS="news,media"
           elif [ "$SCHEDULE_CRON" = "20 */3 * * *" ]; then
-            SECTIONS="field,media"
+            # Field notes + Watch, plus research so papers refresh more than once a day.
+            SECTIONS="field,media,research"
           elif [ "$SCHEDULE_CRON" = "40 5 * * *" ]; then
             SECTIONS="research,archive"
           else

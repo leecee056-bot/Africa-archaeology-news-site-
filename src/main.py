@@ -132,7 +132,7 @@ def _fetch_source_items(entry: dict[str, Any]) -> list[Item]:
                 if entry.get("from_publication_date")
                 else None
             ),
-            per_page=int(entry.get("per_page") or 25),
+            per_page=int(entry.get("per_page") or 50),
         )
 
     if source_type == "crossref":
@@ -146,7 +146,7 @@ def _fetch_source_items(entry: dict[str, Any]) -> list[Item]:
             from_pub_date=(
                 str(entry["from_pub_date"]) if entry.get("from_pub_date") else None
             ),
-            rows=int(entry.get("rows") or 25),
+            rows=int(entry.get("rows") or 50),
         )
 
     if source_type == "zenodo":
@@ -157,7 +157,7 @@ def _fetch_source_items(entry: dict[str, Any]) -> list[Item]:
             source=name,
             section=section,
             kind=kind,
-            size=int(entry.get("size") or 25),
+            size=int(entry.get("size") or 50),
         )
 
     if source_type in {"internet_archive", "archive"}:

@@ -31,7 +31,7 @@ def fetch_crossref(
     section: str = "research",
     kind: str = "paper",
     from_pub_date: str | None = None,
-    rows: int = 25,
+    rows: int = 50,
     timeout: int = DEFAULT_TIMEOUT,
     mailto: str | None = None,
 ) -> list[Item]:
@@ -41,7 +41,8 @@ def fetch_crossref(
     """
     fetch_time = datetime.now(timezone.utc)
     if not from_pub_date:
-        from_pub_date = (fetch_time - timedelta(days=90)).date().isoformat()
+        # 180d window keeps more quality papers available without loosening filters.
+        from_pub_date = (fetch_time - timedelta(days=180)).date().isoformat()
 
     params: dict[str, Any] = {
         "query": query,

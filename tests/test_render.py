@@ -7,7 +7,13 @@ from pathlib import Path
 
 from src.models import Item
 from src.render import (
+    HOME_LATEST_COUNT,
+    HOME_PREVIEW_COUNT,
+    JUST_IN_COUNT,
+    RESEARCH_RAIL_COUNT,
     SITE_TAGLINE,
+    TRENDING_STRIP_COUNT,
+    WATCH_RAIL_COUNT,
     card_snippet,
     collect_source_names,
     coverage_callout,
@@ -20,6 +26,7 @@ from src.render import (
     pick_featured,
     pick_latest_grid,
     pick_past_stories,
+    pick_research_rail,
     pick_trending_strip,
     place_href,
     place_tag,
@@ -652,6 +659,81 @@ def test_render_empty_site(tmp_path: Path) -> None:
     assert (out / "egypt.html").is_file()
     assert (out / "about.html").is_file()
     assert SITE_TAGLINE in index
+
+
+def test_homepage_story_slots_outnumber_watch() -> None:
+    """Homepage news/article modules should out-scroll the Watch rail."""
+    assert HOME_LATEST_COUNT >= 16
+    assert HOME_PREVIEW_COUNT >= 12
+    assert TRENDING_STRIP_COUNT >= 16
+    assert JUST_IN_COUNT >= 16
+    assert RESEARCH_RAIL_COUNT >= 10
+    assert HOME_LATEST_COUNT > WATCH_RAIL_COUNT
+    assert JUST_IN_COUNT > WATCH_RAIL_COUNT
+
+
+def test_pick_research_rail_prefers_papers() -> None:
+    papers = [
+        _item(
+            id=f"p{i}",
+            title=f"West African excavation report {i}",
+            section="research",
+            kind="paper",
+            source="OpenAlex African archaeology",
+            published=datetime(2026, 8, i + 1, tzinfo=timezone.utc),
+        )
+        for i in range(5)
+    ]
+    videos = [
+        _item(
+            id=f"v{i}",
+            title=f"Lecture video {i}",
+            section="media",
+            kind="video",
+            source="Watch Channel",
+            published=datetime(2026, 9, i + 1, tzinfo=timezone.utc),
+        )
+        for i in range(5)
+    ]
+    rail = pick_research_rail(papers + videos, limit=4)
+    assert len(rail) == 4
+    assert all(item.kind == "paper" for item in rail)
+
+
+def test_render_includes_research_rail(tmp_path: Path) -> None:
+    items = [
+        _item(
+            id="news1",
+            title="Kenya dig reveals stone tools",
+            section="news",
+            kind="article",
+            published=datetime(2026, 8, 10, tzinfo=timezone.utc),
+        ),
+        _item(
+            id="paper1",
+            title="Mapungubwe metallurgy study",
+            section="research",
+            kind="paper",
+            source="Crossref Southern African archaeology",
+            published=datetime(2026, 8, 9, tzinfo=timezone.utc),
+        ),
+        _item(
+            id="vid1",
+            title="Lecture on Blombos",
+            section="media",
+            kind="video",
+            url="https://www.youtube.com/watch?v=abc123",
+            thumbnail="https://i.ytimg.com/vi/abc123/hqdefault.jpg",
+            published=datetime(2026, 8, 8, tzinfo=timezone.utc),
+        ),
+    ]
+    out = render_site(items, tmp_path)
+    index = (out / "index.html").read_text(encoding="utf-8")
+    assert 'id="research-rail"' in index
+    assert "Mapungubwe metallurgy study" in index
+    assert 'id="watch-rail"' in index or "Watch" in index
+    # Latest Discoveries should surface the article, not only the video.
+    assert "Kenya dig reveals stone tools" in index
 
 
 def test_load_items_empty_file(tmp_path: Path) -> None:

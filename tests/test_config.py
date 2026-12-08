@@ -183,6 +183,21 @@ def test_load_sources_scholars_curated():
     crossref = [entry for entry in source_list if entry.get("type") == "crossref"]
     assert len(openalex) >= 9, "Expect OpenAlex dig sites + field + diaspora + artefacts"
     assert len(crossref) >= 8, "Expect Crossref dig sites + regions + artefacts"
+    assert all(
+        int(entry.get("per_page") or 0) >= 50 for entry in openalex
+    ), "OpenAlex queries should request a larger page of candidates"
+    assert all(
+        int(entry.get("rows") or 0) >= 50 for entry in crossref
+    ), "Crossref queries should request a larger page of candidates"
+    for museum_boost in (
+        "Google News Penn Museum Africa",
+        "Google News Iziko Museums digs",
+        "Google News Ashmolean Africa",
+        "Google News museum repatriation Africa",
+    ):
+        assert any(
+            entry.get("name") == museum_boost for entry in source_list
+        ), f"Missing museum news boost: {museum_boost}"
     assert any("dig sites" in entry.get("name", "").lower() for entry in openalex)
     assert any("dig sites" in entry.get("name", "").lower() for entry in crossref)
     assert any("artefact" in entry.get("name", "").lower() for entry in openalex)

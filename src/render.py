@@ -93,10 +93,10 @@ REGION_PAGE_META: dict[str, dict[str, str]] = {
     },
 }
 
-HOME_PREVIEW_COUNT = 9
-HOME_LATEST_COUNT = 6
-LATEST_GRID_COUNT = 6
-TRENDING_STRIP_COUNT = 12
+HOME_PREVIEW_COUNT = 15
+HOME_LATEST_COUNT = 18
+LATEST_GRID_COUNT = 18
+TRENDING_STRIP_COUNT = 20
 # Soft cap so Egypt remains present but not the default home face.
 EGYPT_HOME_SHARE = 0.34
 # Soft cap so any single country (not only Egypt) owns at most ~⅓ of home modules.
@@ -301,12 +301,13 @@ SNIPPET_SECTION = 200
 SNIPPET_EXPAND = 900
 QUIET_NEWS_THRESHOLD = 4
 PAST_STORIES_DAYS = 14
-SECONDARY_PACK_COUNT = 3
+SECONDARY_PACK_COUNT = 6
 WATCH_RAIL_COUNT = 10
-FIELD_RAIL_COUNT = 8
-JUST_IN_COUNT = 12
-ARCHIVE_PACK_COUNT = 3
-HEADLINES_BAND_COUNT = 8
+FIELD_RAIL_COUNT = 12
+RESEARCH_RAIL_COUNT = 14
+JUST_IN_COUNT = 20
+ARCHIVE_PACK_COUNT = 6
+HEADLINES_BAND_COUNT = 16
 
 # Country slug → display name for static country pages / region chips.
 COUNTRY_PAGES: dict[str, str] = {
@@ -1286,7 +1287,7 @@ def pick_secondary_pack(
     exclude_ids: set[str],
     limit: int = SECONDARY_PACK_COUNT,
 ) -> list[Item]:
-    """1+2 pack under hero: prefer pictured non-featured stories."""
+    """Lead + side pack under hero: prefer pictured non-featured stories."""
     candidates = [
         item
         for item in sorted(
@@ -1297,6 +1298,7 @@ def pick_secondary_pack(
             ),
         )
         if item.id not in exclude_ids
+        and (item.kind or "").lower() not in {"video", "podcast"}
     ]
     return candidates[:limit]
 
@@ -1380,9 +1382,53 @@ def pick_field_rail(items: Sequence[Item], *, limit: int = FIELD_RAIL_COUNT) -> 
     return field[:limit]
 
 
+def pick_research_rail(
+    items: Sequence[Item], *, limit: int = RESEARCH_RAIL_COUNT
+) -> list[Item]:
+    """OpenAlex / Crossref / journal papers rail (newest first, soft Egypt cap)."""
+    research = [
+        item
+        for item in items
+        if (item.section or "").lower() == "research"
+        or (item.kind or "").lower() == "paper"
+    ]
+    if not research or limit <= 0:
+        return []
+    research = sorted(
+        research,
+        key=lambda item: item.published or datetime.min.replace(tzinfo=timezone.utc),
+        reverse=True,
+    )
+    egypt_limit = _egypt_cap(limit)
+    picked: list[Item] = []
+    egypt_count = 0
+    deferred: list[Item] = []
+    for item in research:
+        if is_egypt_heavy(item):
+            if egypt_count >= egypt_limit:
+                deferred.append(item)
+                continue
+            egypt_count += 1
+        picked.append(item)
+        if len(picked) >= limit:
+            return picked
+    for item in deferred:
+        if len(picked) >= limit:
+            break
+        picked.append(item)
+    return picked
+
+
 def pick_just_in(items: Sequence[Item], *, exclude_ids: set[str], limit: int = JUST_IN_COUNT) -> list[Item]:
     """Title + kind only strip (newest first, soft Egypt cap via pick_latest_grid logic)."""
-    return pick_latest_grid(list(items), exclude_ids=exclude_ids, limit=limit)
+    # Prefer articles / papers so the strip reads as news, not Watch redux.
+    text_items = [
+        item
+        for item in items
+        if (item.kind or "").lower() not in {"video", "podcast"}
+    ]
+    pool = text_items or list(items)
+    return pick_latest_grid(pool, exclude_ids=exclude_ids, limit=limit)
 
 
 def pick_archive_pack(items: Sequence[Item], *, limit: int = ARCHIVE_PACK_COUNT) -> list[Item]:
@@ -1505,8 +1551,14 @@ def render_site(
     trending_strip = pick_trending_strip(
         items, exclude_ids=exclude_featured, limit=TRENDING_STRIP_COUNT
     )
+    # Latest Discoveries should read as news/research scroll, not Watch redux.
+    story_pool = [
+        item
+        for item in items
+        if (item.kind or "").lower() not in {"video", "podcast"}
+    ] or list(items)
     latest_grid = pick_latest_grid(
-        items, exclude_ids=exclude_featured, limit=HOME_LATEST_COUNT
+        story_pool, exclude_ids=exclude_featured, limit=HOME_LATEST_COUNT
     )
     secondary_exclude = set(exclude_featured) | {item.id for item in latest_grid[:1]}
     secondary_pack = pick_secondary_pack(items, exclude_ids=secondary_exclude)
@@ -1517,8 +1569,16 @@ def render_site(
         now=stamped,
     )
     field_rail = pick_field_rail(items)
+    research_rail = pick_research_rail(items)
     headlines_band = pick_latest_grid(
-        items, exclude_ids=exclude_featured, limit=HEADLINES_BAND_COUNT
+        [
+            item
+            for item in items
+            if (item.kind or "").lower() not in {"video", "podcast"}
+        ]
+        or list(items),
+        exclude_ids=exclude_featured,
+        limit=HEADLINES_BAND_COUNT,
     )
 
     news_count = len(grouped.get("news") or [])
@@ -1667,6 +1727,7 @@ def render_site(
         secondary_pack=secondary_pack,
         watch_rail=watch_rail,
         field_rail=field_rail,
+        research_rail=research_rail,
         headlines_band=headlines_band,
         region_chips=region_chips,
         archive_pack=archive_pack,
