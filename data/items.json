@@ -1,22 +1,11 @@
 [
   {
-    "id": "ce21585e12bae847",
-    "title": "Namibia's fascinating rock art sites: A list - NewsBytes",
-    "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxNNUV1UGdxdkxPUTFjREh3WWV5dnpYVmlwdDRBVE0tNUN3S2YxSU5CSWRKd2pzaVltcUJadG03TVBCb0FzdU9DZmRmQ2FzZHRxaXhZRF9FT240eFZvdEl0X0xlNVNMbGhSMnEtVjB3RTJLWE9FM1N2Yk9pYVFiNUNGbXdTRGZHc0pzUUM2MWwtQkRqZw?oc=5",
-    "source": "Google News site · Twyfelfontein",
-    "section": "news",
-    "published": "2026-12-08T07:15:42+00:00",
-    "snippet": "Namibia's fascinating rock art sites: A list NewsBytes",
-    "kind": "article",
-    "thumbnail": null
-  },
-  {
     "id": "5cd88eb8f85a74c2",
     "title": "6 That Far-Off Southern Tomb: Death in South Africa",
     "url": "https://doi.org/10.3366/9781399551076-010",
     "source": "Crossref Southern African archaeology",
     "section": "research",
-    "published": "2026-12-08T06:32:23.924966+00:00",
+    "published": "2026-12-08T07:46:17.751970+00:00",
     "snippet": "Poets, the Press and the South African War",
     "kind": "paper",
     "thumbnail": null
@@ -27,7 +16,7 @@
     "url": "https://doi.org/10.1515/9781648251658-034",
     "source": "Crossref East African archaeology",
     "section": "research",
-    "published": "2026-12-08T06:32:19.159222+00:00",
+    "published": "2026-12-08T07:46:12.016399+00:00",
     "snippet": "Decolonization of African Studies and the Future of African Studies [2 volume set]",
     "kind": "paper",
     "thumbnail": null
@@ -38,7 +27,7 @@
     "url": "https://doi.org/10.64488/kwmij.v2i2.63",
     "source": "Crossref African museum collections",
     "section": "research",
-    "published": "2026-12-08T06:32:08.615055+00:00",
+    "published": "2026-12-08T07:45:58.614785+00:00",
     "snippet": "Daylight is a valued architectural resource in museum design, yet uncontrolled daylight exposes cultural artifacts to fading, embrittlement, colour change, ultraviolet degradation, glare, and thermal stress.This exploratory article examines how the body form and architectural elements of a cultural museum in Ikom, Cross River State, Nigeria, can optimize daylight while protecting light-sensitive artifacts. Using an exploratory, mixed-methods, design-based approach, and the study integrates literature review, climate and site analysis, cultural heritage assessment, case-study review, and daylight-performance simulation. The article proposes a “Sheltered Grove of Memory” concept: a compact, clustered museum form in which bright public and circulation spaces are separated from low-light, conservation-controlled galleries. The proposed strategy uses deep-plan gallery cores, shaded…",
     "kind": "paper",
     "thumbnail": null
@@ -49,7 +38,7 @@
     "url": "https://doi.org/10.1016/j.marger.2026.207906",
     "source": "Crossref West African archaeology",
     "section": "research",
-    "published": "2026-12-08T06:31:46.622649+00:00",
+    "published": "2026-12-08T07:45:41.253702+00:00",
     "snippet": "Marine Geoscience and Energy Resources",
     "kind": "paper",
     "thumbnail": null
@@ -60,9 +49,20 @@
     "url": "https://doi.org/10.1016/j.jafrearsci.2026.106432",
     "source": "Crossref West African archaeology",
     "section": "research",
-    "published": "2026-12-08T06:31:46.622649+00:00",
+    "published": "2026-12-08T07:45:41.253702+00:00",
     "snippet": "Journal of African Earth Sciences",
     "kind": "paper",
+    "thumbnail": null
+  },
+  {
+    "id": "ce21585e12bae847",
+    "title": "Namibia's fascinating rock art sites: A list - NewsBytes",
+    "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxNNUV1UGdxdkxPUTFjREh3WWV5dnpYVmlwdDRBVE0tNUN3S2YxSU5CSWRKd2pzaVltcUJadG03TVBCb0FzdU9DZmRmQ2FzZHRxaXhZRF9FT240eFZvdEl0X0xlNVNMbGhSMnEtVjB3RTJLWE9FM1N2Yk9pYVFiNUNGbXdTRGZHc0pzUUM2MWwtQkRqZw?oc=5",
+    "source": "Google News site · Twyfelfontein",
+    "section": "news",
+    "published": "2026-12-08T07:15:42+00:00",
+    "snippet": "Namibia's fascinating rock art sites: A list NewsBytes",
+    "kind": "article",
     "thumbnail": null
   },
   {
