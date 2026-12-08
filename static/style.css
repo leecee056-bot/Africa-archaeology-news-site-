@@ -2113,18 +2113,47 @@ a.place-tag:hover {
   max-width: 46rem;
 }
 
-.sources-list h3 {
-  margin: 0 0 0.55rem;
+.sources-list > summary {
+  margin: 0;
   font-family: var(--font-mono);
   font-size: 0.75rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ochre);
+  cursor: pointer;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  list-style: none;
+}
+
+.sources-list > summary::-webkit-details-marker {
+  display: none;
+}
+
+.sources-list > summary::before {
+  content: "›";
+  display: inline-block;
+  margin-right: 0.45rem;
+  font-size: 1.05em;
+  line-height: 1;
+  transform: rotate(0deg);
+  transition: transform 0.15s ease;
+}
+
+.sources-list[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sources-list > summary::before {
+    transition: none;
+  }
 }
 
 .sources-list ul {
   list-style: none;
-  margin: 0;
+  margin: 0.55rem 0 0;
   padding: 0;
   display: flex;
   flex-wrap: wrap;
