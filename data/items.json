@@ -5,7 +5,7 @@
     "url": "https://doi.org/10.3366/9781399551076-010",
     "source": "Crossref Southern African archaeology",
     "section": "research",
-    "published": "2026-12-08T10:28:26.119734+00:00",
+    "published": "2026-12-08T13:42:30.671959+00:00",
     "snippet": "Poets, the Press and the South African War",
     "kind": "paper",
     "thumbnail": null
@@ -16,7 +16,7 @@
     "url": "https://doi.org/10.1515/9781648251658-034",
     "source": "Crossref East African archaeology",
     "section": "research",
-    "published": "2026-12-08T10:28:13.697988+00:00",
+    "published": "2026-12-08T13:42:27.071625+00:00",
     "snippet": "Decolonization of African Studies and the Future of African Studies [2 volume set]",
     "kind": "paper",
     "thumbnail": null
@@ -27,7 +27,7 @@
     "url": "https://doi.org/10.64488/kwmij.v2i2.63",
     "source": "Crossref African museum collections",
     "section": "research",
-    "published": "2026-12-08T10:28:03.756285+00:00",
+    "published": "2026-12-08T13:42:21.163496+00:00",
     "snippet": "Daylight is a valued architectural resource in museum design, yet uncontrolled daylight exposes cultural artifacts to fading, embrittlement, colour change, ultraviolet degradation, glare, and thermal stress.This exploratory article examines how the body form and architectural elements of a cultural museum in Ikom, Cross River State, Nigeria, can optimize daylight while protecting light-sensitive artifacts. Using an exploratory, mixed-methods, design-based approach, and the study integrates literature review, climate and site analysis, cultural heritage assessment, case-study review, and daylight-performance simulation. The article proposes a “Sheltered Grove of Memory” concept: a compact, clustered museum form in which bright public and circulation spaces are separated from low-light, conservation-controlled galleries. The proposed strategy uses deep-plan gallery cores, shaded…",
     "kind": "paper",
     "thumbnail": null
@@ -38,7 +38,7 @@
     "url": "https://doi.org/10.1016/j.marger.2026.207906",
     "source": "Crossref West African archaeology",
     "section": "research",
-    "published": "2026-12-08T10:27:40.731483+00:00",
+    "published": "2026-12-08T13:42:07.849418+00:00",
     "snippet": "Marine Geoscience and Energy Resources",
     "kind": "paper",
     "thumbnail": null
@@ -49,7 +49,7 @@
     "url": "https://doi.org/10.1016/j.jafrearsci.2026.106432",
     "source": "Crossref West African archaeology",
     "section": "research",
-    "published": "2026-12-08T10:27:40.731483+00:00",
+    "published": "2026-12-08T13:42:07.849418+00:00",
     "snippet": "Journal of African Earth Sciences",
     "kind": "paper",
     "thumbnail": null
@@ -165,6 +165,28 @@
     "thumbnail": null
   },
   {
+    "id": "93de6d80b32162e0",
+    "title": "The Boundary From Which: Origin Without a First",
+    "url": "https://doi.org/10.5281/zenodo.24459442",
+    "source": "OpenAlex African palaeoanthropology",
+    "section": "research",
+    "published": "2026-12-07T00:00:00+00:00",
+    "snippet": "When we ask after the origin of the human species, of the first tool or of time itself, we expect a place and a date for an answer, and we expect the answer to name the moment at which the thing first appeared. The accounts in the textbooks and the museum halls give such an answer: a cradle in an African valley some two or three hundred thousand years ago, a first knapper at a first river some millions of years ago, and a first instant of the universe some 13.8 billion years ago, dated by the latest measurement of the cosmic background radiation. Each of these answers pictures the beginning as a point on a line, the last instant of a world without the thing and the first instant of a world with it, and the search for that point goes on with better instruments and older finds. When the fossils from Jebel Irhoud in Morocco were redated to about three hundred and fifteen thousand years, the…",
+    "kind": "paper",
+    "thumbnail": null
+  },
+  {
+    "id": "7c7ae5970bf1bb9b",
+    "title": "Reproducibility Dataset and Computational Workflows for Classical and Quantum Machine Learning in GEDI-Derived Biomass Estimation in Fire-Affected Cerrado Savannas",
+    "url": "https://doi.org/10.5281/zenodo.24954131",
+    "source": "OpenAlex African dig sites",
+    "section": "research",
+    "published": "2026-12-07T00:00:00+00:00",
+    "snippet": "This repository contains the research data, computational workflows, trained model checkpoints, experimental outputs, and reproducibility documentation associated with the manuscript entitled “Reference-Data Quality and Spatial Benchmarking of Classical and Quantum Machine Learning for GEDI-Derived Biomass Estimation in Fire-Affected Cerrado Savannas”. The study integrates GEDI L4A, Landsat 8, and MapBiomas data, comprising 87,606 pixel-month records from 2019, 2021, and 2022. The archive includes data acquisition and quality assessment workflows, spatial partitioning, classical and hybrid quantum machine learning implementations, architectural ablation experiments, training-reference sensitivity analyses, and reserved spatial test evaluation using paired spatial block bootstrap. The historical reproducibility inventory comprises 191 computational artifacts, all of which were verified…",
+    "kind": "paper",
+    "thumbnail": null
+  },
+  {
     "id": "b16bece9c97e9bfd",
     "title": "Exceptionally preserved pottery and architectural remains shed light on daily life at Tell el-Ghaba on Egypt's eastern frontier - Archaeology News Online Magazine",
     "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxOcWJqaXhPZG9BZzZLSWFnVERfMnhLd0ZQN0NxdkhhYXdWcTYzaWY0NTlJSnNOT1ZFM09SRDh1Q0VDT0JzVElNRWd3dTF5ZlpabExGczd6SktMWWdPWElvcUpwejNoNC15RFotZzExeGlOQXprRWliT09MTnBNOWVPNEZPMlFxdzRtbko1Rg?oc=5",
@@ -217,6 +239,17 @@
     "published": "2026-12-06T11:45:08+00:00",
     "snippet": "In a 2,600-Year-Old Egyptian Family Home in the Sinai, Archaeologists Find Pottery That Still Holds Traces of Its Original Contents La Brújula Verde",
     "kind": "article",
+    "thumbnail": null
+  },
+  {
+    "id": "7d4b1f6671ff7a5b",
+    "title": "Colonial Extractions: A Computational Provenance Analysis of the British Museum’s African Collection",
+    "url": "https://doi.org/10.63744/ctu0kq39mfpx",
+    "source": "OpenAlex African artefacts museums",
+    "section": "research",
+    "published": "2026-12-06T00:00:00+00:00",
+    "snippet": "The goal of this paper is to provide a computational framework to aid in the ongoing issue of the restitution of African cultural artifacts. During the main period of European colonization in Africa (c. 1884–1960), thousands of African cultural artifacts were extracted from the continent. Today, by a widely cited estimate, almost 90% of sub-Saharan Africa’s material cultural heritage is held outside the continent, in Western museums and collections . Immediately after their independence, African nations began the fight for the restitution of their artifacts. However, critics point out several obstacles to restitution. These obstacles include the sheer number of artifacts whose restitution would “empty” museums; the instances of more transactional or “fair” acquisition and whether they merit restitution; and the question of who to restitute to. This paper addresses these challenges by…",
+    "kind": "paper",
     "thumbnail": null
   },
   {
@@ -509,7 +542,7 @@
     "id": "04e1c0cdfb5d42cd",
     "title": "An experimental assessment of Oldowan-like and early acheulean-like flake morphology suggests core reduction is a plausible hypothesis for biface innovation",
     "url": "https://doi.org/10.1038/s41598-026-80876-5",
-    "source": "OpenAlex African palaeoanthropology",
+    "source": "OpenAlex African artefacts museums",
     "section": "research",
     "published": "2026-12-01T00:00:00+00:00",
     "snippet": "The Acheulean is defined by its enigmatic large bifacial implements—bifaces—which, in eastern Africa, are usually produced on large flake blanks. These are largely absent in preceding Oldowan core-and-flake assemblages. Use-wear studies confirm biface use in butchery and woodworking later in the Acheulean, but similar investigations from its early range have produced inconsistent results. An alternative proposal is that bifaces evolved as specialised core forms that are particularly efficient sources of flakes, but this lacks formal testing. This study starts to explore this gap by comparing the morphology of experimental flakes struck from different core reduction strategies on both cobble and large flake blanks—including Early Acheulean handaxe-like and Oldowan-like forms—to evaluate cutting edge production. The results suggest that flakes struck from large flake blanks under…",
