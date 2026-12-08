@@ -543,6 +543,12 @@ def test_render_site_writes_index_and_section(tmp_path: Path) -> None:
     assert "Link-out aggregator" in index
     assert "HeritageDaily" in index
     assert "Justin Pargeter (scholar)" in index
+    assert '<details class="sources-list">' in index
+    assert 'id="sources-heading">Sources</summary>' in index
+    assert 'open' not in index.split('<details class="sources-list">', 1)[1].split(">", 1)[0]
+    sources_page = (out / "sources.html").read_text(encoding="utf-8")
+    assert 'class="section-page sources-page"' in sources_page
+    assert '<ul class="sources-directory">' in sources_page
     assert "data-site-search" in index
     assert "data-section-filter" in index
     assert "data-theme-select" in index

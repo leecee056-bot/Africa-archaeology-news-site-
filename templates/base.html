@@ -265,8 +265,8 @@
           <a href="{{ contact_href | default('contact.html') }}">Contact</a>
         </p>
         {% if source_names %}
-          <section class="sources-list" aria-labelledby="sources-heading">
-            <h3 id="sources-heading">Sources</h3>
+          <details class="sources-list">
+            <summary id="sources-heading">Sources</summary>
             <ul>
               {% for name in source_names %}
                 <li>{{ name | display_source }}</li>
@@ -275,7 +275,7 @@
             {% if sources_href %}
               <p class="sources-dir-link"><a href="{{ sources_href }}">Full source directory</a></p>
             {% endif %}
-          </section>
+          </details>
         {% endif %}
         <p class="contact-note">
           Contact / removal requests:
