@@ -1,0 +1,42 @@
+# Curated YouTube playlists for the homepage Watch rail.
+# Fetched via free Atom feeds:
+#   https://www.youtube.com/feeds/videos.xml?playlist_id=PLAYLIST_ID
+# Showcase shuffles among playlist items on each rebuild (~hourly).
+
+defaults:
+  section: media
+  filter: none
+  kind: video
+  weight: 11
+
+playlists:
+  - id: PLa2XBy3plucnCJ6YdIsUtdk6oC0dM7yL8
+    name: "History of Africa with Zeinab Badawi"
+    enabled: true
+  - id: PL7iLY3k8RQAM7htMwk6CamSiE4mDAroRY
+    name: "Ancient African Kingdoms & Empires"
+    enabled: true
+  - id: PLyoTmPKQf7D4Zq13-oBP9i5XjND-3I2Kp
+    name: "African History through the Lens of Economics"
+    enabled: true
+  - id: PLsuoE1V7P6zlVIAUo65KS7KZ8a2vqKSOL
+    name: "Pre-Colonial African History"
+    enabled: true
+  - id: PL2f1lcoqzZUfBe2iWajnBSZParhPqyzrQ
+    name: "African History — Robin Walker"
+    enabled: true
+  - id: PLErXUBzRlv8QHeamGd-OdPu-WvhSlxs8U
+    name: "Africa’s Great Civilizations"
+    enabled: true
+  - id: PLaxpujmz7Q06BHbvX2OgQ7UZzKAAOGrgg
+    name: "Jebel Irhoud and early Homo sapiens"
+    enabled: true
+  - id: PLAQJmRWs6m3s8_DvoEBET7ex6n1TOhaV_
+    name: "Volcanoes in Africa"
+    enabled: true
+  - id: PLq0ER3EMJsCEbrCW0lE3COXpQrw3791qH
+    name: "Ancient Egypt lectures"
+    enabled: true
+  - id: PLqtM4LUqlzNa_tjA3IZxe8PFgS2BQmach
+    name: "Benin and West Africa"
+    enabled: true

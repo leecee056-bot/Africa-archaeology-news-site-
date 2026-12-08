@@ -55,7 +55,8 @@ jobs:
           if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
             SECTIONS="${DISPATCH_SECTIONS:-news,research,field,media,archive}"
           elif [ "$SCHEDULE_CRON" = "5 * * * *" ]; then
-            SECTIONS="news"
+            # Hourly news + Watch playlist Atom refresh for showcase cycling.
+            SECTIONS="news,media"
           elif [ "$SCHEDULE_CRON" = "20 */3 * * *" ]; then
             SECTIONS="field,media"
           elif [ "$SCHEDULE_CRON" = "40 5 * * *" ]; then

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import random
 import re
 import shutil
 from collections import Counter, defaultdict
@@ -301,7 +302,7 @@ SNIPPET_EXPAND = 900
 QUIET_NEWS_THRESHOLD = 4
 PAST_STORIES_DAYS = 14
 SECONDARY_PACK_COUNT = 3
-WATCH_RAIL_COUNT = 6
+WATCH_RAIL_COUNT = 10
 FIELD_RAIL_COUNT = 8
 JUST_IN_COUNT = 12
 ARCHIVE_PACK_COUNT = 3
@@ -1300,14 +1301,74 @@ def pick_secondary_pack(
     return candidates[:limit]
 
 
-def pick_watch_rail(items: Sequence[Item], *, limit: int = WATCH_RAIL_COUNT) -> list[Item]:
+def watch_rail_shuffle_seed(now: datetime | None = None) -> int:
+    """Hour-bucket seed so the Watch rail reshuffles ~hourly / per rebuild."""
+    stamped = now or datetime.now(timezone.utc)
+    if stamped.tzinfo is None:
+        stamped = stamped.replace(tzinfo=timezone.utc)
+    else:
+        stamped = stamped.astimezone(timezone.utc)
+    return int(stamped.timestamp() // 3600)
+
+
+def pick_watch_rail(
+    items: Sequence[Item],
+    *,
+    limit: int = WATCH_RAIL_COUNT,
+    playlist_sources: set[str] | frozenset[str] | None = None,
+    rng: random.Random | None = None,
+    now: datetime | None = None,
+) -> list[Item]:
+    """Pick Watch rail videos, preferring curated playlist items with a shuffle.
+
+    Playlist-sourced videos are shuffled (hour-bucket seed by default) so the
+    homepage showcase cycles among Lee's curated YouTube playlists on each
+    rebuild. Non-playlist media fills any remaining slots.
+    """
+    from src.playlists import is_playlist_source
+
+    sources = playlist_sources or frozenset()
     media = [
         item
         for item in items
         if (item.kind or "").lower() == "video"
         or ((item.section or "").lower() == "media" and (item.kind or "").lower() != "podcast")
     ]
-    return prioritize_media_items(media)[:limit]
+    playlist_items = [
+        item for item in media if is_playlist_source(item.source, sources)
+    ]
+    other_items = [
+        item for item in media if not is_playlist_source(item.source, sources)
+    ]
+
+    picker = rng if rng is not None else random.Random(watch_rail_shuffle_seed(now))
+
+    # Prefer HQ thumbs inside the playlist pool, then shuffle for cycling.
+    playlist_ranked = prioritize_media_items(playlist_items)
+    with_thumb = [item for item in playlist_ranked if usable_thumbnail(item.thumbnail)]
+    without_thumb = [item for item in playlist_ranked if not usable_thumbnail(item.thumbnail)]
+    picker.shuffle(with_thumb)
+    picker.shuffle(without_thumb)
+    shuffled_playlists = with_thumb + without_thumb
+
+    picked: list[Item] = []
+    seen: set[str] = set()
+    for item in shuffled_playlists:
+        if item.id in seen:
+            continue
+        picked.append(item)
+        seen.add(item.id)
+        if len(picked) >= limit:
+            return picked
+
+    for item in prioritize_media_items(other_items):
+        if item.id in seen:
+            continue
+        picked.append(item)
+        seen.add(item.id)
+        if len(picked) >= limit:
+            break
+    return picked
 
 
 def pick_field_rail(items: Sequence[Item], *, limit: int = FIELD_RAIL_COUNT) -> list[Item]:
@@ -1375,6 +1436,7 @@ def render_site(
     feed_limit: int = 40,
     source_names: Sequence[str] | None = None,
     contact: str | None = None,
+    playlist_sources: set[str] | frozenset[str] | None = None,
 ) -> Path:
     """Render static HTML pages and feed.xml from items into output_dir."""
     out = Path(output_dir) if output_dir is not None else DEFAULT_OUTPUT_DIR
@@ -1449,7 +1511,11 @@ def render_site(
     secondary_exclude = set(exclude_featured) | {item.id for item in latest_grid[:1]}
     secondary_pack = pick_secondary_pack(items, exclude_ids=secondary_exclude)
     just_in = pick_just_in(items, exclude_ids=exclude_featured, limit=JUST_IN_COUNT)
-    watch_rail = pick_watch_rail(items)
+    watch_rail = pick_watch_rail(
+        items,
+        playlist_sources=playlist_sources,
+        now=stamped,
+    )
     field_rail = pick_field_rail(items)
     headlines_band = pick_latest_grid(
         items, exclude_ids=exclude_featured, limit=HEADLINES_BAND_COUNT

@@ -203,7 +203,7 @@
 <section id="watch-rail" class="rail-section" aria-labelledby="watch-rail-heading" data-rail>
   <div class="section-head">
     <h2 id="watch-rail-heading">Watch</h2>
-    <p class="section-deck">Lectures and excavation films.</p>
+    <p class="section-deck">Curated lectures and films — swipe sideways for more.</p>
   </div>
   <div class="rail">
     <div class="rail-controls">
@@ -214,9 +214,18 @@
       {% for item in watch_rail %}
         <article class="rail-card rail-card-watch has-play" role="listitem">
           {% set card_thumb = item.thumbnail | usable_thumbnail %}
+          {% set card_fallback = item.thumbnail | youtube_thumbnail_fallback %}
           <a class="rail-thumb" href="{{ item.url }}" rel="noopener noreferrer" target="_blank" tabindex="-1" aria-hidden="true">
             {% if card_thumb %}
-              <img src="{{ card_thumb }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+              <img
+                src="{{ card_thumb }}"
+                alt=""
+                loading="lazy"
+                decoding="async"
+                referrerpolicy="no-referrer"
+                {% if card_fallback and card_fallback != card_thumb %}data-fallback="{{ card_fallback }}"{% endif %}
+                onerror="if(this.dataset.fallback&&this.src!==this.dataset.fallback){var f=this.dataset.fallback; delete this.dataset.fallback; this.src=f;}else{this.removeAttribute('src'); this.classList.add('rail-thumb-failed');}"
+              >
             {% else %}
               <span class="item-thumb-fallback"></span>
             {% endif %}
