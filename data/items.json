@@ -1,22 +1,11 @@
 [
   {
-    "id": "48c3b3a15b8eb6fd",
-    "title": "Spotlight Lecture: Hathor in the Archive",
-    "url": "https://www.youtube.com/watch?v=I6Ksrb3NjzE",
-    "source": "Egypt Exploration Society",
-    "section": "media",
-    "published": "2026-12-08T14:27:57+00:00",
-    "snippet": "At once a goddess of sensuality, childbirth, the afterlife, distant lands, and more, Hathor was one of the most important and frequently attested deities of ancient Egypt. Since emerging onto Egypt’s national stage during the Old Kingdom, Hathor was a divinity of both cosmic and personal significance, who was closely involved in the lives of royals and non-royals alike. Inspired by the speaker’s current research, this talk uses materials from the Society’s archive to explore the history and significance of this culturally crucial goddess. Speaker: Dr Edward Scrivens received his PhD from The Queen’s College, University of Oxford, where he held the Barns Studentship in Egyptology. His doctoral research examined the gendered representation of goddesses in tombs and temples of the late New Kingdom, and his ongoing projects continue to explore aspects of gender and religion in ancient Egypt.…",
-    "kind": "video",
-    "thumbnail": "https://i2.ytimg.com/vi/I6Ksrb3NjzE/hqdefault.jpg"
-  },
-  {
     "id": "5cd88eb8f85a74c2",
     "title": "6 That Far-Off Southern Tomb: Death in South Africa",
     "url": "https://doi.org/10.3366/9781399551076-010",
     "source": "Crossref Southern African archaeology",
     "section": "research",
-    "published": "2026-12-08T13:42:30.671959+00:00",
+    "published": "2026-12-08T16:29:27.076566+00:00",
     "snippet": "Poets, the Press and the South African War",
     "kind": "paper",
     "thumbnail": null
@@ -27,7 +16,7 @@
     "url": "https://doi.org/10.1515/9781648251658-034",
     "source": "Crossref East African archaeology",
     "section": "research",
-    "published": "2026-12-08T13:42:27.071625+00:00",
+    "published": "2026-12-08T16:29:21.964225+00:00",
     "snippet": "Decolonization of African Studies and the Future of African Studies [2 volume set]",
     "kind": "paper",
     "thumbnail": null
@@ -38,7 +27,7 @@
     "url": "https://doi.org/10.64488/kwmij.v2i2.63",
     "source": "Crossref African museum collections",
     "section": "research",
-    "published": "2026-12-08T13:42:21.163496+00:00",
+    "published": "2026-12-08T16:29:12.969422+00:00",
     "snippet": "Daylight is a valued architectural resource in museum design, yet uncontrolled daylight exposes cultural artifacts to fading, embrittlement, colour change, ultraviolet degradation, glare, and thermal stress.This exploratory article examines how the body form and architectural elements of a cultural museum in Ikom, Cross River State, Nigeria, can optimize daylight while protecting light-sensitive artifacts. Using an exploratory, mixed-methods, design-based approach, and the study integrates literature review, climate and site analysis, cultural heritage assessment, case-study review, and daylight-performance simulation. The article proposes a “Sheltered Grove of Memory” concept: a compact, clustered museum form in which bright public and circulation spaces are separated from low-light, conservation-controlled galleries. The proposed strategy uses deep-plan gallery cores, shaded…",
     "kind": "paper",
     "thumbnail": null
@@ -49,7 +38,7 @@
     "url": "https://doi.org/10.1016/j.marger.2026.207906",
     "source": "Crossref West African archaeology",
     "section": "research",
-    "published": "2026-12-08T13:42:07.849418+00:00",
+    "published": "2026-12-08T16:28:56.204051+00:00",
     "snippet": "Marine Geoscience and Energy Resources",
     "kind": "paper",
     "thumbnail": null
@@ -60,10 +49,21 @@
     "url": "https://doi.org/10.1016/j.jafrearsci.2026.106432",
     "source": "Crossref West African archaeology",
     "section": "research",
-    "published": "2026-12-08T13:42:07.849418+00:00",
+    "published": "2026-12-08T16:28:56.204051+00:00",
     "snippet": "Journal of African Earth Sciences",
     "kind": "paper",
     "thumbnail": null
+  },
+  {
+    "id": "48c3b3a15b8eb6fd",
+    "title": "Spotlight Lecture: Hathor in the Archive",
+    "url": "https://www.youtube.com/watch?v=I6Ksrb3NjzE",
+    "source": "Egypt Exploration Society",
+    "section": "media",
+    "published": "2026-12-08T14:27:57+00:00",
+    "snippet": "At once a goddess of sensuality, childbirth, the afterlife, distant lands, and more, Hathor was one of the most important and frequently attested deities of ancient Egypt. Since emerging onto Egypt’s national stage during the Old Kingdom, Hathor was a divinity of both cosmic and personal significance, who was closely involved in the lives of royals and non-royals alike. Inspired by the speaker’s current research, this talk uses materials from the Society’s archive to explore the history and significance of this culturally crucial goddess. Speaker: Dr Edward Scrivens received his PhD from The Queen’s College, University of Oxford, where he held the Barns Studentship in Egyptology. His doctoral research examined the gendered representation of goddesses in tombs and temples of the late New Kingdom, and his ongoing projects continue to explore aspects of gender and religion in ancient Egypt.…",
+    "kind": "video",
+    "thumbnail": "https://i2.ytimg.com/vi/I6Ksrb3NjzE/hqdefault.jpg"
   },
   {
     "id": "ce21585e12bae847",
