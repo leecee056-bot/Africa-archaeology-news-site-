@@ -5,8 +5,19 @@
     "url": "https://doi.org/10.3366/9781399551076-010",
     "source": "Crossref Southern African archaeology",
     "section": "research",
-    "published": "2026-12-08T00:17:12.358487+00:00",
+    "published": "2026-12-08T00:30:08.989944+00:00",
     "snippet": "Poets, the Press and the South African War",
+    "kind": "paper",
+    "thumbnail": null
+  },
+  {
+    "id": "7c5d3c15973138ce",
+    "title": "6. Archaeology and African History",
+    "url": "https://doi.org/10.1515/9781648251658-034",
+    "source": "Crossref East African archaeology",
+    "section": "research",
+    "published": "2026-12-08T00:29:52.208807+00:00",
+    "snippet": "Decolonization of African Studies and the Future of African Studies [2 volume set]",
     "kind": "paper",
     "thumbnail": null
   },
@@ -16,19 +27,8 @@
     "url": "https://doi.org/10.64488/kwmij.v2i2.63",
     "source": "Crossref African museum collections",
     "section": "research",
-    "published": "2026-12-08T00:16:54.720654+00:00",
+    "published": "2026-12-08T00:29:35.244056+00:00",
     "snippet": "Daylight is a valued architectural resource in museum design, yet uncontrolled daylight exposes cultural artifacts to fading, embrittlement, colour change, ultraviolet degradation, glare, and thermal stress.This exploratory article examines how the body form and architectural elements of a cultural museum in Ikom, Cross River State, Nigeria, can optimize daylight while protecting light-sensitive artifacts. Using an exploratory, mixed-methods, design-based approach, and the study integrates literature review, climate and site analysis, cultural heritage assessment, case-study review, and daylight-performance simulation. The article proposes a “Sheltered Grove of Memory” concept: a compact, clustered museum form in which bright public and circulation spaces are separated from low-light, conservation-controlled galleries. The proposed strategy uses deep-plan gallery cores, shaded…",
-    "kind": "paper",
-    "thumbnail": null
-  },
-  {
-    "id": "fed2a6561b658e2d",
-    "title": "Beyond fragments: subsistence signals from Early Iron Age faunal remains in northeastern South Africa",
-    "url": "https://doi.org/10.1016/j.jasrep.2026.106218",
-    "source": "Crossref African archaeology",
-    "section": "research",
-    "published": "2026-12-08T00:16:50.535377+00:00",
-    "snippet": "Journal of Archaeological Science: Reports",
     "kind": "paper",
     "thumbnail": null
   },
@@ -38,7 +38,7 @@
     "url": "https://doi.org/10.1016/j.marger.2026.207906",
     "source": "Crossref West African archaeology",
     "section": "research",
-    "published": "2026-12-08T00:16:19.207632+00:00",
+    "published": "2026-12-08T00:29:18.235725+00:00",
     "snippet": "Marine Geoscience and Energy Resources",
     "kind": "paper",
     "thumbnail": null
@@ -49,7 +49,7 @@
     "url": "https://doi.org/10.1016/j.jafrearsci.2026.106432",
     "source": "Crossref West African archaeology",
     "section": "research",
-    "published": "2026-12-08T00:16:19.207632+00:00",
+    "published": "2026-12-08T00:29:18.235725+00:00",
     "snippet": "Journal of African Earth Sciences",
     "kind": "paper",
     "thumbnail": null
@@ -242,6 +242,28 @@
     "thumbnail": null
   },
   {
+    "id": "88467e9daf14fc1e",
+    "title": "Tectonic Evolution of the Demerara Plateau (Guyana Basin), and Its Coupling Relationship with the Opening of Equatorial Atlantic Ocean",
+    "url": "https://doi.org/10.57237/j.earth.2026.01.001",
+    "source": "OpenAlex African paleontology",
+    "section": "research",
+    "published": "2026-12-04T00:00:00+00:00",
+    "snippet": "The Demerara Plateau formed at the junction of the Jurassic Central Atlantic and Cretaceous Equatorial Atlantic oceans. Newly acquired industry data are used to investigate its tectonic evolution and its link to the opening of the Equatorial Atlantic. Two distinct extensional episodes are recorded: a Jurassic Central Atlantic phase (180–140 Ma), characterized by transtensional deformation and syn-rift magmatism, and a Cretaceous Equatorial Atlantic phase, and marked by Aptian sinistral en-échelon half-grabens and transpression. The Demerara–Guinea system exemplifies transform marginal plateau (TMP) formation through a \"rift-barrier\" configuration: transform boundaries evolved through the linkage of isolated rift basins and were individualized by transform propagation along inherited lithospheric and/or magmatic boundaries. Coupling with Atlantic opening was controlled by the plateau's…",
+    "kind": "paper",
+    "thumbnail": null
+  },
+  {
+    "id": "b72109f72687e1c3",
+    "title": "An updated, ICS-calibrated lithostratigraphic and petroleum-system chart of the northern Western Desert, Egypt: a synthesis with uncertainty assessment",
+    "url": "https://doi.org/10.31223/x5nr7j",
+    "source": "OpenAlex African paleontology",
+    "section": "research",
+    "published": "2026-12-04T00:00:00+00:00",
+    "snippet": "The stratigraphic framework of the northern Western Desert of Egypt is widely used in exploration but is scattered across the Schlumberger Well Evaluation Conference (WEC) columns, basin-specific papers and theses, which disagree on the ages of several key units and apply different nomenclature in different basins. This paper presents a literature-based synthesis chart of the Cambrian–Quaternary succession, calibrated to the International Chronostratigraphic Chart v2024/12 and integrating lithology, depositional environment, a schematic relative sea-level curve, basin presence in four basin groups (Matruh–Shushan, Abu Gharadig, Alamein–Razzak, Faghur–Siwa), source, reservoir and seal roles, producing fields and tectonic stages. A source-hierarchy rule is applied: the WEC columns govern nomenclature and lithology, whereas newer peer-reviewed biostratigraphy overrides ages where at least…",
+    "kind": "paper",
+    "thumbnail": null
+  },
+  {
     "id": "3615679b3f8062ff",
     "title": "Moroccan zellige artisans reject Algeria's UNESCO inscription and demand stronger heritage protection - HESPRESS English - Morocco News",
     "url": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxPSU11SUR6eVhfc0ZQWlZpQUxOekhleE0tTFZRWVZSWWpPOFZlVXZZN3VEZjhmVHh2b1R3d3hPMGs1Q3RsQUhldmE5VzJSTUxUb1lLaFBKY3R3QS1BeFlIYlFkaDVtMnh6UkZtdTl0ak1QQ1FLZXJlVDJ1LXNldy1QNkd2eUxXR0FNV29nbVBxUDFGOS1JTWVMOFpvV3FlbTlET0hjNG02QklVaS1YMUdSMEI2RG9PMFZxRnd0ajNIbEo0d3BNOHBGeTRHbkN6anZSSlE?oc=5",
@@ -289,10 +311,21 @@
     "id": "86c64675a5f25e56",
     "title": "THE KHÁNH HISTORY OF BEER (TKHB01) A Comprehensive Interdisciplinary Overview of Brewing Origins, Technological Evolution, Socio-Economic Institutions, and Global Civilization from Antiquity to 03 December 2026",
     "url": "https://doi.org/10.5281/zenodo.24769606",
-    "source": "OpenAlex diaspora African archaeology",
+    "source": "OpenAlex Sub-Saharan field archaeology",
     "section": "research",
     "published": "2026-12-03T00:00:00+00:00",
     "snippet": "Beer stands among the oldest and most consequential biotechnological artifacts in human civilization, predating written script, coined currency, and mechanized metallurgy. This inaugural paper (TKHB01) establishes the conceptual, chronological, and methodological foundation for the 96-part monograph series The Khánh History of Beer (TKHB01–TKHB96). Tracing the trajectory of fermented cereal beverages from Natufian and early Neolithic stone mortars in the Levant (circa 13,000–9,000 BCE) and Sumerian temple breweries in Mesopotamia through Egyptian state rations, medieval European monastic grut and hop transitions, the 1516 Bavarian Reinheitsgebot, nineteenth-century microbiological breakthroughs by Louis Pasteur and Emil Christian Hansen, twentieth-century industrial consolidation and post-1970s craft revitalization, up to contemporary precision-fermentation, non-alcoholic…",
+    "kind": "paper",
+    "thumbnail": null
+  },
+  {
+    "id": "35c8a072ada9f897",
+    "title": "The First Complete Fossil Aphid (Hemiptera: Sternorrhyncha: Aphidoidea: Oviparosiphidae) from Orapa Diamond Mine in Botswana",
+    "url": "https://doi.org/10.18474/jes26-17",
+    "source": "OpenAlex African paleontology",
+    "section": "research",
+    "published": "2026-12-03T00:00:00+00:00",
+    "snippet": "A fossil aphid is described from an Upper Cretaceous rock deposit, the Orapa Diamond Mine, in Botswana. It is the second Cretaceous fossil aphid from Africa, following a description of a forewing of Siphonophoroides orapaensis Rayner & Waters, 1989 from the same deposit. Although some important characters are obscure, the specimen is almost complete, only missing the antennae, which also have several diagnostic features. The discovery of this fossil aphid further consolidates the presence of plants that were found in the deposit. At Orapa, the fossil aphid would have been feeding in both gymnosperms and angiosperms that have already been reported. Furthermore, it probably produced honeydew for ants that have also already been reported. The fossil aphid adds to the palaeoentomofauna of Orapa and subsequently contributes to the knowledge of the diversity, geography, and evolution of the…",
     "kind": "paper",
     "thumbnail": null
   },
@@ -339,6 +372,28 @@
     "snippet": "Archaeologists discover an 8,500-year-old prehistoric settlement in Egypt's Western Desert, uncovering ne The Times of India",
     "kind": "article",
     "thumbnail": "https://lh3.googleusercontent.com/-DR60l-K8vnyi99NZovm9HlXyZwQ85GMDxiwJWzoasZYCUrPuUM_P_4Rb7ei03j-0nRs0c4F=w256"
+  },
+  {
+    "id": "50055aa54b1a261d",
+    "title": "The Refugial Node and Corridor Model: A Landscape Hypothesis for Australopithecus Dispersal from Olduvai–Laetoli to Sterkfontein?",
+    "url": "https://doi.org/10.31223/x5h52j",
+    "source": "OpenAlex African palaeoanthropology",
+    "section": "research",
+    "published": "2026-12-02T00:00:00+00:00",
+    "snippet": "The fossil record of Australopithecus is concentrated in eastern and southern Africa, and biogeographic studies have long suggested connections between these populations. Yet the physical landscapes through which such dispersal could have occurred remain poorly resolved. Where early hominin dispersal is discussed, movement is commonly envisioned in broad environmental terms, especially across open savannahs or along rivers and wooded habitats, rather than through specific terrain pathways. This paper introduces the Refugial Node and Corridor Model, in which dispersal is framed as stepwise movement between linked refugial landscape nodes connected by terrain corridors offering relatively reliable access to shelter, water and other resources. Cliff corridors, formed by recurring cliffs, escarpments, canyons and other high relief terrain, are proposed as one important component of this…",
+    "kind": "paper",
+    "thumbnail": null
+  },
+  {
+    "id": "773f4f3392935cb7",
+    "title": "Late Middle Pleistocene hominin mandibles from East Asia: morphological diversity and implications for Denisovans",
+    "url": "https://doi.org/10.1098/rspb.2026.1954",
+    "source": "OpenAlex African palaeoanthropology",
+    "section": "research",
+    "published": "2026-12-02T00:00:00+00:00",
+    "snippet": "Morphological diversity and taxonomy of Late Middle Pleistocene hominins in East Asia remain controversial. This study presents the first systematic comparative analysis of four mandibles from this period-Hualongdong 6, Xiahe 1, Penghu 1 and Xujiayao 14-using multivariate non-metric traits and three-dimensional geometric morphometrics. These specimens are compared with Pleistocene archaic Homo and modern human samples from Asia, Europe and Africa to clarify their morphological affinities and evolutionary relationships. Results reveal two distinct morphotypes. Hualongdong 6 exhibits a mosaic pattern, combining primitive traits with incipient modern-like symphyseal features. After accounting for ontogenetic effects, this configuration suggests a potential transitional role towards Homo sapiens. By contrast, Xiahe 1 and Penghu 1 (and Xujiayao 14) are characterized by a low, robust corpus…",
+    "kind": "paper",
+    "thumbnail": null
   },
   {
     "id": "089073f08b292871",
@@ -396,10 +451,21 @@
     "thumbnail": null
   },
   {
+    "id": "fed2a6561b658e2d",
+    "title": "Beyond fragments: subsistence signals from Early Iron Age faunal remains in northeastern South Africa",
+    "url": "https://doi.org/10.1016/j.jasrep.2026.106218",
+    "source": "OpenAlex African palaeoanthropology",
+    "section": "research",
+    "published": "2026-12-01T00:00:00+00:00",
+    "snippet": "The development of agropastoral lifeways in northeastern South Africa formed part of the broader expansion of Bantu-speaking communities during the first millennium CE. While ceramic style has long provided the main framework for defining cultural phases and tracing population movements in southern Africa, faunal remains offer a complementary line of evidence for reconstructing aspects of subsistence. Yet, many Early Farming Communities (EFCs) assemblages are highly fragmented, with the uneven faunal representation across the region and the lack of directly dated faunal remains representing a major hurdle in understanding animal procurement and the timing of livestock introduction in the region. Here, we explore the potential of combining biomolecular methods for developing a more temporally resolved understanding of subsistence practices, using Zooarchaeology by Mass Spectrometry…",
+    "kind": "paper",
+    "thumbnail": null
+  },
+  {
     "id": "04e1c0cdfb5d42cd",
     "title": "An experimental assessment of Oldowan-like and early acheulean-like flake morphology suggests core reduction is a plausible hypothesis for biface innovation",
     "url": "https://doi.org/10.1038/s41598-026-80876-5",
-    "source": "OpenAlex African artefacts museums",
+    "source": "OpenAlex African palaeoanthropology",
     "section": "research",
     "published": "2026-12-01T00:00:00+00:00",
     "snippet": "The Acheulean is defined by its enigmatic large bifacial implements—bifaces—which, in eastern Africa, are usually produced on large flake blanks. These are largely absent in preceding Oldowan core-and-flake assemblages. Use-wear studies confirm biface use in butchery and woodworking later in the Acheulean, but similar investigations from its early range have produced inconsistent results. An alternative proposal is that bifaces evolved as specialised core forms that are particularly efficient sources of flakes, but this lacks formal testing. This study starts to explore this gap by comparing the morphology of experimental flakes struck from different core reduction strategies on both cobble and large flake blanks—including Early Acheulean handaxe-like and Oldowan-like forms—to evaluate cutting edge production. The results suggest that flakes struck from large flake blanks under…",
@@ -473,6 +539,17 @@
     "thumbnail": null
   },
   {
+    "id": "ff8ff431561c6f70",
+    "title": "On the Restitution of Looted Arts as Spiritual Justice",
+    "url": "https://doi.org/10.1017/s0021853726101017",
+    "source": "OpenAlex African artefacts museums",
+    "section": "research",
+    "published": "2026-11-30T00:00:00+00:00",
+    "snippet": "Over the past decade, the fields of African art history and museum studies have been shaped by a series of landmark contributions. Dan Hicks offered a searing indictment of colonial violence through the prism of the Benin Bronzes, making an urgent case for restitution of African looted arts/ artefacts as part of addressing colonialism's \"outstanding debt.\" 1 Bénédicte Savoy excavated the largely forgotten history of restitution claims made by African nations in the 1960s and 1970s, revealing that the current debate is not new but rather the resurfacing of a struggle that was \"successfully repressed\" decades ago. 2 More recently, Emery Patrick Effiboley's collected essays on African art and museums have consolidated a sustained decolonial perspective from within the continent. 3 Whereas much of this existing scholarship has concentrated on a small number of high-profile cases-the Benin…",
+    "kind": "paper",
+    "thumbnail": null
+  },
+  {
     "id": "f64ca8d29d0e40d9",
     "title": "Ancient cemetery with gold artifacts, ornate coffins unearthed in northern Egypt - The Jerusalem Post",
     "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE5VYjdxMjlwMTlTQVRyQkVtWTN5T2REd3VfOHBPZkFaMmd4cE4xNmtOckNQNzFMeUlocklSX0dvUTNzNjhGcXU5alNydVJEb0ZXRDd3N2RrTXJJZDBY?oc=5",
@@ -492,6 +569,17 @@
     "published": "2026-11-29T05:14:29+00:00",
     "snippet": "The gorgonopsids ruled the animal kingdom long before the age of dinosaurs. They were the T. rex of their day, until an environmental cataclysm 250 million years ago annihilated them, along with 90 percent of all plant and animal species on the planet, in an event so terrible even the extinction of the dinosaurs pales in comparison. For more than a decade, Peter Ward and his colleagues have been searching in South Africa's Karoo Desert for clues to this world: What were these animals like? How did they live and, more importantly, how did they die? In Gorgon , Ward examines the strange fate of this little known prehistoric animal and its contemporaries, the ancestors of the turtle, the crocodile, the lizard, and eventually dinosaurs. He offers provocative theories on these mass extinctions and confronts the startling implications they hold for us. Are we vulnerable to a similar…",
     "kind": "book",
+    "thumbnail": null
+  },
+  {
+    "id": "27e37d70acaf3dd3",
+    "title": "Creating Big Data: Reflections on Working with Heterogeneous Archaeological Data from Two Diverse Heritage Regions in South Asia and Africa",
+    "url": "https://doi.org/10.1007/978-3-032-38152-1_4",
+    "source": "OpenAlex African artefacts museums",
+    "section": "research",
+    "published": "2026-11-29T00:00:00+00:00",
+    "snippet": "The MAHSA and MAEASaM projects work within different geographic regions of South Asia and Africa, dealing with large numbers of published (and unpublished) archaeological sites and monuments records. Much of the available documentation is not available in a digital format, with paper publication being the default. Information about archaeological heritage varies in both the level of detail and the way in which sites are documented. This chapter explores the work and challenges of the two projects in digitising, modelling, re-interpreting, linking, and re-using non-digital archaeological data into a structured and standardised digital format, so that it may become findable, accessible, interoperable and reusable (FAIR). Retaining context while delivering standardised usable data is a key challenge to this type of data modelling, and the meanings of the original source and context are…",
+    "kind": "paper",
     "thumbnail": null
   },
   {
@@ -591,6 +679,39 @@
     "published": "2026-11-26T08:00:00+00:00",
     "snippet": "2-million-year-old fossil of a young human ancestor from South Africa reveals a rare growth on both sides The Times of India",
     "kind": "article",
+    "thumbnail": null
+  },
+  {
+    "id": "271189d3bc9094d4",
+    "title": "Revisiting the ontogenetic status of the Late Pleistocene human frontal bone from Klasies River Main Site",
+    "url": "https://doi.org/10.1002/ar.70402",
+    "source": "OpenAlex African artefacts museums",
+    "section": "research",
+    "published": "2026-11-26T00:00:00+00:00",
+    "snippet": "The ontogenetic status of the Middle Stone Age human frontal bone (SAM-AP 6301) from Klasies River Mouth Main Site is relevant to the interpretation of this fossil's morphology. Some maintain that it represents a modern adult, while others argue that it may be from an archaic juvenile, which could explain its lack of a pronounced supraorbital torus. We employed μCT imaging to investigate the nasofrontal suture and frontal sinus, which were used in previous age assessments. High-resolution replicas of the brow region were examined to document its surface micromorphology with respect to vermiculate pattern development. The nasofrontal suture shows little evidence of fusion either internally or ectocranially, but this only indicates that the specimen is unlikely to have been from an aged adult. The frontal sinus is comparatively small, but its volume can be easily matched among other Late…",
+    "kind": "paper",
+    "thumbnail": null
+  },
+  {
+    "id": "d8b89fd15836cb53",
+    "title": "Nyatsimba Mutota - The Ancient Great Ruler, Cultural and Social Reformer in Southern Africa",
+    "url": "https://doi.org/10.47772/ijriss.2026.101100334",
+    "source": "OpenAlex diaspora African archaeology",
+    "section": "research",
+    "published": "2026-11-26T00:00:00+00:00",
+    "snippet": "Nyatsimba Mutota, the fifteenth-century founder of the Mutapa state, remains one of the most consequential yet under-celebrated political, cultural and social reformers in the precolonial history of Southern Africa. Oral traditions, early Portuguese chronicles and archaeological evidence agree that Mutota led a migration northwards from the Great Zimbabwe area into the Dande and middle Zambezi valley region, where he founded a new polity whose rulers carried the title Mwene Mutapa. Although his achievements laid the foundations for one of the largest and most influential states in the region between the 15th and 17th centuries, Mutota is seldom afforded the central place he deserves in African historical, sociological and cultural scholarship. This article is based on a qualitative secondary data analysis of peer-reviewed journal articles, scholarly books, heritage management reports…",
+    "kind": "paper",
+    "thumbnail": null
+  },
+  {
+    "id": "f5a4717043e680f8",
+    "title": "Decolonising medical collections",
+    "url": "https://doi.org/10.4324/9781003483090-11",
+    "source": "OpenAlex African artefacts museums",
+    "section": "research",
+    "published": "2026-11-25T00:00:00+00:00",
+    "snippet": "Across Africa, museums play a critical role in preserving, documenting, and displaying cultural heritage. Yet, when thinking of cultural heritage objects, attention most often centres on archaeology, anthropology, religion, and art; far less attention is given to the objects of science. Ghana exemplifies this disparity. While the country hosts numerous museums foregrounding national and local heritage, its scientific heritage is rarely represented. The Laing Pathology Museum (LPM) at Korle Bu stands as a notable exception. Established in 1970 under the University of Ghana Medical School, the LPM was designed to train pathology students for medical service in Ghana. However, the institution has since experienced significant decline, and for roughly a decade it has remained closed to students. Though currently inactive, unlike many Ghanaian museums whose collections derive from…",
+    "kind": "paper",
     "thumbnail": null
   },
   {
