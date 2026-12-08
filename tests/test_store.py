@@ -102,6 +102,35 @@ def test_retention_cutoffs_per_section() -> None:
         assert f"{section}-old" not in ids
 
 
+def test_retention_keeps_curated_playlist_videos_indefinitely() -> None:
+    now = datetime(2026, 12, 7, 12, 0, tzinfo=timezone.utc)
+    ancient = now - timedelta(days=2000)
+    playlist = _item(
+        id="pl-old",
+        section="media",
+        kind="video",
+        source="Playlist · History of Africa with Zeinab Badawi",
+        url="https://www.youtube.com/watch?v=oldpl",
+        title="Older curated lecture",
+        published=ancient,
+        thumbnail="https://i.ytimg.com/vi/oldpl/hqdefault.jpg",
+    )
+    channel = _item(
+        id="ch-old",
+        section="media",
+        kind="video",
+        source="Leakey Foundation",
+        url="https://www.youtube.com/watch?v=oldch",
+        title="Older channel lecture",
+        published=ancient,
+        thumbnail="https://i.ytimg.com/vi/oldch/hqdefault.jpg",
+    )
+    kept = apply_retention([playlist, channel], now=now)
+    ids = {item.id for item in kept}
+    assert "pl-old" in ids
+    assert "ch-old" not in ids
+
+
 def test_retention_archive_indefinite_while_news_expires() -> None:
     now = datetime(2026, 12, 7, 12, 0, tzinfo=timezone.utc)
     ancient = now - timedelta(days=2000)

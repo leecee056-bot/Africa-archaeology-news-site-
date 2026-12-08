@@ -12,6 +12,7 @@ from dateutil import parser as date_parser
 from src.dedupe import canonicalize_url
 from src.filters import filter_stored_items
 from src.models import Item
+from src.playlists import PLAYLIST_SOURCE_PREFIX
 
 logger = logging.getLogger(__name__)
 
@@ -188,8 +189,9 @@ def apply_retention(
 ) -> list[Item]:
     """Drop section items older than their retention window.
 
-    Archive items are kept indefinitely. Unknown sections default to the
-    news window (90 days).
+    Archive items and curated Watch playlist videos are kept indefinitely so
+    older lectures remain available for the shuffled homepage rail. Unknown
+    sections default to the news window (90 days).
     """
     clock = now or datetime.now(timezone.utc)
     if clock.tzinfo is None:
@@ -200,6 +202,10 @@ def apply_retention(
     kept: list[Item] = []
     dropped = 0
     for item in items:
+        # Curated playlist Atom items are evergreen showcase material.
+        if (item.source or "").startswith(PLAYLIST_SOURCE_PREFIX):
+            kept.append(item)
+            continue
         section = (item.section or "news").lower()
         days = RETENTION_DAYS.get(section, RETENTION_DAYS["news"])
         if days is None:

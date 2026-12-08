@@ -17,6 +17,7 @@ CONFIG_FILES = {
     "curated": "curated.yaml",
     "heritage_sites": "heritage_sites.yaml",
     "artefacts": "artefacts.yaml",
+    "playlists": "playlists.yaml",
 }
 
 
@@ -30,7 +31,8 @@ def load_yaml(path: Path) -> Any:
 def load_config(name: str, config_dir: Path | None = None) -> Any:
     """Load a named config file from the config directory.
 
-    ``name`` is one of: sources, keywords, scholars, curated, heritage_sites, artefacts.
+    ``name`` is one of: sources, keywords, scholars, curated, heritage_sites,
+    artefacts, playlists.
     """
     if name not in CONFIG_FILES:
         raise KeyError(f"Unknown config name: {name!r}")

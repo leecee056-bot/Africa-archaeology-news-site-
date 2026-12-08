@@ -70,6 +70,10 @@ Add places to `config/heritage_sites.yaml`. Each enabled site expands automatica
 
 Add or edit objects in `config/artefacts.yaml` (catalog of 100 curated SSA artefacts + dig/museum query clusters). Clusters expand automatically into `Google News artefact · …` feeds; `extra_queries` cover repatriation and museum find searches. Keep filters tight — artefact/museum/excavation terms only, never soft “heritage” wording.
 
+### Homepage Watch playlists
+
+Add curated YouTube playlist IDs to `config/playlists.yaml`. Each enabled playlist is fetched via the free Atom feed (`feeds/videos.xml?playlist_id=…`) during Update and deploy. The homepage Watch rail shuffles among playlist items on each rebuild (~hourly) and scrolls horizontally. Prefer lecture / dig films; keep `filter: none` so curated titles are not dropped by keyword matching.
+
 Each entry needs:
 
 | Field | Notes |

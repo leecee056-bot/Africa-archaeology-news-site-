@@ -331,8 +331,12 @@ def test_load_all_configs():
         "curated",
         "heritage_sites",
         "artefacts",
+        "playlists",
     }
     artefacts = configs["artefacts"]
     assert len(artefacts.get("catalog") or []) == 100
     assert len(artefacts.get("clusters") or []) >= 20
     assert artefacts.get("extra_queries"), "Expect artefact museum/repatriation extras"
+    playlists = configs["playlists"].get("playlists") or []
+    assert len(playlists) == 10
+    assert all(entry.get("id") for entry in playlists)

@@ -33,6 +33,7 @@ from src.filters import (
 from src.artefacts import merge_sources_with_artefacts
 from src.heritage_sites import merge_sources_with_heritage
 from src.models import Item
+from src.playlists import merge_sources_with_playlists, playlist_source_names
 from src.render import DEFAULT_OUTPUT_DIR, collect_source_names, render_site
 from src.store import update_store
 
@@ -211,14 +212,18 @@ def _process_entry(
 
 
 def _sources_doc_with_auto_feeds(configs: dict) -> dict:
-    """Merge static sources.yaml with generated heritage + artefact feeds."""
+    """Merge static sources.yaml with generated heritage, artefact, playlist feeds."""
     with_heritage = merge_sources_with_heritage(
         configs.get("sources") or {},
         configs.get("heritage_sites") or {},
     )
-    return merge_sources_with_artefacts(
+    with_artefacts = merge_sources_with_artefacts(
         with_heritage,
         configs.get("artefacts") or {},
+    )
+    return merge_sources_with_playlists(
+        with_artefacts,
+        configs.get("playlists") or {},
     )
 
 
@@ -504,6 +509,7 @@ def main(argv: list[str] | None = None) -> int:
             site_of_the_week=site_of_the_week,
             site_link=DEFAULT_SITE_LINK,
             source_names=source_names,
+            playlist_sources=playlist_source_names(configs.get("playlists") or {}),
         )
 
     print(
