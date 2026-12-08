@@ -575,7 +575,7 @@ sources:
   filter: africa_and_archaeology
   kind: article
   timespan: 1d
-  maxrecords: 50
+  maxrecords: 100
   weight: 7
 - name: The Guardian archaeology
   type: guardian
@@ -601,7 +601,7 @@ sources:
   section: research
   filter: africa_and_archaeology
   kind: paper
-  per_page: 35
+  per_page: 60
   weight: 8
 - name: OpenAlex African dig sites
   type: openalex
@@ -611,7 +611,7 @@ sources:
   section: research
   filter: africa_and_archaeology
   kind: paper
-  per_page: 25
+  per_page: 50
   weight: 8
 - name: OpenAlex African paleontology
   type: openalex
@@ -621,7 +621,7 @@ sources:
   section: research
   filter: africa_and_archaeology
   kind: paper
-  per_page: 25
+  per_page: 50
   weight: 8
 - name: OpenAlex African anthropology
   type: openalex
@@ -630,7 +630,7 @@ sources:
   section: research
   filter: africa_and_archaeology
   kind: paper
-  per_page: 25
+  per_page: 50
   weight: 7
 - name: Crossref African archaeology
   type: crossref
@@ -642,7 +642,7 @@ sources:
   section: research
   filter: africa_and_archaeology
   kind: paper
-  rows: 35
+  rows: 60
   weight: 8
 - name: Crossref African paleontology
   type: crossref
@@ -651,7 +651,7 @@ sources:
   section: research
   filter: africa_and_archaeology
   kind: paper
-  rows: 25
+  rows: 50
   weight: 8
 - name: Zenodo African archaeology
   type: zenodo
@@ -662,7 +662,7 @@ sources:
   section: research
   filter: africa_and_archaeology
   kind: paper
-  size: 25
+  size: 50
   weight: 7
 - name: OpenAlex African palaeoanthropology
   type: openalex
@@ -671,7 +671,7 @@ sources:
   section: research
   filter: africa_and_archaeology
   kind: paper
-  per_page: 25
+  per_page: 50
   weight: 9
 - name: Crossref West African archaeology
   type: crossref
@@ -680,7 +680,7 @@ sources:
   section: research
   filter: africa_and_archaeology
   kind: paper
-  rows: 30
+  rows: 55
   weight: 9
 - name: OpenAlex Sub-Saharan field archaeology
   type: openalex
@@ -691,7 +691,7 @@ sources:
   section: research
   filter: africa_and_archaeology
   kind: paper
-  per_page: 30
+  per_page: 55
   weight: 9
 - name: OpenAlex diaspora African archaeology
   type: openalex
@@ -701,7 +701,7 @@ sources:
   section: research
   filter: africa_and_archaeology
   kind: paper
-  per_page: 25
+  per_page: 50
   weight: 8
 - name: Crossref Sub-Saharan excavation
   type: crossref
@@ -711,7 +711,7 @@ sources:
   section: research
   filter: africa_and_archaeology
   kind: paper
-  rows: 30
+  rows: 55
   weight: 9
 - name: Crossref East African archaeology
   type: crossref
@@ -720,7 +720,7 @@ sources:
   section: research
   filter: africa_and_archaeology
   kind: paper
-  rows: 25
+  rows: 50
   weight: 8
 - name: Crossref Southern African archaeology
   type: crossref
@@ -729,7 +729,7 @@ sources:
   section: research
   filter: africa_and_archaeology
   kind: paper
-  rows: 25
+  rows: 50
   weight: 8
 - name: Crossref African dig sites
   type: crossref
@@ -738,7 +738,7 @@ sources:
   section: research
   filter: africa_and_archaeology
   kind: paper
-  rows: 25
+  rows: 50
   weight: 8
 - name: OpenAlex African artefacts museums
   type: openalex
@@ -748,7 +748,7 @@ sources:
   section: research
   filter: africa_and_archaeology
   kind: paper
-  per_page: 25
+  per_page: 50
   weight: 8
 - name: OpenAlex African museum repatriation
   type: openalex
@@ -758,7 +758,7 @@ sources:
   section: research
   filter: africa_and_archaeology
   kind: paper
-  per_page: 25
+  per_page: 50
   weight: 8
 - name: Crossref African artefacts
   type: crossref
@@ -767,7 +767,7 @@ sources:
   section: research
   filter: africa_and_archaeology
   kind: paper
-  rows: 25
+  rows: 50
   weight: 8
 - name: Crossref African museum collections
   type: crossref
@@ -776,7 +776,7 @@ sources:
   section: research
   filter: africa_and_archaeology
   kind: paper
-  rows: 25
+  rows: 50
   weight: 8
 - name: Internet Archive African archaeology
   type: internet_archive
@@ -788,7 +788,7 @@ sources:
   section: archive
   filter: africa_and_archaeology
   kind: book
-  rows: 25
+  rows: 50
   weight: 2
 - name: The Conversation Africa archaeology
   url: https://theconversation.com/africa/topics/archaeology-131/articles.atom
@@ -834,6 +834,34 @@ sources:
   type: rss
 - name: Google News SA Archaeological Society
   url: https://news.google.com/rss/search?q=site:sau.org.za+(archaeology+OR+excavation+OR+artefact+OR+artifact+OR+rock+art)&hl=en-US&gl=US&ceid=US:en
+  section: news
+  filter: africa_and_archaeology
+  kind: article
+  weight: 8
+  type: rss
+- name: Google News Penn Museum Africa
+  url: https://news.google.com/rss/search?q=site:penn.museum+(Africa+OR+Egyptian+OR+Nubia+OR+Ethiopia+OR+Sudan)+(archaeology+OR+excavation+OR+artefact+OR+artifact+OR+fossil+OR+repatriation)&hl=en-US&gl=US&ceid=US:en
+  section: news
+  filter: africa_and_archaeology
+  kind: article
+  weight: 8
+  type: rss
+- name: Google News Iziko Museums digs
+  url: https://news.google.com/rss/search?q=site:iziko.org.za+(archaeology+OR+excavation+OR+artefact+OR+artifact+OR+fossil+OR+rock+art+OR+paleontology)&hl=en-US&gl=US&ceid=US:en
+  section: news
+  filter: africa_and_archaeology
+  kind: article
+  weight: 9
+  type: rss
+- name: Google News Ashmolean Africa
+  url: https://news.google.com/rss/search?q=site:ashmolean.org+(Africa+OR+Egyptian+OR+Nubia+OR+Sudan+OR+Ethiopia)+(archaeology+OR+artefact+OR+artifact+OR+excavation+OR+bronze)&hl=en-US&gl=US&ceid=US:en
+  section: news
+  filter: africa_and_archaeology
+  kind: article
+  weight: 8
+  type: rss
+- name: Google News museum repatriation Africa
+  url: https://news.google.com/rss/search?q=(repatriation+OR+restitution)+(Africa+OR+Nigeria+OR+Benin+OR+Ethiopia+OR+Ghana)+(museum+OR+artefact+OR+artifact+OR+bronze)+(archaeology+OR+excavation+OR+collection)&hl=en-US&gl=US&ceid=US:en
   section: news
   filter: africa_and_archaeology
   kind: article

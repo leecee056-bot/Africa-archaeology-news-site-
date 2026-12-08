@@ -62,7 +62,7 @@ def items_for_calendar_day(
     day: date,
     *,
     generated_at: datetime | None = None,
-    edition_limit: int = 40,
+    edition_limit: int = 60,
 ) -> list[Item]:
     """Items belonging to a calendar day.
 

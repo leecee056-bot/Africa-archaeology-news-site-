@@ -135,7 +135,7 @@ Settings → Secrets and variables → Actions:
 - Secret `GUARDIAN_API_KEY` — enables The Guardian source
 - Variable or secret `CONTACT_EMAIL` — polite API mailto + footer contact / removal-request address
 
-The scheduled workflow architecture (hourly news; every 3 hours field+media; daily research+archive; concurrency group; commit-back of `data/items.json`) is unchanged.
+The scheduled workflow architecture (hourly news+media; every 3 hours field+media+research; daily research+archive; concurrency group; commit-back of `data/items.json`) is unchanged. If schedules look idle on a private or newly forked repo, GitHub only runs `schedule` on the default branch of public repos with Actions enabled — use **Actions → Update and deploy → Run workflow** (`workflow_dispatch`) and confirm `contents: write` / Pages permissions on the workflow.
 
 ## Removal requests
 
