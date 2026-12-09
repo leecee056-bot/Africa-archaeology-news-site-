@@ -1,22 +1,11 @@
 [
   {
-    "id": "afc8ae4c52253826",
-    "title": "Exploring Madagascar’s Untold Past - Archaeology Magazine",
-    "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTE12MmRJa2kxaGRyMURLdXQtVlY5LVd2REg3QklkWHpDNURaenhrS2lxdEZicVNJVGtJRGRrbU01X2otT0QyekQ4RzNIbHpvelZYdW12VW5kazRzc1ZobFlEX09LaUYxZkVKZGlWTlhCTzJyV2MzaDhQSDFn?oc=5",
-    "source": "Google News Archaeology Magazine Africa",
-    "section": "news",
-    "published": "2026-12-09T14:31:45+00:00",
-    "snippet": "Exploring Madagascar’s Untold Past Archaeology Magazine",
-    "kind": "article",
-    "thumbnail": null
-  },
-  {
     "id": "5cd88eb8f85a74c2",
     "title": "6 That Far-Off Southern Tomb: Death in South Africa",
     "url": "https://doi.org/10.3366/9781399551076-010",
     "source": "Crossref Southern African archaeology",
     "section": "research",
-    "published": "2026-12-09T14:09:47.048769+00:00",
+    "published": "2026-12-09T16:59:47.598680+00:00",
     "snippet": "Poets, the Press and the South African War",
     "kind": "paper",
     "thumbnail": null
@@ -27,7 +16,7 @@
     "url": "https://doi.org/10.1515/9781648251658-034",
     "source": "Crossref East African archaeology",
     "section": "research",
-    "published": "2026-12-09T14:09:42.123849+00:00",
+    "published": "2026-12-09T16:59:46.572215+00:00",
     "snippet": "Decolonization of African Studies and the Future of African Studies [2 volume set]",
     "kind": "paper",
     "thumbnail": null
@@ -38,7 +27,7 @@
     "url": "https://doi.org/10.64488/kwmij.v2i2.63",
     "source": "Crossref African museum collections",
     "section": "research",
-    "published": "2026-12-09T14:09:32.212995+00:00",
+    "published": "2026-12-09T16:59:30.169667+00:00",
     "snippet": "Daylight is a valued architectural resource in museum design, yet uncontrolled daylight exposes cultural artifacts to fading, embrittlement, colour change, ultraviolet degradation, glare, and thermal stress.This exploratory article examines how the body form and architectural elements of a cultural museum in Ikom, Cross River State, Nigeria, can optimize daylight while protecting light-sensitive artifacts. Using an exploratory, mixed-methods, design-based approach, and the study integrates literature review, climate and site analysis, cultural heritage assessment, case-study review, and daylight-performance simulation. The article proposes a “Sheltered Grove of Memory” concept: a compact, clustered museum form in which bright public and circulation spaces are separated from low-light, conservation-controlled galleries. The proposed strategy uses deep-plan gallery cores, shaded…",
     "kind": "paper",
     "thumbnail": null
@@ -49,7 +38,7 @@
     "url": "https://doi.org/10.1016/j.jasrep.2026.106218",
     "source": "Crossref African archaeology",
     "section": "research",
-    "published": "2026-12-09T14:09:21.747392+00:00",
+    "published": "2026-12-09T16:59:13.424610+00:00",
     "snippet": "Journal of Archaeological Science: Reports",
     "kind": "paper",
     "thumbnail": null
@@ -60,7 +49,7 @@
     "url": "https://doi.org/10.1016/j.marger.2026.207906",
     "source": "Crossref West African archaeology",
     "section": "research",
-    "published": "2026-12-09T14:09:13.333427+00:00",
+    "published": "2026-12-09T16:59:07.993249+00:00",
     "snippet": "Marine Geoscience and Energy Resources",
     "kind": "paper",
     "thumbnail": null
@@ -71,9 +60,20 @@
     "url": "https://doi.org/10.1016/j.jafrearsci.2026.106432",
     "source": "Crossref West African archaeology",
     "section": "research",
-    "published": "2026-12-09T14:09:13.333427+00:00",
+    "published": "2026-12-09T16:59:07.993249+00:00",
     "snippet": "Journal of African Earth Sciences",
     "kind": "paper",
+    "thumbnail": null
+  },
+  {
+    "id": "afc8ae4c52253826",
+    "title": "Exploring Madagascar’s Untold Past - Archaeology Magazine",
+    "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTE12MmRJa2kxaGRyMURLdXQtVlY5LVd2REg3QklkWHpDNURaenhrS2lxdEZicVNJVGtJRGRrbU01X2otT0QyekQ4RzNIbHpvelZYdW12VW5kazRzc1ZobFlEX09LaUYxZkVKZGlWTlhCTzJyV2MzaDhQSDFn?oc=5",
+    "source": "Google News Archaeology Magazine Africa",
+    "section": "news",
+    "published": "2026-12-09T14:31:45+00:00",
+    "snippet": "Exploring Madagascar’s Untold Past Archaeology Magazine",
+    "kind": "article",
     "thumbnail": null
   },
   {
