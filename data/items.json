@@ -5,7 +5,7 @@
     "url": "https://doi.org/10.3366/9781399551076-010",
     "source": "Crossref Southern African archaeology",
     "section": "research",
-    "published": "2026-12-10T08:32:46.208336+00:00",
+    "published": "2026-12-10T11:00:52.258433+00:00",
     "snippet": "Poets, the Press and the South African War",
     "kind": "paper",
     "thumbnail": null
@@ -16,7 +16,7 @@
     "url": "https://doi.org/10.1515/9781648251658-034",
     "source": "Crossref East African archaeology",
     "section": "research",
-    "published": "2026-12-10T08:32:42.848356+00:00",
+    "published": "2026-12-10T11:00:47.941084+00:00",
     "snippet": "Decolonization of African Studies and the Future of African Studies [2 volume set]",
     "kind": "paper",
     "thumbnail": null
@@ -27,7 +27,7 @@
     "url": "https://doi.org/10.64488/kwmij.v2i2.63",
     "source": "Crossref African museum collections",
     "section": "research",
-    "published": "2026-12-10T08:32:36.684848+00:00",
+    "published": "2026-12-10T11:00:41.040982+00:00",
     "snippet": "Daylight is a valued architectural resource in museum design, yet uncontrolled daylight exposes cultural artifacts to fading, embrittlement, colour change, ultraviolet degradation, glare, and thermal stress.This exploratory article examines how the body form and architectural elements of a cultural museum in Ikom, Cross River State, Nigeria, can optimize daylight while protecting light-sensitive artifacts. Using an exploratory, mixed-methods, design-based approach, and the study integrates literature review, climate and site analysis, cultural heritage assessment, case-study review, and daylight-performance simulation. The article proposes a “Sheltered Grove of Memory” concept: a compact, clustered museum form in which bright public and circulation spaces are separated from low-light, conservation-controlled galleries. The proposed strategy uses deep-plan gallery cores, shaded…",
     "kind": "paper",
     "thumbnail": null
@@ -38,7 +38,7 @@
     "url": "https://doi.org/10.1016/j.jasrep.2026.106218",
     "source": "Crossref African archaeology",
     "section": "research",
-    "published": "2026-12-10T08:32:30.696736+00:00",
+    "published": "2026-12-10T11:00:32.088772+00:00",
     "snippet": "Journal of Archaeological Science: Reports",
     "kind": "paper",
     "thumbnail": null
@@ -49,7 +49,7 @@
     "url": "https://doi.org/10.1016/j.marger.2026.207906",
     "source": "Crossref West African archaeology",
     "section": "research",
-    "published": "2026-12-10T08:32:22.446156+00:00",
+    "published": "2026-12-10T11:00:21.086283+00:00",
     "snippet": "Marine Geoscience and Energy Resources",
     "kind": "paper",
     "thumbnail": null
@@ -60,7 +60,7 @@
     "url": "https://doi.org/10.1016/j.jafrearsci.2026.106432",
     "source": "Crossref West African archaeology",
     "section": "research",
-    "published": "2026-12-10T08:32:22.446156+00:00",
+    "published": "2026-12-10T11:00:21.086283+00:00",
     "snippet": "Journal of African Earth Sciences",
     "kind": "paper",
     "thumbnail": null
@@ -85,6 +85,17 @@
     "published": "2026-12-10T04:37:22+00:00",
     "snippet": "Ancient Egyptian Politicos Archaeology Magazine",
     "kind": "article",
+    "thumbnail": null
+  },
+  {
+    "id": "71ce5bc3a6583b05",
+    "title": "Patterns of Tyranny in Ancient Greece",
+    "url": "https://doi.org/10.1017/9781009755047",
+    "source": "OpenAlex African anthropology",
+    "section": "research",
+    "published": "2026-12-10T00:00:00+00:00",
+    "snippet": "This book rethinks how we understand tyrannical rule in the ancient world. Challenging the conventional notion of tyranny as a uniform model of autocracy, it reveals a spectrum of tyrannical types – or patterns – based on language, behavior, and storytelling in Greek historians. Drawing on literary, archaeological, and epigraphic evidence, it employs a historical-anthropological approach to show how Greek authors constructed and debated the image of the tyrant. Ranging from the Archaic to the Hellenistic period and from mainland Greece and Asia Minor to the Black Sea region, North Africa, and southern Italy and Sicily, Marcaline Boyd situates these portrayals in their wider historiographic and historical contexts. She highlights how tyranny intersected with political authority, legitimacy, and moral order. The book illuminates the diversity, instability, and narrative construction of…",
+    "kind": "paper",
     "thumbnail": null
   },
   {
@@ -212,10 +223,21 @@
     "id": "ec4d4c9f44a76cec",
     "title": "Middle Stone Age occupations of the Tanongou Valley in north-western Benin",
     "url": "https://doi.org/10.15184/aqy.2026.10497",
-    "source": "Crossref Southern African archaeology",
+    "source": "OpenAlex Sub-Saharan field archaeology",
     "section": "research",
     "published": "2026-12-09T00:00:00+00:00",
     "snippet": "Recent survey of the Tanongou Valley in north-western Benin has documented Middle Stone Age occupations at Tanongou Cave and the nearby open-air site of Paloli. The authors consider how these results contribute to our current understanding of various types of lifeways during this period in West Africa.",
+    "kind": "paper",
+    "thumbnail": null
+  },
+  {
+    "id": "58d816189e36c552",
+    "title": "Antarctica as the Hypothetical Lost Continent of Mu",
+    "url": "https://doi.org/10.5281/zenodo.24987909",
+    "source": "OpenAlex African palaeoanthropology",
+    "section": "research",
+    "published": "2026-12-09T00:00:00+00:00",
+    "snippet": "This paper formulates and critically evaluates an exploratory, falsifiable hypothesis: that the legendary lost continent of \"Mu\" reflects a cultural or speculative memory of a formerly habitable Antarctica/sub-Antarctic archipelago, whose climatic destabilization drove outward human dispersal, offering an alternative lens on the Out-of-Africa paradigm, Homo sapiens–Neanderthal divergence, and late-prehistoric maritime migrations potentially echoed in Bronze Age \"Sea Peoples\" narratives. Rather than asserting this model as established fact, we separate verified peer-reviewed paleoclimatic, geophysical, archaeological, and paleogenomic evidence from 19th- and 20th-century literary traditions. We refine earlier speculative claims into scientifically testable mechanisms: (1) geothermal volcanic oases and marine-polynya carrying capacity, (2) Pleistocene West Antarctic Ice Sheet (WAIS)…",
     "kind": "paper",
     "thumbnail": null
   },
@@ -239,6 +261,28 @@
     "published": "2026-12-08T07:15:42+00:00",
     "snippet": "Namibia's fascinating rock art sites: A list NewsBytes",
     "kind": "article",
+    "thumbnail": null
+  },
+  {
+    "id": "edfbf2fea435da59",
+    "title": "Analysis of the Evidence Regarding the Construction Period of the Pyramid of Khufu",
+    "url": "https://doi.org/10.5281/zenodo.24981668",
+    "source": "OpenAlex Sub-Saharan field archaeology",
+    "section": "research",
+    "published": "2026-12-08T00:00:00+00:00",
+    "snippet": "This study offers a critical and interdisciplinary review of the archaeological, documentary and archaeometric evidence traditionally cited to attribute the ex novo construction of the Great Pyramid of Giza to the pharaoh Khufu (4th Dynasty, ). The analysis shows that radiocarbon () dates on the interstitial mortars (characterised by a dispersion of more than ), the Dixon wood fragment (SUERC-94187, , lacking a continuous chain of custody), the solar boat pits, the logistical infrastructure of Heit el-Ghurab and the Merer Papyri unequivocally attest to intense building and stone-supply activity on the plateau during the 4th Dynasty, but provide no direct evidence for the erection of the main megalithic core. Likewise, the red-ochre quarry marks found exclusively in the relieving chambers opened in by Howard Vyse show epigraphic anomalies with respect to the standard of Old Kingdom phyles…",
+    "kind": "paper",
+    "thumbnail": null
+  },
+  {
+    "id": "ee97ff0e4b549942",
+    "title": "Different Distribution of Archaeal GMGT Lipids in Ancient and Modern Anoxic Oceans",
+    "url": "https://doi.org/10.1029/2026gl125116",
+    "source": "OpenAlex African paleontology",
+    "section": "research",
+    "published": "2026-12-08T00:00:00+00:00",
+    "snippet": "Recent advances in archaeal lipid biosynthesis have revealed glycerol monoalkyl glycerol tetraethers (GMGTs) as potential biomarkers for ocean anoxia. However, their marine distribution remains poorly explored. Here, we compared GMGT distributions in ancient and modern anoxic settings to evaluate their diagnostic value. In sediment cores spanning the Oceanic Anoxic Event 2 (OAE‐2), GMGT relative abundance increased substantially. In contrast, GMGTs were largely absent from modern anoxic systems, including the Yangtze Estuary, Baltic Sea, and Black Sea, and detected only at one Namibian offshore site. Downcore profiles indicated that GMGT distributions primarily reflected bottom water redox conditions and were not significantly altered by post‐burial production. The contrasting occurrence of GMGTs between OAE‐2 and modern systems suggests their occurrence is linked to both anoxia and…",
+    "kind": "paper",
     "thumbnail": null
   },
   {
@@ -612,6 +656,17 @@
     "section": "research",
     "published": "2026-12-03T00:00:00+00:00",
     "snippet": "A fossil aphid is described from an Upper Cretaceous rock deposit, the Orapa Diamond Mine, in Botswana. It is the second Cretaceous fossil aphid from Africa, following a description of a forewing of Siphonophoroides orapaensis Rayner & Waters, 1989 from the same deposit. Although some important characters are obscure, the specimen is almost complete, only missing the antennae, which also have several diagnostic features. The discovery of this fossil aphid further consolidates the presence of plants that were found in the deposit. At Orapa, the fossil aphid would have been feeding in both gymnosperms and angiosperms that have already been reported. Furthermore, it probably produced honeydew for ants that have also already been reported. The fossil aphid adds to the palaeoentomofauna of Orapa and subsequently contributes to the knowledge of the diversity, geography, and evolution of the…",
+    "kind": "paper",
+    "thumbnail": null
+  },
+  {
+    "id": "751e63b909798d7c",
+    "title": "From sources to litho-spaces: using petrology to trace the evolution of siliceous materials in archaeology",
+    "url": "https://doi.org/10.13140/rg.2.2.30440.71683",
+    "source": "OpenAlex African artefacts museums",
+    "section": "research",
+    "published": "2026-12-03T00:00:00+00:00",
+    "snippet": "Understanding how successive stages in the transportation and residence of silica in the regolith can determine the unique identity of siliceous materials, as well as their internal mineralogical structure and geochemical signature, is one of the objectives of our petrographical approach. When applied to archaeological objects made of silica, this method is a toolbox to define the precise location from which humans collected these materials and is invaluable in helping to accurately describe the economic behaviors of past societies. Questioning the scarcity/abundance of siliceous materials and the litho-spaces in which they are present can help decipher their role in different tasks and the structure of networks of places in past societies'. Two cases are presented. Firstly, a study of Lutetian flint from Morocco, from the hinterland to the ocean, highlights how they endured irreversible…",
     "kind": "paper",
     "thumbnail": null
   },
