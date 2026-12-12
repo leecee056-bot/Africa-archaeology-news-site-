@@ -1,22 +1,11 @@
 [
   {
-    "id": "04d315ff5f0016e2",
-    "title": "‘Watch over the children and me,’ Francis Duru’s widow bids actor farewell",
-    "url": "https://punchng.com/watch-over-the-children-and-me-francis-durus-widow-bids-actor-farewell/",
-    "source": "Punch Nigeria",
-    "section": "news",
-    "published": "2026-12-12T07:06:00+00:00",
-    "snippet": "Francis Duru&#8217;s widow, Adokiye, called the late Nollywood actor her king and hero at his burial in Imo State, asking him to watch over the family. Read More: https://punchng.com/watch-over-the-children-and-me-francis-durus-widow-bids-actor-farewell/",
-    "kind": "article",
-    "thumbnail": "https://cdn.punchng.com/wp-content/uploads/2020/08/18131509/punch-logo-500x179-1.png"
-  },
-  {
     "id": "5cd88eb8f85a74c2",
     "title": "6 That Far-Off Southern Tomb: Death in South Africa",
     "url": "https://doi.org/10.3366/9781399551076-010",
     "source": "Crossref Southern African archaeology",
     "section": "research",
-    "published": "2026-12-12T06:57:38.828809+00:00",
+    "published": "2026-12-12T08:01:24.070786+00:00",
     "snippet": "Poets, the Press and the South African War",
     "kind": "paper",
     "thumbnail": null
@@ -27,7 +16,7 @@
     "url": "https://doi.org/10.1515/9781648251658-034",
     "source": "Crossref East African archaeology",
     "section": "research",
-    "published": "2026-12-12T06:57:37.122777+00:00",
+    "published": "2026-12-12T08:01:22.229898+00:00",
     "snippet": "Decolonization of African Studies and the Future of African Studies [2 volume set]",
     "kind": "paper",
     "thumbnail": null
@@ -38,7 +27,7 @@
     "url": "https://doi.org/10.64488/kwmij.v2i2.63",
     "source": "Crossref African museum collections",
     "section": "research",
-    "published": "2026-12-12T06:57:20.345612+00:00",
+    "published": "2026-12-12T08:01:04.653033+00:00",
     "snippet": "Daylight is a valued architectural resource in museum design, yet uncontrolled daylight exposes cultural artifacts to fading, embrittlement, colour change, ultraviolet degradation, glare, and thermal stress.This exploratory article examines how the body form and architectural elements of a cultural museum in Ikom, Cross River State, Nigeria, can optimize daylight while protecting light-sensitive artifacts. Using an exploratory, mixed-methods, design-based approach, and the study integrates literature review, climate and site analysis, cultural heritage assessment, case-study review, and daylight-performance simulation. The article proposes a “Sheltered Grove of Memory” concept: a compact, clustered museum form in which bright public and circulation spaces are separated from low-light, conservation-controlled galleries. The proposed strategy uses deep-plan gallery cores, shaded…",
     "kind": "paper",
     "thumbnail": null
@@ -49,7 +38,7 @@
     "url": "https://doi.org/10.1016/j.jasrep.2026.106218",
     "source": "Crossref African archaeology",
     "section": "research",
-    "published": "2026-12-12T06:57:19.286373+00:00",
+    "published": "2026-12-12T08:00:47.579685+00:00",
     "snippet": "Journal of Archaeological Science: Reports",
     "kind": "paper",
     "thumbnail": null
@@ -60,7 +49,7 @@
     "url": "https://doi.org/10.1016/j.marger.2026.207906",
     "source": "Crossref West African archaeology",
     "section": "research",
-    "published": "2026-12-12T06:57:14.409608+00:00",
+    "published": "2026-12-12T08:00:41.010194+00:00",
     "snippet": "Marine Geoscience and Energy Resources",
     "kind": "paper",
     "thumbnail": null
@@ -71,7 +60,7 @@
     "url": "https://doi.org/10.1016/j.jafrearsci.2026.106432",
     "source": "Crossref West African archaeology",
     "section": "research",
-    "published": "2026-12-12T06:57:14.409608+00:00",
+    "published": "2026-12-12T08:00:41.010194+00:00",
     "snippet": "Journal of African Earth Sciences",
     "kind": "paper",
     "thumbnail": null
@@ -82,10 +71,21 @@
     "url": "https://doi.org/10.1016/j.daach.2026.e00630",
     "source": "Crossref West African archaeology",
     "section": "research",
-    "published": "2026-12-12T06:57:14.409608+00:00",
+    "published": "2026-12-12T08:00:41.010194+00:00",
     "snippet": "Digital Applications in Archaeology and Cultural Heritage",
     "kind": "paper",
     "thumbnail": null
+  },
+  {
+    "id": "04d315ff5f0016e2",
+    "title": "‘Watch over the children and me,’ Francis Duru’s widow bids actor farewell",
+    "url": "https://punchng.com/watch-over-the-children-and-me-francis-durus-widow-bids-actor-farewell/",
+    "source": "Punch Nigeria",
+    "section": "news",
+    "published": "2026-12-12T07:06:00+00:00",
+    "snippet": "Francis Duru&#8217;s widow, Adokiye, called the late Nollywood actor her king and hero at his burial in Imo State, asking him to watch over the family. Read More: https://punchng.com/watch-over-the-children-and-me-francis-durus-widow-bids-actor-farewell/",
+    "kind": "article",
+    "thumbnail": "https://cdn.punchng.com/wp-content/uploads/2020/08/18131509/punch-logo-500x179-1.png"
   },
   {
     "id": "f192449b8da9eddd",
